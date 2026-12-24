@@ -66,7 +66,19 @@
       margin-top: 10px; padding: 10px; border-radius: 10px;
       background: #041922; border: 1px solid rgba(0,245,212,0.3); font-size: 13px;
     }
-    .acc-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+    .acc-card {
+      padding: 8px; border-radius: 8px; background: #082b39;
+      border: 1px solid rgba(255,209,102,0.3); margin-top: 6px;
+    }
+    .acc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;
+    }
+    .acc-field {
+      background: #041922; border: 1px solid rgba(0,245,212,0.28);
+      border-radius: 8px; padding: 8px;
+    }
+    .acc-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .acc-val { font-weight: 700; color: var(--text); word-break: break-all; margin-bottom: 6px; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: rgba(4,25,34,0.96); border-top: 1px solid rgba(0,245,212,0.25);
@@ -83,6 +95,7 @@
       background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 16px;
     }
     .modal-vip { border-color: var(--gold); }
+    .modal-win { border-color: var(--gold); z-index: 120; }
     .wheel-wrap {
       display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px;
     }
@@ -176,6 +189,17 @@
     <button class="nav-btn" type="button" onclick="openAuthModal('register')">Dang ky</button>
     <button class="nav-btn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Trang chu</button>
     <button class="nav-btn" type="button" onclick="openAuthModal('login')">Dang nhap</button>
+  </div>
+
+  <div id="winModal" class="modal-bg hidden" style="z-index:120;">
+    <div class="modal modal-win">
+      <div class="row">
+        <h3 id="winModalTitle" style="color:var(--gold);">Chuc mung ban da trung ACC!</h3>
+        <button class="btn btn-sm btn-dark" type="button" onclick="closeWinModal()">Dong</button>
+      </div>
+      <div class="sub" id="winModalSub">Thong tin tai khoan da luu vao Lich su nhan ACC.</div>
+      <div id="winModalBody"></div>
+    </div>
   </div>
 
   <div id="wheelModal" class="modal-bg hidden">
@@ -307,6 +331,16 @@
       document.getElementById("authName").classList.toggle("hidden", mode !== "register");
     }
 
+    function openWinModal(label, items) {
+      document.getElementById("winModalTitle").textContent = "Chuc mung trung " + label + "!";
+      document.getElementById("winModalSub").textContent = "Nhan " + items.length + " tai khoan. Da luu vao Lich su nhan ACC.";
+      document.getElementById("winModalBody").innerHTML = buildAccCardsHtml(items);
+      document.getElementById("winModal").classList.remove("hidden");
+    }
+    function closeWinModal() {
+      document.getElementById("winModal").classList.add("hidden");
+    }
+
     function openWheelModal(poolName, label, boxId) {
       if (!currentUser) return openAuthModal("login");
       if (currentProfile.isLocked) return setStatus("Tai khoan dang bi khoa");
@@ -388,6 +422,7 @@
       await auth.signOut();
       closeVipModal();
       closeWheelModal();
+      closeWinModal();
       setStatus("Da dang xuat");
     };
 
@@ -453,15 +488,30 @@
       return { tk: text.trim(), mk: "" };
     }
 
+    function buildAccCardsHtml(items) {
+      return items.map((it, idx) => `
+        <div class="acc-card">
+          <div style="font-size:12px;color:var(--gold);font-weight:700;">ACC #${idx + 1}</div>
+          <div class="acc-grid">
+            <div class="acc-field">
+              <div class="acc-label">TAI KHOAN (TK)</div>
+              <div class="acc-val">${escapeHtml(it.tk)}</div>
+              <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(it.tk)}')">Copy TK</button>
+            </div>
+            <div class="acc-field">
+              <div class="acc-label">MAT KHAU (MK)</div>
+              <div class="acc-val">${escapeHtml(it.mk)}</div>
+              <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(it.mk)}')">Copy MK</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
     function buildAccListHtml(label, items) {
       return `
-        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">Trung ${escapeHtml(label)} (${items.length} ACC)</div>
-        ${items.map((it) => `
-          <div class="acc-line">
-            <span>TK: <b>${escapeHtml(it.tk)}</b> | MK: <b>${escapeHtml(it.mk)}</b></span>
-            <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(it.tk + ":" + it.mk)}')">Copy</button>
-          </div>
-        `).join("")}
+        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">Chuc mung trung ${escapeHtml(label)} (${items.length} ACC)</div>
+        ${buildAccCardsHtml(items)}
       `;
     }
 
@@ -555,7 +605,8 @@
           document.getElementById(boxId).innerHTML = html;
           document.getElementById("wheelResultBox").classList.remove("hidden");
           document.getElementById("wheelResultBox").innerHTML = html;
-          setStatus("Da quay trung " + won.length + " ACC (" + label + ")");
+          openWinModal(label, won);
+          setStatus("Chuc mung! Da quay trung " + won.length + " ACC (" + label + ")");
         }
       } finally {
         isSpinning = false;
