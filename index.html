@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@TR ACC LQ — Shop ACC Liên Quân</title>
+  <style>
+    :root {
+      --bg: #041922;
+      --card: #082b39;
+      --cyan: #00f5d4;
+      --yellow: #ffe600;
+      --pink: #ff4fd8;
+      --ink: #f4ffff;
+      --muted: #b6ece6;
+      --danger: #ff5c77;
+      --ok: #9eff4d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; padding-bottom: 86px; color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0,245,212,.22), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(255,230,0,.18), transparent 40%),
+        var(--bg);
+    }
+    .wrap { max-width: 840px; margin: 0 auto; padding: 14px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-radius: 18px; background: var(--card);
+      border: 2px solid var(--cyan); box-shadow: 0 0 22px rgba(0,245,212,.22);
+    }
+    .brand { font-size: 21px; font-weight: 950; color: var(--yellow); }
+    .sub { font-size: 13px; color: var(--muted); }
+    .sub strong { color: var(--cyan); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      padding: 10px 14px; border-radius: 12px; border: 0; font-weight: 900; font-size: 14px;
+      cursor: pointer; color: #041922; background: linear-gradient(90deg, var(--yellow), var(--cyan));
+    }
+    .btn-vip { color: #fff; background: linear-gradient(90deg, #ff5e1a, var(--pink)); }
+    .btn-ghost { background: transparent; color: var(--yellow); border: 1.5px solid var(--yellow); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ok { background: var(--ok); color: #041922; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .page { display: none; margin-top: 14px; }
+    .page.active { display: block; }
+
+    .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 600px) { .shop-grid { grid-template-columns: 1fr; } }
+    .shop-card {
+      border-radius: 20px; padding: 18px; cursor: pointer;
+      background: linear-gradient(160deg, #0b3d50, #05212c);
+      border: 2px solid var(--cyan); box-shadow: 0 10px 26px rgba(0,0,0,.35);
+      transition: transform .15s ease;
+    }
+    .shop-card:hover { transform: translateY(-2px); }
+    .shop-card.white-card {
+      border-color: var(--yellow);
+      background: linear-gradient(160deg, #2a144a, #092b3b);
+      box-shadow: 0 0 26px rgba(255,230,0,.25);
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      background: rgba(0,245,212,.16); color: var(--cyan); border: 1px solid var(--cyan);
+    }
+    .white-card .badge { background: rgba(255,230,0,.18); color: var(--yellow); border-color: var(--yellow); }
+    .shop-title { font-size: 22px; font-weight: 950; margin: 12px 0 6px; color: #fff; }
+    .shop-stock { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .shop-stock strong { color: var(--yellow); font-size: 17px; }
+    .cta-bar {
+      text-align: center; padding: 10px; border-radius: 12px; font-weight: 950; color: #041922;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow));
+    }
+    .white-card .cta-bar { background: linear-gradient(90deg, var(--yellow), var(--pink)); color: #fff; }
+
+    .panel {
+      background: var(--card); border: 2px solid var(--cyan); border-radius: 20px; padding: 20px;
+    }
+    .panel.hype {
+      border-color: var(--yellow);
+      box-shadow: 0 0 34px rgba(255,230,0,.35), 0 0 56px rgba(255,79,216,.28);
+    }
+    .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 12px 0 18px; }
+    .pointer {
+      width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
+      border-top: 24px solid var(--yellow); margin-bottom: -22px; z-index: 2;
+      filter: drop-shadow(0 0 10px var(--yellow));
+    }
+    .wheel {
+      width: 240px; height: 240px; border-radius: 50%;
+      border: 6px solid var(--yellow);
+      background: conic-gradient(
+        #00f5d4 0deg 60deg, #ffb703 60deg 120deg, #00bbf9 120deg 180deg,
+        #ffe600 180deg 240deg, #06d6a0 240deg 300deg, #ff4fd8 300deg 360deg
+      );
+      box-shadow: 0 0 28px rgba(0,245,212,.45);
+      transition: transform 3.2s cubic-bezier(.14,.88,.22,1);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .panel.hype .wheel {
+      box-shadow: 0 0 42px rgba(255,230,0,.85), 0 0 72px rgba(255,79,216,.7);
+    }
+    .wheel-center {
+      width: 74px; height: 74px; border-radius: 50%; background: #041922;
+      border: 3px solid var(--yellow); color: var(--yellow); font-weight: 950; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
+
+    .cred-grid { display: grid; gap: 10px; }
+    .cred-box {
+      padding: 13px 15px; border-radius: 14px; background: #031219;
+      border: 1.5px solid var(--cyan); display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .cred-label { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .cred-val { font-size: 17px; color: var(--yellow); font-weight: 950; word-break: break-all; }
+
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px; margin-bottom: 10px;
+      border: 1.5px solid var(--cyan); background: #031219; color: #fff; font-size: 15px;
+    }
+    .user-row {
+      padding: 12px 14px; border-radius: 13px; margin-bottom: 8px;
+      background: #031219; border: 1px solid rgba(0,245,212,.35);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .tag-lock { color: var(--danger); font-weight: 900; }
+    .tag-ok { color: var(--ok); font-weight: 900; }
+
+    .modal {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(2,10,16,.92); z-index: 200;
+    }
+    .modal.show { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 10px; background: rgba(4,25,34,.97); border-top: 2px solid var(--cyan);
+    }
+    .nav-btn {
+      background: none; border: 0; color: var(--muted); font-weight: 800; font-size: 12px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--yellow); }
+    #statusBar { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(3,18,25,.9); border: 1px solid rgba(0,245,212,.3); font-size: 13px; color: var(--muted); white-space: pre-line; }
+    #statusBar.err { color: var(--danger); border-color: var(--danger); }
+  </style>
+</head>
+<body>
+  <!-- Modal Đăng nhập / Đăng ký -->
+  <div class="modal" id="authModal">
+    <div class="panel modal-card">
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn" id="modeLoginBtn" type="button">Đăng nhập</button>
+        <button class="btn btn-ghost" id="modeRegBtn" type="button">Đăng ký</button>
+        <button class="btn btn-ghost" id="closeAuthBtn" type="button" style="margin-left:auto">Đóng</button>
+      </div>
+      <input id="authNick" placeholder="Tên nick (khi đăng ký)" style="display:none" />
+      <input id="authEmail" type="email" placeholder="Email" autocomplete="email" />
+      <input id="authPass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" autocomplete="current-password" />
+      <button class="btn" id="authSubmitBtn" type="button" style="width:100%">Đăng nhập</button>
+      <hr style="border:0;border-top:1px solid rgba(0,245,212,.25);margin:14px 0" />
+      <button class="btn btn-vip" id="googleBtn" type="button" style="width:100%">Đăng nhập phương thức Google </button>
+      <div id="authMsg" style="color:var(--danger);margin-top:8px;font-size:13px"></div>
+    </div>
+  </div>
+
+  <!-- Modal Mật khẩu Quyền VIP -->
+  <div class="modal" id="vipModal">
+    <div class="panel modal-card" style="border-color:var(--pink)">
+      <h3 style="margin:0 0 8px;color:var(--yellow)">Xác thực Quyền VIP</h3>
+      <input id="vipPassInput" type="password" placeholder="Nhập mật khẩu (201299)" />
+      <div class="row">
+        <button class="btn btn-vip" id="verifyVipBtn" type="button">Vào Quyền VIP</button>
+        <button class="btn btn-ghost" id="closeVipBtn" type="button">Hủy</button>
+      </div>
+      <div id="vipMsg" style="color:var(--danger);margin-top:8px;font-size:13px"></div>
+    </div>
+  </div>
+
+  <!-- Modal Soi ACC người chơi -->
+  <div class="modal" id="inspectModal">
+    <div class="panel modal-card" style="border-color:var(--yellow)">
+      <h3 style="margin:0 0 8px;color:var(--yellow)">Soi ACC người chơi</h3>
+      <div id="inspectBody" style="white-space:pre-line;font-size:14px;color:var(--muted)"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-danger" id="inspectLockBtn" type="button">Khóa TK</button>
+        <button class="btn btn-ok" id="inspectUnlockBtn" type="button">Mở TK</button>
+        <button class="btn btn-ghost" id="closeInspectBtn" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">@TR ACC LQ</div>
+        <div class="sub">Nick: <strong id="headerNick">Đang kiểm tra...</strong> · <span id="lockBadge"></span></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-vip" id="openVipBtn" type="button">Quyền VIP</button>
+        <button class="btn btn-ghost" id="headerLogoutBtn" type="button" style="display:none">Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- Trang 0: 2 ô shop chính -->
+    <section class="page active" id="page-home">
+      <div class="shop-grid">
+        <div class="shop-card" id="cardZero">
+          <span class="badge">MIỄN PHÍ</span>
+          <div class="shop-title">Nhận ACC 0Đ</div>
+          <div class="shop-stock">Còn lại: <strong id="stockZero">0</strong> ACC</div>
+          <div class="cta-bar">MỞ VÒNG QUAY 0Đ</div>
+        </div>
+        <div class="shop-card white-card" id="cardWhite">
+          <span class="badge">TRẮNG TT</span>
+          <div class="shop-title">Random ACC Trắng TT</div>
+          <div class="shop-stock">Còn lại: <strong id="stockWhite">0</strong> ACC</div>
+          <div class="cta-bar">MỞ VÒNG QUAY RỰC RỠ</div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="sub" style="margin-bottom:8px">Lịch sử nhận ACC của bạn</div>
+        <div id="myHistory">Đăng nhập để xem lịch sử.</div>
+      </div>
+    </section>
+
+    <!-- Trang 1 & 2: Vòng quay -->
+    <section class="page" id="page-spin">
+      <div class="panel" id="spinPanel">
+        <div class="row" style="justify-content:space-between">
+          <h3 id="spinTitle" style="margin:0;color:var(--yellow)">Vòng quay</h3>
+          <button class="btn btn-ghost" id="backHomeBtn" type="button">← Về 2 ô shop</button>
+        </div>
+        <div class="sub" style="margin-top:6px">Kho còn: <strong id="spinStock">0</strong> ACC</div>
+
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheelEl">
+            <div class="wheel-center">QUAY<br/>NGAY</div>
+          </div>
+          <button class="btn" id="spinBtn" type="button">QUAY NHẬN ACC</button>
+        </div>
+
+        <div class="cred-grid">
+          <div class="cred-box">
+            <div><div class="cred-label">TÀI KHOẢN (TK)</div><div class="cred-val" id="outTk">---</div></div>
+            <button class="btn btn-ghost" id="copyTkBtn" type="button">Copy TK</button>
+          </div>
+          <div class="cred-box">
+            <div><div class="cred-label">MẬT KHẨU (MK)</div><div class="cred-val" id="outMk">---</div></div>
+            <button class="btn btn-ghost" id="copyMkBtn" type="button">Copy MK</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trang Quyền VIP -->
+    <section class="page" id="page-vip">
+      <div class="panel" style="border-color:var(--pink)">
+        <h3 style="margin:0 0 10px;color:var(--yellow)">Quyền VIP — Thêm ACC toàn server</h3>
+        <label class="sub">Bắt buộc chọn đúng shop trước khi thêm:</label>
+        <select id="vipShopSelect">
+          <option value="">-- Chọn shop cần thêm --</option>
+          <option value="zero">Shop 1: Nhận ACC 0Đ</option>
+          <option value="white">Shop 2: Random ACC Trắng TT</option>
+        </select>
+        <textarea id="vipAccInput" rows="5" placeholder="Mỗi dòng 1 ACC theo dạng: tai_khoan|mat_khau"></textarea>
+        <button class="btn btn-vip" id="publishVipBtn" type="button">Đăng ACC vào shop đã chọn</button>
+        <div id="vipPublishStatus" class="sub" style="margin-top:8px"></div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin:0 0 10px;color:var(--cyan)">Danh sách nick người chơi (nhấn để Khóa / Mở / Soi ACC)</h3>
+        <div id="userList">Đang tải...</div>
+      </div>
+    </section>
+
+    <div id="statusBar">Trạng thái: Sẵn sàng.</div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" id="navReg" type="button"><span>+</span><span>Đăng Ký</span></button>
+    <button class="nav-btn active" id="navHome" type="button"><span>⌂</span><span>Trang chủ</span></button>
+    <button class="nav-btn" id="navLogin" type="button"><span>👤</span><span>Đăng Nhập</span></button>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script>
+    (function () {
+      const VIP_PASS = "201299";
+      const statusBar = document.getElementById("statusBar");
+      function setStatus(msg, isErr) {
+        statusBar.textContent = "Trạng thái: " + msg;
+        statusBar.classList.toggle("err", !!isErr);
+      }
+
+      firebase.initializeApp({
+        apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
+        authDomain: "shop-acc-lq-free.firebaseapp.com",
+        databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "shop-acc-lq-free",
+        storageBucket: "shop-acc-lq-free.firebasestorage.app",
+        messagingSenderId: "845399137918",
+        appId: "1:845399137918:web:f5d92f92f691a1b19fc22f",
+        measurementId: "G-N93TLYG6QQ"
+      });
+
+      const auth = firebase.auth();
+      const db = firebase.database();
+
+      let currentUser = null, currentProfile = null, profileRef = null;
+      let vipUnlocked = false, authMode = "login";
+      let currentShop = "zero", wheelDeg = 0, spinning = false;
+      let pools = { zero: {}, white: {} }, usersMap = {}, spamClicks = [], inspectedUid = null;
+
+      function openPage(name) {
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        document.getElementById("page-" + name).classList.add("active");
+        document.getElementById("navHome").classList.toggle("active", name === "home");
+        renderStocks();
+      }
+      function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        document.getElementById("modeLoginBtn").classList.toggle("btn-ghost", mode !== "login");
+        document.getElementById("modeRegBtn").classList.toggle("btn-ghost", mode !== "register");
+        document.getElementById("authNick").style.display = mode === "register" ? "block" : "none";
+        document.getElementById("authSubmitBtn").textContent = mode === "register" ? "Đăng ký tài khoản" : "Đăng nhập";
+        document.getElementById("authMsg").textContent = "";
+      }
+      function openAuthModal(mode) {
+        setAuthMode(mode);
+        document.getElementById("authModal").classList.add("show");
+      }
+
+      function renderStocks() {
+        const z = Object.values(pools.zero || {}).filter((x) => x && x.status === "available").length;
+        const w = Object.values(pools.white || {}).filter((x) => x && x.status === "available").length;
+        document.getElementById("stockZero").textContent = z;
+        document.getElementById("stockWhite").textContent = w;
+        document.getElementById("spinStock").textContent = currentShop === "white" ? w : z;
+      }
+
+      function openSpin(shopKey) {
+        if (currentProfile && currentProfile.locked) return alert("Tài khoản của bạn đã bị khóa.");
+        currentShop = shopKey;
+        document.getElementById("spinPanel").classList.toggle("hype", shopKey === "white");
+        document.getElementById("spinTitle").textContent = shopKey === "white" ? "Vòng quay ACC Trắng TT" : "Vòng quay Nhận ACC 0Đ";
+        document.getElementById("outTk").textContent = "---";
+        document.getElementById("outMk").textContent = "---";
+        renderStocks();
+        openPage("spin");
+      }
+
+      async function copyField(id) {
+        const txt = document.getElementById(id).textContent.trim();
+        if (txt === "---") return;
+        try { await navigator.clipboard.writeText(txt); setStatus("Đã sao chép " + txt); }
+        catch (_) { alert("Đã sao chép: " + txt); }
+      }
+
+      function renderUsers() {
+        const box = document.getElementById("userList");
+        const entries = Object.entries(usersMap || {});
+        if (!entries.length) { box.textContent = "Chưa có người chơi."; return; }
+        box.innerHTML = "";
+        entries.forEach(([uid, u]) => {
+          const row = document.createElement("div");
+          row.className = "user-row";
+          const isSpam = (u.spamFlags || 0) > 0 || Object.keys(u.history || {}).length >= 15;
+          row.innerHTML = `
+            <div>
+              <strong>${u.name || u.email || uid}</strong>
+              <div class="sub">VIP sai: ${u.vipFailCount || 0} · Spam: ${isSpam ? "CÓ" : "Không"}</div>
+            </div>
+            <div class="${u.locked ? "tag-lock" : "tag-ok"}">${u.locked ? "ĐÃ KHÓA" : "HOẠT ĐỘNG"}</div>
+          `;
+          row.addEventListener("click", () => inspectUser(uid));
+          box.appendChild(row);
+        });
+      }
+
+      function inspectUser(uid) {
+        inspectedUid = uid;
+        const u = usersMap[uid] || {};
+        const histCount = Object.keys(u.history || {}).length;
+        const isSpam = (u.spamFlags || 0) > 0 || histCount >= 15;
+        document.getElementById("inspectBody").textContent =
+          `Nick: ${u.name || u.email || uid}\nUID: ${uid}\nTrạng thái: ${u.locked ? "Đang bị khóa" : "Bình thường"}\n` +
+          `Số lần cố vào VIP sai: ${u.vipFailCount || 0}\nSố ACC đã nhận: ${histCount}\nBiểu hiện spam: ${isSpam ? "CÓ" : "Không"}`;
+        document.getElementById("inspectModal").classList.add("show");
+      }
+
+      // Gắn sự kiện nút
+      document.getElementById("navReg").addEventListener("click", () => openAuthModal("register"));
+      document.getElementById("navLogin").addEventListener("click", () => openAuthModal("login"));
+      document.getElementById("navHome").addEventListener("click", () => openPage("home"));
+      document.getElementById("modeLoginBtn").addEventListener("click", () => setAuthMode("login"));
+      document.getElementById("modeRegBtn").addEventListener("click", () => setAuthMode("register"));
+      document.getElementById("closeAuthBtn").addEventListener("click", () => closeModal("authModal"));
+      document.getElementById("backHomeBtn").addEventListener("click", () => openPage("home"));
+      document.getElementById("cardZero").addEventListener("click", () => openSpin("zero"));
+      document.getElementById("cardWhite").addEventListener("click", () => openSpin("white"));
+      document.getElementById("copyTkBtn").addEventListener("click", () => copyField("outTk"));
+      document.getElementById("copyMkBtn").addEventListener("click", () => copyField("outMk"));
+      document.getElementById("closeVipBtn").addEventListener("click", () => closeModal("vipModal"));
+      document.getElementById("closeInspectBtn").addEventListener("click", () => closeModal("inspectModal"));
+
+      document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("authSubmitBtn");
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPass").value;
+        const nick = document.getElementById("authNick").value.trim() || email.split("@")[0];
+        if (!email || !pass) { document.getElementById("authMsg").textContent = "Nhập đủ email và mật khẩu."; return; }
+        btn.disabled = true;
+        try {
+          if (authMode === "register") {
+            const cred = await auth.createUserWithEmailAndPassword(email, pass);
+            await cred.user.updateProfile({ displayName: nick });
+            await db.ref("users/" + cred.user.uid).update({
+              name: nick, email, locked: false, vipFailCount: 0, spamFlags: 0, joinedAt: Date.now()
+            });
+          } else {
+            await auth.signInWithEmailAndPassword(email, pass);
+          }
+          closeModal("authModal");
+          setStatus("Đăng nhập thành công.");
+        } catch (e) {
+          document.getElementById("authMsg").textContent = e.message;
+          setStatus(e.message, true);
+        } finally { btn.disabled = false; }
+      });
+
+      document.getElementById("googleBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("googleBtn");
+        btn.disabled = true;
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        try {
+          await auth.signInWithPopup(provider);
+          closeModal("authModal");
+          setStatus("Đăng nhập Google thành công.");
+        } catch (e) {
+          document.getElementById("authMsg").textContent = e.message;
+          setStatus(e.code + ": " + e.message, true);
+          if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) {
+            auth.signInWithRedirect(provider).catch((err) => setStatus(err.message, true));
+          }
+        } finally { btn.disabled = false; }
+      });
+
+      document.getElementById("headerLogoutBtn").addEventListener("click", async () => {
+        vipUnlocked = false;
+        await auth.signOut();
+        openPage("home");
+        setStatus("Đã đăng xuất.");
+      });
+
+      document.getElementById("openVipBtn").addEventListener("click", () => {
+        if (!currentUser) return openAuthModal("login");
+        if (currentProfile && currentProfile.locked) return alert("Tài khoản của bạn đã bị khóa.");
+        if (vipUnlocked) { openPage("vip"); renderUsers(); return; }
+        document.getElementById("vipMsg").textContent = "";
+        document.getElementById("vipPassInput").value = "";
+        document.getElementById("vipModal").classList.add("show");
+      });
+
+      document.getElementById("verifyVipBtn").addEventListener("click", async () => {
+        const pass = document.getElementById("vipPassInput").value.trim();
+        if (pass === VIP_PASS) {
+          vipUnlocked = true;
+          closeModal("vipModal");
+          openPage("vip");
+          renderUsers();
+          setStatus("Đã mở khu Quyền VIP.");
+          return;
+        }
+        document.getElementById("vipMsg").textContent = "Sai mật khẩu VIP!";
+        if (currentUser) {
+          try {
+            await db.ref("users/" + currentUser.uid + "/vipFailCount").transaction((n) => (Number(n) || 0) + 1);
+            await db.ref("users/" + currentUser.uid + "/vipLogs").push({ at: Date.now(), status: "fail" });
+          } catch (e) { setStatus("Lỗi ghi log VIP: " + e.message, true); }
+        }
+      });
+
+      document.getElementById("publishVipBtn").addEventListener("click", async () => {
+        if (!vipUnlocked) return alert("Chưa xác thực Quyền VIP.");
+        const shopKey = document.getElementById("vipShopSelect").value;
+        if (!shopKey) return alert("Phải chọn đúng shop trước khi thêm ACC!");
+        const lines = document.getElementById("vipAccInput").value.split("\n").map((s) => s.trim()).filter(Boolean);
+        if (!lines.length) return alert("Nhập ít nhất 1 dòng TK|MK.");
+        const btn = document.getElementById("publishVipBtn");
+        btn.disabled = true;
+        try {
+          let added = 0;
+          for (const line of lines) {
+            const parts = line.split(/[|:]/).map((s) => s.trim());
+            if (!parts[0]) continue;
+            await db.ref("pools/" + shopKey).push({ tk: parts[0], mk: parts[1] || "", status: "available", at: Date.now() });
+            added++;
+          }
+          document.getElementById("vipAccInput").value = "";
+          document.getElementById("vipPublishStatus").textContent = `Đã thêm ${added} ACC vào ${shopKey === "white" ? "Random ACC Trắng TT" : "Nhận ACC 0Đ"}.`;
+          setStatus(`Đã đăng ${added} ACC lên kho.`);
+        } catch (e) { setStatus("Lỗi đăng ACC: " + e.message, true); }
+        finally { btn.disabled = false; }
+      });
+
+      document.getElementById("inspectLockBtn").addEventListener("click", async () => {
+        if (!inspectedUid) return;
+        try { await db.ref("users/" + inspectedUid).update({ locked: true }); inspectUser(inspectedUid); setStatus("Đã khóa TK."); }
+        catch (e) { setStatus(e.message, true); }
+      });
+      document.getElementById("inspectUnlockBtn").addEventListener("click", async () => {
+        if (!inspectedUid) return;
+        try { await db.ref("users/" + inspectedUid).update({ locked: false }); inspectUser(inspectedUid); setStatus("Đã mở TK."); }
+        catch (e) { setStatus(e.message, true); }
+      });
+
+      document.getElementById("spinBtn").addEventListener("click", async () => {
+        if (spinning) return;
+        if (!currentUser) return openAuthModal("login");
+        if (currentProfile && currentProfile.locked) return alert("Tài khoản của bạn đã bị khóa.");
+
+        const now = Date.now();
+        spamClicks = spamClicks.filter((t) => now - t < 10000);
+        spamClicks.push(now);
+        if (spamClicks.length >= 6) {
+          db.ref("users/" + currentUser.uid + "/spamFlags").transaction((n) => (Number(n) || 0) + 1).catch(() => {});
+        }
+
+        spinning = true;
+        document.getElementById("spinBtn").disabled = true;
+        wheelDeg += (currentShop === "white" ? 1440 : 1080) + Math.floor(Math.random() * 360);
+        document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+
+        let picked = null, committed = false;
+        try {
+          const res = await db.ref("pools/" + currentShop).transaction((curr) => {
+            if (!curr) return curr;
+            const avail = Object.entries(curr).filter(([, v]) => v && v.status === "available");
+            if (!avail.length) return curr;
+            const [k, item] = avail[Math.floor(Math.random() * avail.length)];
+            picked = item;
+            curr[k] = Object.assign({}, item, { status: "claimed", by: currentUser.uid, at: now });
+            return curr;
+          });
+          committed = !!res.committed;
+        } catch (e) { setStatus("Lỗi quay: " + e.message, true); }
+
+        setTimeout(async () => {
+          spinning = false;
+          document.getElementById("spinBtn").disabled = false;
+          if (!committed || !picked) { alert("Shop này đã hết ACC!"); return; }
+          document.getElementById("outTk").textContent = picked.tk;
+          document.getElementById("outMk").textContent = picked.mk;
+          try {
+            await db.ref("users/" + currentUser.uid + "/history").push({
+              shop: currentShop === "white" ? "ACC Trắng TT" : "ACC 0Đ",
+              tk: picked.tk, mk: picked.mk, at: now
+            });
+            setStatus("Quay thành công!");
+          } catch (e) { setStatus("Lỗi lưu lịch sử: " + e.message, true); }
+        }, 3250);
+      });
+
+      // Khởi tạo Auth + Realtime Database
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((e) => setStatus(e.message, true));
+      auth.getRedirectResult().catch((e) => { if (e && e.code) setStatus(e.code + ": " + e.message, true); });
+
+      auth.onAuthStateChanged(async (u) => {
+        currentUser = u;
+        document.getElementById("headerLogoutBtn").style.display = u ? "inline-block" : "none";
+        if (profileRef) { profileRef.off(); profileRef = null; }
+        if (!u) {
+          currentProfile = null; vipUnlocked = false;
+          document.getElementById("headerNick").textContent = "Chưa đăng nhập";
+          document.getElementById("lockBadge").textContent = "";
+          document.getElementById("myHistory").textContent = "Đăng nhập để xem lịch sử.";
+          return;
+        }
+        profileRef = db.ref("users/" + u.uid);
+        try {
+          const snap = await profileRef.once("value");
+          if (!snap.exists()) {
+            await profileRef.set({ name: u.displayName || u.email || "User", email: u.email || "", locked: false, vipFailCount: 0, spamFlags: 0, joinedAt: Date.now() });
+          } else {
+            await profileRef.update({ name: u.displayName || snap.val().name || u.email || "User", email: u.email || snap.val().email || "" });
+          }
+        } catch (e) { setStatus("Lỗi hồ sơ user: " + e.message, true); }
+
+        profileRef.on("value", (s) => {
+          currentProfile = s.val() || {};
+          document.getElementById("headerNick").textContent = currentProfile.name || u.email || u.uid;
+          document.getElementById("lockBadge").innerHTML = currentProfile.locked
+            ? `<span class="tag-lock">TÀI KHOẢN BỊ KHÓA</span>`
+            : `<span class="tag-ok">Đang hoạt động</span>`;
+          const list = Object.values(currentProfile.history || {}).sort((a, b) => (b.at || 0) - (a.at || 0));
+          document.getElementById("myHistory").innerHTML = list.length
+            ? list.map((h) => `<div class="user-row" style="cursor:default"><span>[${h.shop}] TK: <strong>${h.tk}</strong> / MK: <strong>${h.mk}</strong></span></div>`).join("")
+            : "Chưa có ACC nào.";
+        }, (e) => setStatus(e.message, true));
+      });
+
+      db.ref("pools/zero").on("value", (s) => { pools.zero = s.val() || {}; renderStocks(); }, (e) => setStatus(e.message, true));
+      db.ref("pools/white").on("value", (s) => { pools.white = s.val() || {}; renderStocks(); }, (e) => setStatus(e.message, true));
+      db.ref("users").on("value", (s) => { usersMap = s.val() || {}; if (vipUnlocked) renderUsers(); }, (e) => setStatus(e.message, true));
+    })();
+  </script>
+</body>
+</html>
