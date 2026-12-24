@@ -83,6 +83,37 @@
       background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 16px;
     }
     .modal-vip { border-color: var(--gold); }
+    .wheel-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px;
+    }
+    .wheel-pointer {
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--gold);
+      margin-bottom: -14px; z-index: 2;
+    }
+    .wheel {
+      width: 220px; height: 220px; border-radius: 50%;
+      border: 6px solid var(--gold);
+      background: conic-gradient(
+        #00f5d4 0deg 60deg,
+        #0b3b4e 60deg 120deg,
+        #ff4d94 120deg 180deg,
+        #082b39 180deg 240deg,
+        #ffd166 240deg 300deg,
+        #135d73 300deg 360deg
+      );
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 2.4s cubic-bezier(0.17, 0.89, 0.24, 1);
+      box-shadow: 0 0 24px rgba(0,245,212,0.25);
+    }
+    .wheel-center {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: #041922; border: 3px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: var(--gold);
+    }
   </style>
 </head>
 <body>
@@ -109,7 +140,7 @@
       <div class="badge">MIEN PHI</div>
       <h2 style="margin-top:8px;">Shop ACC 0D</h2>
       <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolZeroCount">0</b> | Gia: <b>1 diem</b></div>
-      <button id="btnSpinZero" class="btn" type="button">MO VONG QUAY 0D</button>
+      <button id="btnOpenWheelZero" class="btn" type="button">MO VONG QUAY 0D</button>
       <div id="winZeroBox" class="acc-box hidden"></div>
     </div>
 
@@ -117,7 +148,7 @@
       <div class="badge badge-gold">RUC RO</div>
       <h2 style="margin-top:8px;">Shop ACC Ruc Ro</h2>
       <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolWhiteCount">0</b> | Gia: <b>1 diem</b></div>
-      <button id="btnSpinWhite" class="btn btn-pink" type="button">MO VONG QUAY RUC RO</button>
+      <button id="btnOpenWheelWhite" class="btn btn-pink" type="button">MO VONG QUAY RUC RO</button>
       <div id="winWhiteBox" class="acc-box hidden"></div>
     </div>
 
@@ -145,6 +176,27 @@
     <button class="nav-btn" type="button" onclick="openAuthModal('register')">Dang ky</button>
     <button class="nav-btn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Trang chu</button>
     <button class="nav-btn" type="button" onclick="openAuthModal('login')">Dang nhap</button>
+  </div>
+
+  <div id="wheelModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row">
+        <h3 id="wheelTitle" style="color:var(--gold);">Vong quay</h3>
+        <button class="btn btn-sm btn-dark" type="button" onclick="closeWheelModal()">Dong</button>
+      </div>
+      <div class="sub">Con lai: <b id="wheelPoolCount">0</b> | Diem cua ban: <b id="wheelMyPoints">0</b></div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <div id="wheelDisc" class="wheel">
+          <div class="wheel-center">QUAY</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <button id="btnWheelSpinOne" class="btn" type="button">QUAY 1 LAN (-1 diem)</button>
+        <button id="btnWheelSpinAll" class="btn btn-pink" type="button">QUAY HET KHO</button>
+      </div>
+      <div id="wheelResultBox" class="acc-box hidden"></div>
+    </div>
   </div>
 
   <div id="authModal" class="modal-bg hidden">
@@ -219,6 +271,11 @@
     let authMode = "login";
     let usersRefUnsub = null;
 
+    let activeWheel = { poolName: "zero", label: "ACC 0D", boxId: "winZeroBox" };
+    let wheelAngle = 0;
+    let isSpinning = false;
+    let poolCounts = { zero: 0, white: 0 };
+
     function isVipEmail(user) {
       const email = (user && user.email ? user.email : "").trim().toLowerCase();
       return VIP_EMAILS.includes(email);
@@ -249,6 +306,25 @@
       document.getElementById("authSubmit").textContent = mode === "register" ? "Tao tai khoan" : "Dang nhap";
       document.getElementById("authName").classList.toggle("hidden", mode !== "register");
     }
+
+    function openWheelModal(poolName, label, boxId) {
+      if (!currentUser) return openAuthModal("login");
+      if (currentProfile.isLocked) return setStatus("Tai khoan dang bi khoa");
+      activeWheel = { poolName, label, boxId };
+      document.getElementById("wheelTitle").textContent = "Vong quay " + label;
+      document.getElementById("wheelPoolCount").textContent = poolCounts[poolName] || 0;
+      document.getElementById("wheelMyPoints").textContent = Number(currentProfile.points || 0);
+      document.getElementById("wheelResultBox").classList.add("hidden");
+      document.getElementById("wheelModal").classList.remove("hidden");
+    }
+
+    function closeWheelModal() {
+      if (isSpinning) return;
+      document.getElementById("wheelModal").classList.add("hidden");
+    }
+
+    document.getElementById("btnOpenWheelZero").onclick = () => openWheelModal("zero", "ACC 0D", "winZeroBox");
+    document.getElementById("btnOpenWheelWhite").onclick = () => openWheelModal("white", "ACC RUC RO", "winWhiteBox");
 
     document.getElementById("btnVip").onclick = () => {
       if (!currentUser || !isVipAdmin) return setStatus("Chi danh cho email emcu123.com@gmail.com");
@@ -311,6 +387,7 @@
       }
       await auth.signOut();
       closeVipModal();
+      closeWheelModal();
       setStatus("Da dang xuat");
     };
 
@@ -376,19 +453,15 @@
       return { tk: text.trim(), mk: "" };
     }
 
-    function renderWinBox(boxId, label, tk, mk) {
-      const box = document.getElementById(boxId);
-      box.classList.remove("hidden");
-      box.innerHTML = `
-        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">Trung ${escapeHtml(label)}!</div>
-        <div class="acc-line">
-          <span>TK: <b>${escapeHtml(tk)}</b></span>
-          <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(tk)}')">Copy TK</button>
-        </div>
-        <div class="acc-line">
-          <span>MK: <b>${escapeHtml(mk)}</b></span>
-          <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(mk)}')">Copy MK</button>
-        </div>
+    function buildAccListHtml(label, items) {
+      return `
+        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">Trung ${escapeHtml(label)} (${items.length} ACC)</div>
+        ${items.map((it) => `
+          <div class="acc-line">
+            <span>TK: <b>${escapeHtml(it.tk)}</b> | MK: <b>${escapeHtml(it.mk)}</b></span>
+            <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(it.tk + ":" + it.mk)}')">Copy</button>
+          </div>
+        `).join("")}
       `;
     }
 
@@ -401,29 +474,35 @@
       }
     };
 
-    async function spinPool(poolName, label, boxId) {
-      if (!currentUser) return openAuthModal("login");
-      if (currentProfile.isLocked) return setStatus("Tai khoan dang bi khoa");
+    function animateWheel() {
+      return new Promise((resolve) => {
+        wheelAngle += 1080 + Math.floor(Math.random() * 360);
+        const disc = document.getElementById("wheelDisc");
+        disc.style.transform = `rotate(${wheelAngle}deg)`;
+        setTimeout(resolve, 2450);
+      });
+    }
 
+    async function spinOnceAtomic(poolName, label) {
       const pointRef = db.ref("users/" + currentUser.uid + "/points");
       const res = await pointRef.transaction((p) => {
         const cur = Number(p || 0);
         if (cur < 1) return;
         return cur - 1;
       });
-      if (!res.committed) return setStatus("Khong du diem quay");
+      if (!res.committed) return { ok: false, reason: "Khong du diem quay" };
 
       const poolRef = db.ref("pools/" + poolName);
       const snap = await poolRef.once("value");
       const items = snap.val();
       if (!items) {
         await pointRef.transaction((p) => Number(p || 0) + 1);
-        return setStatus("Kho het ACC, da hoan diem");
+        return { ok: false, reason: "Kho het ACC, da hoan diem" };
       }
+
       const keys = Object.keys(items);
       const pickKey = keys[Math.floor(Math.random() * keys.length)];
-      const rawAcc = items[pickKey];
-      const parsed = parseAccount(rawAcc);
+      const parsed = parseAccount(items[pickKey]);
 
       await poolRef.child(pickKey).remove();
       await db.ref("users/" + currentUser.uid + "/history").push({
@@ -433,12 +512,60 @@
         value: parsed.tk + ":" + parsed.mk,
         createdAt: firebase.database.ServerValue.TIMESTAMP
       });
-      renderWinBox(boxId, label, parsed.tk, parsed.mk);
-      setStatus("Trung " + label + " - TK: " + parsed.tk + " | MK: " + parsed.mk);
+      return { ok: true, parsed };
     }
 
-    document.getElementById("btnSpinZero").onclick = () => spinPool("zero", "ACC 0D", "winZeroBox");
-    document.getElementById("btnSpinWhite").onclick = () => spinPool("white", "ACC RUC RO", "winWhiteBox");
+    async function runWheelSpin(spinAll) {
+      if (!currentUser) return openAuthModal("login");
+      if (currentProfile.isLocked) return setStatus("Tai khoan dang bi khoa");
+      if (isSpinning) return;
+
+      isSpinning = true;
+      document.getElementById("btnWheelSpinOne").disabled = true;
+      document.getElementById("btnWheelSpinAll").disabled = true;
+
+      const { poolName, label, boxId } = activeWheel;
+      const won = [];
+
+      try {
+        const poolSnap = await db.ref("pools/" + poolName).once("value");
+        const poolCount = poolSnap.numChildren();
+        const myPts = Number(currentProfile.points || 0);
+        const maxRuns = spinAll ? Math.min(poolCount, myPts) : 1;
+
+        if (maxRuns <= 0) {
+          setStatus(myPts <= 0 ? "Khong du diem quay" : "Kho het ACC");
+          return;
+        }
+
+        await animateWheel();
+
+        for (let i = 0; i < maxRuns; i++) {
+          const r = await spinOnceAtomic(poolName, label);
+          if (!r.ok) {
+            if (won.length === 0) setStatus(r.reason);
+            break;
+          }
+          won.push(r.parsed);
+        }
+
+        if (won.length > 0) {
+          const html = buildAccListHtml(label, won);
+          document.getElementById(boxId).classList.remove("hidden");
+          document.getElementById(boxId).innerHTML = html;
+          document.getElementById("wheelResultBox").classList.remove("hidden");
+          document.getElementById("wheelResultBox").innerHTML = html;
+          setStatus("Da quay trung " + won.length + " ACC (" + label + ")");
+        }
+      } finally {
+        isSpinning = false;
+        document.getElementById("btnWheelSpinOne").disabled = false;
+        document.getElementById("btnWheelSpinAll").disabled = false;
+      }
+    }
+
+    document.getElementById("btnWheelSpinOne").onclick = () => runWheelSpin(false);
+    document.getElementById("btnWheelSpinAll").onclick = () => runWheelSpin(true);
 
     document.getElementById("btnAddAcc").onclick = async () => {
       if (!isVipAdmin) return;
@@ -489,10 +616,16 @@
     };
 
     db.ref("pools/zero").on("value", (s) => {
-      document.getElementById("poolZeroCount").textContent = s.numChildren();
+      const c = s.numChildren();
+      poolCounts.zero = c;
+      document.getElementById("poolZeroCount").textContent = c;
+      if (activeWheel.poolName === "zero") document.getElementById("wheelPoolCount").textContent = c;
     });
     db.ref("pools/white").on("value", (s) => {
-      document.getElementById("poolWhiteCount").textContent = s.numChildren();
+      const c = s.numChildren();
+      poolCounts.white = c;
+      document.getElementById("poolWhiteCount").textContent = c;
+      if (activeWheel.poolName === "white") document.getElementById("wheelPoolCount").textContent = c;
     });
 
     auth.onAuthStateChanged((user) => {
@@ -513,6 +646,7 @@
         document.getElementById("lockBadge").classList.add("hidden");
         document.getElementById("btnLogout").classList.add("hidden");
         document.getElementById("trMyPoints").textContent = "0";
+        document.getElementById("wheelMyPoints").textContent = "0";
         document.getElementById("trInboxCount").textContent = "0";
         document.getElementById("myHistory").innerHTML = "<div class='sub'>Chua dang nhap.</div>";
         return;
@@ -555,8 +689,10 @@
       db.ref("users/" + user.uid).on("value", (s) => {
         const d = s.val() || {};
         currentProfile = d;
+        const pts = Number(d.points || 0);
         document.getElementById("lockBadge").classList.toggle("hidden", !d.isLocked);
-        document.getElementById("trMyPoints").textContent = Number(d.points || 0);
+        document.getElementById("trMyPoints").textContent = pts;
+        document.getElementById("wheelMyPoints").textContent = pts;
         const last = Number(d.lastClaimAt || 0);
         if (last > 0) {
           document.getElementById("trNextClaimText").textContent = "Lan cong tiep theo: " + new Date(last + DAY_MS).toLocaleString();
