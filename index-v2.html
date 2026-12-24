@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@TR ACC LQ - Shop ACC Lien Quan</title>
+  <style>
+    :root {
+      --bg: #041922;
+      --card: #082b39;
+      --accent: #00f5d4;
+      --accent2: #ff4d94;
+      --gold: #ffd166;
+      --danger: #ff595e;
+      --text: #f4ffff;
+      --muted: #9eeaf9;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 12px 12px 92px;
+      background: radial-gradient(circle at top, #0b3b4e, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h2, h3 { margin: 0; }
+    .brand { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: rgba(0,245,212,0.15); color: var(--accent);
+    }
+    .badge-gold { background: rgba(255,209,102,0.2); color: var(--gold); }
+    .badge-lock { background: rgba(255,89,94,0.22); color: #ff9aa0; }
+    .btn {
+      width: 100%; border: none; border-radius: 10px; padding: 11px 14px;
+      font-size: 15px; font-weight: 700; cursor: pointer; color: #041922;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+    }
+    .btn-pink { background: linear-gradient(90deg, var(--gold), var(--accent2)); color: #041922; }
+    .btn-google { background: #ffffff; color: #041922; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-dark { background: #041922; color: var(--text); border: 1px solid rgba(255,255,255,0.2); }
+    .input, .select {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2); background: #041922; color: var(--text); margin-top: 6px;
+    }
+    .status { font-size: 13px; color: var(--muted); padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.25); }
+    .list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
+    .vip-row {
+      padding: 9px 10px; border-radius: 8px; background: #041922;
+      border: 1px solid rgba(255,255,255,0.14); font-size: 13px;
+    }
+    .msg-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(4,25,34,0.96); border-top: 1px solid rgba(0,245,212,0.25);
+      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 50;
+    }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .hidden { display: none !important; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.74);
+      display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 99;
+    }
+    .modal {
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 16px;
+    }
+    .modal-vip { border-color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="brand">@TR ACC LQ</div>
+          <div class="sub">
+            Nick: <b id="headerNick">Chua dang nhap</b> | <span id="headerState">Ngoai tuyen</span>
+            <span id="lockBadge" class="badge badge-lock hidden">BI KHOA</span>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnVip" class="btn btn-sm btn-pink" type="button">Quyen VIP</button>
+          <button id="btnLogout" class="btn btn-sm btn-dark hidden" type="button">Dang xuat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="badge">MIEN PHI</div>
+      <h2 style="margin-top:8px;">Nhan ACC 0D</h2>
+      <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolZeroCount">0</b> ACC | Gia: <b>1 diem</b></div>
+      <button id="btnSpinZero" class="btn" type="button">MO VONG QUAY 0D</button>
+    </div>
+
+    <div class="card">
+      <div class="badge badge-gold">TRANG TT</div>
+      <h2 style="margin-top:8px;">Random ACC Trang TT</h2>
+      <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolWhiteCount">0</b> ACC | Gia: <b>1 diem</b></div>
+      <button id="btnSpinWhite" class="btn btn-pink" type="button">MO VONG QUAY RUC RO</button>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>Diem quay: <b id="trMyPoints" style="color:var(--gold);font-size:18px;">0</b></div>
+        <button id="trBtnInbox" class="btn btn-sm btn-dark" type="button">Hop thu (<span id="trInboxCount">0</span>)</button>
+      </div>
+      <div class="sub" id="trNextClaimText" style="margin-top:6px;">Dang nhap de nhan 1 diem moi 24h.</div>
+
+      <div id="trInboxPanel" class="hidden" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.15);">
+        <b>Hop thu den</b>
+        <div id="trInboxList" class="list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>Lich su nhan ACC</b>
+      <div id="myHistory" class="list">
+        <div class="sub">Dang nhap de xem lich su.</div>
+      </div>
+    </div>
+
+    <div class="status" id="statusBar">Trang thai: San sang</div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn" type="button" onclick="openAuthModal('register')">Dang ky</button>
+    <button class="nav-btn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Trang chu</button>
+    <button class="nav-btn" type="button" onclick="openAuthModal('login')">Dang nhap</button>
+  </div>
+
+  <div id="authModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row" style="margin-bottom:8px;">
+        <h3 id="authTitle">Dang nhap</h3>
+        <div class="row">
+          <button class="btn btn-sm btn-dark" type="button" onclick="switchAuthMode('login')">Dang nhap</button>
+          <button class="btn btn-sm btn-dark" type="button" onclick="switchAuthMode('register')">Dang ky</button>
+        </div>
+      </div>
+      <input id="authEmail" class="input" type="email" placeholder="Email" />
+      <input id="authPass" class="input" type="password" placeholder="Mat khau (toi thieu 6 ky tu)" />
+      <div class="row" style="margin-top:12px;">
+        <button id="authSubmit" class="btn" type="button">Xac nhan</button>
+        <button id="btnGoogleLogin" class="btn btn-google" type="button">Google</button>
+        <button class="btn btn-dark" type="button" onclick="closeAuthModal()">Dong</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="vipModal" class="modal-bg hidden">
+    <div class="modal modal-vip">
+      <div class="row">
+        <h3 style="color:var(--gold);">Quyen VIP</h3>
+        <button class="btn btn-sm btn-dark" type="button" onclick="closeVipModal()">Dong</button>
+      </div>
+      <div id="vipLockedNotice" class="sub hidden" style="margin-top:10px;color:#ff9aa0;">Chi danh cho email Admin.</div>
+      <div id="vipContent" class="hidden">
+        <div style="margin-top:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
+          <b>Them ACC vao kho</b>
+          <select id="adminPoolSelect" class="select">
+            <option value="zero">Kho ACC 0D (pools/zero)</option>
+            <option value="white">Kho Trang TT (pools/white)</option>
+          </select>
+          <input id="adminAccInput" class="input" type="text" placeholder="TK: acc1 / MK: 123|TK: acc2 / MK: 456" />
+          <button id="btnAddAcc" class="btn btn-sm" style="margin-top:8px;" type="button">Them ACC</button>
+        </div>
+        <div style="margin-top:12px;">
+          <b>Danh sach tai khoan</b>
+          <div id="vipUsersList" class="list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
+      authDomain: "shop-acc-lq-free.firebaseapp.com",
+      databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "shop-acc-lq-free",
+      storageBucket: "shop-acc-lq-free.firebasestorage.app",
+      messagingSenderId: "845399137918",
+      appId: "1:845399137918:web:571944b08f77aa8c9fc22f",
+      measurementId: "G-2G2H7RTQXS"
+    };
+
+    const ADMIN_EMAILS = ["admin@gmail.com"];
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let currentUser = null;
+    let currentProfile = {};
+    let authMode = "login";
+
+    function isAdmin(user) {
+      return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusBar").textContent = "Trang thai: " + msg;
+    }
+
+    function openAuthModal(mode) {
+      switchAuthMode(mode);
+      document.getElementById("authModal").classList.remove("hidden");
+    }
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
+    }
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("authTitle").textContent = mode === "register" ? "Dang ky" : "Dang nhap";
+      document.getElementById("authSubmit").textContent = mode === "register" ? "Tao tai khoan" : "Dang nhap";
+    }
+
+    document.getElementById("btnVip").onclick = () => {
+      if (!currentUser) return openAuthModal("login");
+      const allowed = isAdmin(currentUser);
+      document.getElementById("vipLockedNotice").classList.toggle("hidden", allowed);
+      document.getElementById("vipContent").classList.toggle("hidden", !allowed);
+      document.getElementById("vipModal").classList.remove("hidden");
+    };
+    function closeVipModal() {
+      document.getElementById("vipModal").classList.add("hidden");
+    }
+
+    document.getElementById("authSubmit").onclick = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
+      if (!email || pass.length < 6) return setStatus("Email hoac mat khau khong hop le");
+      try {
+        if (authMode === "register") await auth.createUserWithEmailAndPassword(email, pass);
+        else await auth.signInWithEmailAndPassword(email, pass);
+        closeAuthModal();
+        setStatus("Thanh cong");
+      } catch (e) {
+        setStatus(e.message);
+      }
+    };
+
+    document.getElementById("btnGoogleLogin").onclick = async () => {
+      try {
+        await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        closeAuthModal();
+        setStatus("Dang nhap Google thanh cong");
+      } catch (e) {
+        setStatus(e.message);
+      }
+    };
+
+    document.getElementById("btnLogout").onclick = async () => {
+      if (currentUser) {
+        await db.ref("users/" + currentUser.uid).update({
+          isOnline: false,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+      }
+      await auth.signOut();
+      closeVipModal();
+      setStatus("Da dang xuat");
+    };
+
+    document.getElementById("trBtnInbox").onclick = () => {
+      document.getElementById("trInboxPanel").classList.toggle("hidden");
+    };
+
+    async function syncDailyPoint(user) {
+      const now = Date.now();
+      const ref = db.ref("users/" + user.uid);
+      await ref.transaction((data) => {
+        if (!data) {
+          return {
+            name: user.displayName || (user.email ? user.email.split("@")[0] : "Nguoi choi"),
+            email: user.email || "",
+            points: 1,
+            isLocked: false,
+            lastClaimAt: now,
+            isOnline: true,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          };
+        }
+        const last = Number(data.lastClaimAt || 0);
+        if (now - last >= DAY_MS) {
+          data.points = Number(data.points || 0) + 1;
+          data.lastClaimAt = now;
+        }
+        data.name = data.name || user.displayName || (user.email ? user.email.split("@")[0] : "Nguoi choi");
+        data.email = user.email || data.email || "";
+        data.isOnline = true;
+        data.lastSeen = firebase.database.ServerValue.TIMESTAMP;
+        return data;
+      });
+    }
+
+    function bindPresence(uid) {
+      const userRef = db.ref("users/" + uid);
+      db.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true) {
+          userRef.onDisconnect().update({
+            isOnline: false,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+          userRef.update({
+            isOnline: true,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+        }
+      });
+    }
+
+    async function spinPool(poolName, label) {
+      if (!currentUser) return openAuthModal("login");
+      if (currentProfile.isLocked) return setStatus("Tai khoan dang bi khoa");
+
+      const pointRef = db.ref("users/" + currentUser.uid + "/points");
+      const res = await pointRef.transaction((p) => {
+        const cur = Number(p || 0);
+        if (cur < 1) return;
+        return cur - 1;
+      });
+      if (!res.committed) return setStatus("Het diem quay");
+
+      const poolRef = db.ref("pools/" + poolName);
+      const snap = await poolRef.once("value");
+      const items = snap.val();
+      if (!items) {
+        await pointRef.transaction((p) => Number(p || 0) + 1);
+        return setStatus("Het ACC, da hoan 1 diem");
+      }
+      const keys = Object.keys(items);
+      const pickKey = keys[Math.floor(Math.random() * keys.length)];
+      const acc = items[pickKey];
+
+      await poolRef.child(pickKey).remove();
+      await db.ref("users/" + currentUser.uid + "/history").push({
+        label,
+        value: typeof acc === "string" ? acc : JSON.stringify(acc),
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      setStatus("Nhan thanh cong " + label);
+    }
+
+    document.getElementById("btnSpinZero").onclick = () => spinPool("zero", "ACC 0D");
+    document.getElementById("btnSpinWhite").onclick = () => spinPool("white", "Trang TT");
+
+    document.getElementById("btnAddAcc").onclick = async () => {
+      if (!isAdmin(currentUser)) return;
+      const pool = document.getElementById("adminPoolSelect").value;
+      const raw = document.getElementById("adminAccInput").value.trim();
+      if (!raw) return setStatus("Chua nhap ACC");
+      const list = raw.split("|").map((s) => s.trim()).filter(Boolean);
+      for (const acc of list) await db.ref("pools/" + pool).push(acc);
+      document.getElementById("adminAccInput").value = "";
+      setStatus("Da them " + list.length + " ACC");
+    };
+
+    window.vipSendMsgAndPoints = async (toUid) => {
+      if (!isAdmin(currentUser)) return;
+      const ptsRaw = prompt("So diem tang (0 neu chi nhan tin)", "0");
+      if (ptsRaw === null) return;
+      const addPts = Math.max(0, Math.floor(Number(ptsRaw) || 0));
+      const text = prompt("Noi dung tin nhan");
+      if (text === null) return;
+      if (!text.trim() && addPts === 0) return;
+
+      if (addPts > 0) {
+        await db.ref("users/" + toUid + "/points").transaction((p) => Number(p || 0) + addPts);
+      }
+      await db.ref("messages/" + toUid).push({
+        fromUid: currentUser.uid,
+        fromName: "VIP",
+        text: text.trim(),
+        pointsSent: addPts,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      setStatus("Da gui");
+    };
+
+    window.vipToggleLock = async (uid, lockState) => {
+      if (!isAdmin(currentUser)) return;
+      await db.ref("users/" + uid).update({ isLocked: !!lockState });
+      setStatus(lockState ? "Da khoa TK" : "Da mo TK");
+    };
+
+    window.vipSetPoints = async (uid, currentPts) => {
+      if (!isAdmin(currentUser)) return;
+      const val = prompt("Nhap so diem moi", String(currentPts));
+      if (val === null) return;
+      const pts = Math.max(0, Math.floor(Number(val) || 0));
+      await db.ref("users/" + uid).update({ points: pts });
+      setStatus("Da cap nhat diem");
+    };
+
+    db.ref("pools/zero").on("value", (s) => {
+      document.getElementById("poolZeroCount").textContent = s.numChildren();
+    });
+    db.ref("pools/white").on("value", (s) => {
+      document.getElementById("poolWhiteCount").textContent = s.numChildren();
+    });
+
+    auth.onAuthStateChanged((user) => {
+      currentUser = user;
+      currentProfile = {};
+      if (!user) {
+        document.getElementById("headerNick").textContent = "Chua dang nhap";
+        document.getElementById("headerState").textContent = "Ngoai tuyen";
+        document.getElementById("lockBadge").classList.add("hidden");
+        document.getElementById("btnLogout").classList.add("hidden");
+        document.getElementById("trMyPoints").textContent = "0";
+        document.getElementById("trInboxCount").textContent = "0";
+        document.getElementById("myHistory").innerHTML = "<div class='sub'>Dang nhap de xem lich su.</div>";
+        return;
+      }
+
+      document.getElementById("headerNick").textContent = user.displayName || (user.email ? user.email.split("@")[0] : "Nguoi choi");
+      document.getElementById("headerState").textContent = "Dang hoat dong";
+      document.getElementById("btnLogout").classList.remove("hidden");
+
+      syncDailyPoint(user);
+      bindPresence(user.uid);
+
+      db.ref("users/" + user.uid).on("value", (s) => {
+        const d = s.val() || {};
+        currentProfile = d;
+        document.getElementById("lockBadge").classList.toggle("hidden", !d.isLocked);
+        document.getElementById("trMyPoints").textContent = Number(d.points || 0);
+        const last = Number(d.lastClaimAt || 0);
+        if (last > 0) {
+          document.getElementById("trNextClaimText").textContent = "Lan cong tiep theo: " + new Date(last + DAY_MS).toLocaleString();
+        }
+        const hist = Object.values(d.history || {}).reverse();
+        document.getElementById("myHistory").innerHTML = hist.length
+          ? hist.map((h) => `<div class="msg-item"><b>[${h.label}]</b> ${h.value}</div>`).join("")
+          : "<div class='sub'>Trong</div>";
+      });
+
+      db.ref("messages/" + user.uid).limitToLast(50).on("value", (snap) => {
+        const val = snap.val() || {};
+        const list = Object.keys(val)
+          .map((id) => ({ id, ...val[id] }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("trInboxCount").textContent = list.length;
+        document.getElementById("trInboxList").innerHTML = list.length
+          ? list.map((m) => `
+              <div class="msg-item">
+                <b>${m.fromName || "Nguoi choi"}</b> ${m.pointsSent ? `<span style="color:var(--gold);">(+${m.pointsSent})</span>` : ""}<br>
+                <span>${m.text || ""}</span>
+              </div>`).join("")
+          : "<div class='sub'>Trong</div>";
+      });
+
+      if (isAdmin(user)) {
+        db.ref("users").on("value", (s) => {
+          const users = s.val() || {};
+          document.getElementById("vipUsersList").innerHTML = Object.entries(users).map(([uid, u]) => `
+            <div class="vip-row">
+              <div>
+                ${u.isOnline ? "ON" : "OFF"} | <b>${u.name || "Nguoi choi"}</b> (${u.email || uid.slice(0, 6)})<br>
+                <span class="sub">Diem: <b>${Number(u.points || 0)}</b> | ${u.isLocked ? "BI KHOA" : "HOAT DONG"}</span>
+              </div>
+              <div class="row" style="margin-top:6px;">
+                <button class="btn btn-sm" type="button" onclick="vipSendMsgAndPoints('${uid}')">Tang+Nhan</button>
+                <button class="btn btn-sm btn-dark" type="button" onclick="vipSetPoints('${uid}', ${Number(u.points || 0)})">Sua diem</button>
+                <button class="btn btn-sm ${u.isLocked ? "" : "btn-danger"}" type="button" onclick="vipToggleLock('${uid}', ${!u.isLocked})">
+                  ${u.isLocked ? "Mo TK" : "Khoa TK"}
+                </button>
+              </div>
+            </div>
+          `).join("");
+        });
+      }
+    });
+  </script>
+</body>
+</html>
