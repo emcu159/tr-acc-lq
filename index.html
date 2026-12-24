@@ -48,6 +48,7 @@
     }
     .btn-pink { background: linear-gradient(90deg, var(--gold), var(--accent2)); color: #041922; }
     .btn-google { background: #ffffff; color: #041922; }
+    .btn-fb { background: #1877f2; color: #ffffff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 8px; }
     .btn-dark { background: #041922; color: var(--text); border: 1px solid rgba(255,255,255,0.2); }
@@ -56,12 +57,16 @@
       border: 1px solid rgba(255,255,255,0.2); background: #041922; color: var(--text); margin-top: 6px;
     }
     .status { font-size: 13px; color: var(--muted); padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.25); }
-    .list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
+    .list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; margin-top: 8px; }
     .vip-row {
       padding: 9px 10px; border-radius: 8px; background: #041922;
       border: 1px solid rgba(255,255,255,0.14); font-size: 13px;
     }
     .msg-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+    .task-item {
+      padding: 10px; border-radius: 10px; background: #041922;
+      border: 1px solid rgba(0,245,212,0.25); margin-top: 8px;
+    }
     .acc-box {
       margin-top: 10px; padding: 10px; border-radius: 10px;
       background: #041922; border: 1px solid rgba(0,245,212,0.3); font-size: 13px;
@@ -70,13 +75,8 @@
       padding: 8px; border-radius: 8px; background: #082b39;
       border: 1px solid rgba(255,209,102,0.3); margin-top: 6px;
     }
-    .acc-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;
-    }
-    .acc-field {
-      background: #041922; border: 1px solid rgba(0,245,212,0.28);
-      border-radius: 8px; padding: 8px;
-    }
+    .acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .acc-field { background: #041922; border: 1px solid rgba(0,245,212,0.28); border-radius: 8px; padding: 8px; }
     .acc-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .acc-val { font-weight: 700; color: var(--text); word-break: break-all; margin-bottom: 6px; }
     .bottom-nav {
@@ -96,37 +96,6 @@
     }
     .modal-vip { border-color: var(--gold); }
     .modal-win { border-color: var(--gold); z-index: 120; }
-    .wheel-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px;
-    }
-    .wheel-pointer {
-      width: 0; height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 22px solid var(--gold);
-      margin-bottom: -14px; z-index: 2;
-    }
-    .wheel {
-      width: 220px; height: 220px; border-radius: 50%;
-      border: 6px solid var(--gold);
-      background: conic-gradient(
-        #00f5d4 0deg 60deg,
-        #0b3b4e 60deg 120deg,
-        #ff4d94 120deg 180deg,
-        #082b39 180deg 240deg,
-        #ffd166 240deg 300deg,
-        #135d73 300deg 360deg
-      );
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 2.4s cubic-bezier(0.17, 0.89, 0.24, 1);
-      box-shadow: 0 0 24px rgba(0,245,212,0.25);
-    }
-    .wheel-center {
-      width: 68px; height: 68px; border-radius: 50%;
-      background: #041922; border: 3px solid var(--accent);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 13px; color: var(--gold);
-    }
   </style>
 </head>
 <body>
@@ -150,27 +119,27 @@
     </div>
 
     <div class="card">
-      <div class="badge">MIEN PHI</div>
+      <div class="badge">NHIEM VU 1 LAN / NGAY</div>
       <h2 style="margin-top:8px;">Shop ACC 0D</h2>
-      <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolZeroCount">0</b> | Gia: <b>1 diem</b></div>
-      <button id="btnOpenWheelZero" class="btn" type="button">MO VONG QUAY 0D</button>
+      <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolZeroCount">0</b> | 1 lan / 1 ngay / 1 nick</div>
+      <button id="btnShopZero" class="btn" type="button">VAO SHOP ACC 0D</button>
       <div id="winZeroBox" class="acc-box hidden"></div>
     </div>
 
     <div class="card">
-      <div class="badge badge-gold">RUC RO</div>
+      <div class="badge badge-gold">NHIEM VU 1 LAN / NGAY</div>
       <h2 style="margin-top:8px;">Shop ACC Ruc Ro</h2>
-      <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolWhiteCount">0</b> | Gia: <b>1 diem</b></div>
-      <button id="btnOpenWheelWhite" class="btn btn-pink" type="button">MO VONG QUAY RUC RO</button>
+      <div class="sub" style="margin-bottom:10px;">Con lai: <b id="poolWhiteCount">0</b> | 1 lan / 1 ngay / 1 nick</div>
+      <button id="btnShopWhite" class="btn btn-pink" type="button">VAO SHOP ACC RUC RO</button>
       <div id="winWhiteBox" class="acc-box hidden"></div>
     </div>
 
     <div class="card">
       <div class="row">
-        <div>Diem quay: <b id="trMyPoints" style="color:var(--gold);font-size:18px;">0</b></div>
+        <div>Diem tang: <b id="trMyPoints" style="color:var(--gold);font-size:18px;">0</b></div>
         <button id="trBtnInbox" class="btn btn-sm btn-dark" type="button">Hop thu (<span id="trInboxCount">0</span>)</button>
       </div>
-      <div class="sub" id="trNextClaimText" style="margin-top:6px;">Dang nhap de nhan +1 diem / 24h.</div>
+      <div class="sub" id="trNextClaimText" style="margin-top:6px;">Moi nick nhan 1 ACC / 24h sau khi lam xong nhiem vu.</div>
       <div id="trInboxPanel" class="hidden" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.15);">
         <b>Hop thu &amp; diem tang</b>
         <div id="trInboxList" class="list"></div>
@@ -182,13 +151,53 @@
       <div id="myHistory" class="list"><div class="sub">Chua dang nhap.</div></div>
     </div>
 
-    <div class="status" id="statusBar">Trang thai: San sang</div>
+    <div class="status" id="statusBar">Trang thai: Đã đăng nhập</div>
   </div>
 
   <div class="bottom-nav">
-    <button class="nav-btn" type="button" onclick="openAuthModal('register')">Dang ky</button>
+    <button class="nav-btn" type="button" onclick="openAuthModal('register')">Đăng ký</button>
     <button class="nav-btn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Trang chu</button>
-    <button class="nav-btn" type="button" onclick="openAuthModal('login')">Dang nhap</button>
+    <button class="nav-btn" type="button" onclick="openAuthModal('login')">Đăng nhập</button>
+  </div>
+
+  <div id="taskModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row">
+        <h3 id="taskShopTitle" style="color:var(--gold);">Nhiệm vụ 
+nhận acc</h3>
+        <button class="btn btn-sm btn-dark" type="button" onclick="closeTaskModal()">Dong</button>
+      </div>
+      <div class="sub">Còn lại trên server: <b id="taskPoolLeft">0</b></div>
+      <div id="taskCooldownText" class="sub" style="color:var(--gold);"></div>
+
+      <div id="taskStepsWrap">
+        <div class="task-item">
+          <div class="row">
+            <b>1. Vào nhóm Zalo</b>
+            <button id="btnGoZalo" class="btn btn-sm" type="button">Mở link</button>
+          </div>
+          <div class="sub"><input id="chkZalo" type="checkbox" disabled /> Đã vào nhóm Zalo</div>
+        </div>
+        <div class="task-item">
+          <div class="row">
+            <b>2. Tim video TikTok</b>
+            <button id="btnGoHeart" class="btn btn-sm" type="button">Mở link</button>
+          </div>
+          <div class="sub"><input id="chkHeart" type="checkbox" disabled /> Đã tim video TikTok</div>
+        </div>
+        <div class="task-item">
+          <div class="row">
+            <b>3. Follow TikTok</b>
+            <button id="btnGoFollow" class="btn btn-sm" type="button">Mở link</button>
+          </div>
+          <div class="sub"><input id="chkFollow" type="checkbox" disabled /> Đã follow TikTok</div>
+        </div>
+
+        <button id="btnClaimAcc" class="btn btn-pink" style="margin-top:12px;" type="button" disabled>
+          DA LAM HET - NHAN 1 ACC
+        </button>
+      </div>
+    </div>
   </div>
 
   <div id="winModal" class="modal-bg hidden" style="z-index:120;">
@@ -197,29 +206,8 @@
         <h3 id="winModalTitle" style="color:var(--gold);">Chuc mung ban da trung ACC!</h3>
         <button class="btn btn-sm btn-dark" type="button" onclick="closeWinModal()">Dong</button>
       </div>
-      <div class="sub" id="winModalSub">Thong tin tai khoan da luu vao Lich su nhan ACC.</div>
+      <div class="sub" id="winModalSub">Ca server da mat 1 ACC. Moi nick chi nhan 1 lan / 24h.</div>
       <div id="winModalBody"></div>
-    </div>
-  </div>
-
-  <div id="wheelModal" class="modal-bg hidden">
-    <div class="modal">
-      <div class="row">
-        <h3 id="wheelTitle" style="color:var(--gold);">Vong quay</h3>
-        <button class="btn btn-sm btn-dark" type="button" onclick="closeWheelModal()">Dong</button>
-      </div>
-      <div class="sub">Con lai: <b id="wheelPoolCount">0</b> | Diem cua ban: <b id="wheelMyPoints">0</b></div>
-      <div class="wheel-wrap">
-        <div class="wheel-pointer"></div>
-        <div id="wheelDisc" class="wheel">
-          <div class="wheel-center">QUAY</div>
-        </div>
-      </div>
-      <div class="row" style="margin-top:14px;">
-        <button id="btnWheelSpinOne" class="btn" type="button">QUAY 1 LAN (-1 diem)</button>
-        <button id="btnWheelSpinAll" class="btn btn-pink" type="button">QUAY HET KHO</button>
-      </div>
-      <div id="wheelResultBox" class="acc-box hidden"></div>
     </div>
   </div>
 
@@ -238,6 +226,7 @@
       <div class="row" style="margin-top:12px;">
         <button id="authSubmit" class="btn" type="button">Xac nhan</button>
         <button id="btnGoogleLogin" class="btn btn-google" type="button">Dang nhap Google</button>
+        <button id="btnFacebookLogin" class="btn btn-fb" type="button">Dang nhap Facebook</button>
         <button id="btnResetPass" class="btn btn-sm btn-dark" type="button">Quen mat khau</button>
         <button class="btn btn-dark" type="button" onclick="closeAuthModal()">Dong</button>
       </div>
@@ -247,7 +236,7 @@
   <div id="vipModal" class="modal-bg hidden">
     <div class="modal modal-vip">
       <div class="row">
-        <h3 style="color:var(--gold);">Quyen VIP · @tr mod</h3>
+        <h3 style="color:var(--gold);">Quyen VIP · @TR LQ</h3>
         <button class="btn btn-sm btn-dark" type="button" onclick="closeVipModal()">Dong</button>
       </div>
       <div style="margin-top:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
@@ -259,8 +248,15 @@
         <input id="adminAccInput" class="input" type="text" placeholder="tk1:mk1|tk2:mk2" />
         <button id="btnAddAcc" class="btn btn-sm" style="margin-top:8px;" type="button">Them vao kho</button>
       </div>
+      <div style="margin-top:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
+        <b>làm nhiệm vụ</b>
+        <input id="cfgZalo" class="input" type="text" placeholder="https://zalo.me/g/8iezazhp6fa862neidwh" />
+        <input id="cfgHeart" class="input" type="text" placeholder="https://vt.tiktok.com/ZSGo2aBy5/" />
+        <input id="cfgFollow" class="input" type="text" placeholder="tiktok.com/@trng5966" />
+        <button id="btnSaveTaskLinks" class="btn btn-sm" style="margin-top:8px;" type="button">Luu link nhiem vu</button>
+      </div>
       <div style="margin-top:12px;">
-        <b>Danh sach tai khoan</b>
+        <b>Danh sach tai khoan (ON/OFF &amp; Spam)</b>
         <div id="vipUsersList" class="list"></div>
       </div>
     </div>
@@ -288,17 +284,23 @@
 
     const VIP_EMAILS = ["emcu123.com@gmail.com"];
     const DAY_MS = 24 * 60 * 60 * 1000;
+    const SPAM_WINDOW_MS = 12 * 1000;
+    const SPAM_LOGIN_LIMIT = 5;
+    const SPAM_SHOP_LIMIT = 5;
+
+    let taskLinks = { zalo: "", heart: "", follow: "" };
 
     let currentUser = null;
     let currentProfile = {};
     let isVipAdmin = false;
     let authMode = "login";
     let usersRefUnsub = null;
-
-    let activeWheel = { poolName: "zero", label: "ACC 0D", boxId: "winZeroBox" };
-    let wheelAngle = 0;
-    let isSpinning = false;
     let poolCounts = { zero: 0, white: 0 };
+    let activeShop = { poolName: "zero", label: "ACC 0D", boxId: "winZeroBox" };
+    let isClaiming = false;
+    let spokenForUid = "";
+    let loginClicks = [];
+    let shopBlockedClicks = [];
 
     function isVipEmail(user) {
       const email = (user && user.email ? user.email : "").trim().toLowerCase();
@@ -317,6 +319,70 @@
         .replace(/"/g, "&quot;");
     }
 
+    function speakWelcome(nick) {
+      if (!("speechSynthesis" in window)) return;
+      const text = "chào bạn " + nick + " đã vào wet nhận ACC chúc bạn may mắn";
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "vi-VN";
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function isUserLockedNow(d) {
+      if (!d) return false;
+      if (d.lockType === "admin") return true;
+      if (d.isLocked === true && !d.lockType) return true;
+      if (d.lockType === "auto") {
+        return Number(d.autoLockedUntil || 0) > Date.now();
+      }
+      return false;
+    }
+
+    async function autoLockUserForSpam(uid, reason) {
+      const until = Date.now() + DAY_MS;
+      const ref = db.ref("users/" + uid);
+      await ref.transaction((cur) => {
+        if (!cur) return cur;
+        if (cur.lockType === "admin") return cur;
+        cur.isLocked = true;
+        cur.lockType = "auto";
+        cur.autoLockedUntil = until;
+        cur.spamReason = reason;
+        cur.spamCount = Number(cur.spamCount || 0) + 1;
+        return cur;
+      });
+      setStatus("Phat hien spam (" + reason + ") - Tu khoa 1 ngay");
+    }
+
+    function recordLoginSpam() {
+      const now = Date.now();
+      loginClicks = loginClicks.filter((t) => now - t <= SPAM_WINDOW_MS);
+      loginClicks.push(now);
+      if (loginClicks.length >= SPAM_LOGIN_LIMIT) {
+        loginClicks = [];
+        if (currentUser && !isVipAdmin) {
+          autoLockUserForSpam(currentUser.uid, "Spam dang nhap");
+        } else {
+          setStatus("Dang nhap qua nhieu lan trong ngan han (spam)");
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function recordBlockedShopSpam(reason) {
+      if (!currentUser || isVipAdmin) return;
+      const now = Date.now();
+      shopBlockedClicks = shopBlockedClicks.filter((t) => now - t <= SPAM_WINDOW_MS);
+      shopBlockedClicks.push(now);
+      if (shopBlockedClicks.length >= SPAM_SHOP_LIMIT) {
+        shopBlockedClicks = [];
+        autoLockUserForSpam(currentUser.uid, reason);
+      }
+    }
+
     function openAuthModal(mode) {
       switchAuthMode(mode);
       document.getElementById("authModal").classList.remove("hidden");
@@ -331,44 +397,135 @@
       document.getElementById("authName").classList.toggle("hidden", mode !== "register");
     }
 
-    function openWinModal(label, items) {
+    function openWinModal(label, parsed) {
       document.getElementById("winModalTitle").textContent = "Chuc mung trung " + label + "!";
-      document.getElementById("winModalSub").textContent = "Nhan " + items.length + " tai khoan. Da luu vao Lich su nhan ACC.";
-      document.getElementById("winModalBody").innerHTML = buildAccCardsHtml(items);
+      document.getElementById("winModalSub").textContent = "Ca server da mat 1 ACC. Moi nick chi nhan 1 lan / 24h.";
+      document.getElementById("winModalBody").innerHTML = `
+        <div class="acc-card">
+          <div class="acc-grid">
+            <div class="acc-field">
+              <div class="acc-label">TAI KHOAN (TK)</div>
+              <div class="acc-val">${escapeHtml(parsed.tk)}</div>
+              <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(parsed.tk)}')">Copy TK</button>
+            </div>
+            <div class="acc-field">
+              <div class="acc-label">MAT KHAU (MK)</div>
+              <div class="acc-val">${escapeHtml(parsed.mk)}</div>
+              <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(parsed.mk)}')">Copy MK</button>
+            </div>
+          </div>
+        </div>
+      `;
       document.getElementById("winModal").classList.remove("hidden");
     }
     function closeWinModal() {
       document.getElementById("winModal").classList.add("hidden");
     }
 
-    function openWheelModal(poolName, label, boxId) {
+    function resetTaskChecks() {
+      document.getElementById("chkZalo").checked = false;
+      document.getElementById("chkHeart").checked = false;
+      document.getElementById("chkFollow").checked = false;
+      refreshClaimButton();
+    }
+
+    function refreshClaimButton() {
+      const doneAll =
+        document.getElementById("chkZalo").checked &&
+        document.getElementById("chkHeart").checked &&
+        document.getElementById("chkFollow").checked;
+      const left = poolCounts[activeShop.poolName] || 0;
+      const lastClaim = Number(currentProfile.lastTaskClaimAt || 0);
+      const onCooldown = lastClaim > 0 && (Date.now() - lastClaim < DAY_MS);
+
+      const cdEl = document.getElementById("taskCooldownText");
+      if (onCooldown) {
+        cdEl.textContent = "Nick nay da nhan hom nay. Quay lai sau: " + new Date(lastClaim + DAY_MS).toLocaleString();
+      } else if (left <= 0) {
+        cdEl.textContent = "Kho da het ACC, tam thoi khong the lam nhiem vu.";
+      } else {
+        cdEl.textContent = "Hoan thanh du 3 nhiem vu de mo nut nhan 1 ACC.";
+      }
+
+      document.getElementById("btnClaimAcc").disabled = !doneAll || left <= 0 || onCooldown || isClaiming;
+    }
+
+    function openShopModal(poolName, label, boxId) {
       if (!currentUser) return openAuthModal("login");
-      if (currentProfile.isLocked) return setStatus("Tai khoan dang bi khoa");
-      activeWheel = { poolName, label, boxId };
-      document.getElementById("wheelTitle").textContent = "Vong quay " + label;
-      document.getElementById("wheelPoolCount").textContent = poolCounts[poolName] || 0;
-      document.getElementById("wheelMyPoints").textContent = Number(currentProfile.points || 0);
-      document.getElementById("wheelResultBox").classList.add("hidden");
-      document.getElementById("wheelModal").classList.remove("hidden");
+      if (isUserLockedNow(currentProfile)) {
+        const msg = currentProfile.lockType === "admin"
+          ? "Tai khoan bi VIP khoa (chi VIP moi mo duoc)"
+          : "Tai khoan bi tu khoa 1 ngay do spam";
+        return setStatus(msg);
+      }
+
+      const left = poolCounts[poolName] || 0;
+      const lastClaim = Number(currentProfile.lastTaskClaimAt || 0);
+      const onCooldown = lastClaim > 0 && (Date.now() - lastClaim < DAY_MS);
+
+      if (left <= 0) {
+        recordBlockedShopSpam("Mo shop khi het ACC");
+        return setStatus("Kho " + label + " da het ACC, khong the lam nhiem vu");
+      }
+      if (onCooldown) {
+        recordBlockedShopSpam("Mo shop lien tuc khi het nhiem vu/24h");
+        return setStatus("Ban da nhan hom nay, mai moi lam tiep");
+      }
+
+      activeShop = { poolName, label, boxId };
+      document.getElementById("taskShopTitle").textContent = "Nhiem vu - " + label;
+      document.getElementById("taskPoolLeft").textContent = left;
+      resetTaskChecks();
+      document.getElementById("taskModal").classList.remove("hidden");
     }
 
-    function closeWheelModal() {
-      if (isSpinning) return;
-      document.getElementById("wheelModal").classList.add("hidden");
+    function closeTaskModal() {
+      if (isClaiming) return;
+      document.getElementById("taskModal").classList.add("hidden");
     }
 
-    document.getElementById("btnOpenWheelZero").onclick = () => openWheelModal("zero", "ACC 0D", "winZeroBox");
-    document.getElementById("btnOpenWheelWhite").onclick = () => openWheelModal("white", "ACC RUC RO", "winWhiteBox");
+    document.getElementById("btnShopZero").onclick = () => openShopModal("zero", "Shop ACC 0D", "winZeroBox");
+    document.getElementById("btnShopWhite").onclick = () => openShopModal("white", "Shop ACC Ruc Ro", "winWhiteBox");
+
+    function openTaskUrl(key, chkId) {
+      const url = (taskLinks[key] || "").trim();
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        setStatus("Chua gan link nhiem vu " + key + " (da tam danh dau hoan tat de test)");
+      }
+      document.getElementById(chkId).checked = true;
+      refreshClaimButton();
+    }
+
+    document.getElementById("btnGoZalo").onclick = () => openTaskUrl("zalo", "chkZalo");
+    document.getElementById("btnGoHeart").onclick = () => openTaskUrl("heart", "chkHeart");
+    document.getElementById("btnGoFollow").onclick = () => openTaskUrl("follow", "chkFollow");
 
     document.getElementById("btnVip").onclick = () => {
       if (!currentUser || !isVipAdmin) return setStatus("Chi danh cho email emcu123.com@gmail.com");
+      document.getElementById("cfgZalo").value = taskLinks.zalo || "";
+      document.getElementById("cfgHeart").value = taskLinks.heart || "";
+      document.getElementById("cfgFollow").value = taskLinks.follow || "";
       document.getElementById("vipModal").classList.remove("hidden");
     };
     function closeVipModal() {
       document.getElementById("vipModal").classList.add("hidden");
     }
 
+    document.getElementById("btnSaveTaskLinks").onclick = async () => {
+      if (!isVipAdmin) return;
+      const next = {
+        zalo: document.getElementById("cfgZalo").value.trim(),
+        heart: document.getElementById("cfgHeart").value.trim(),
+        follow: document.getElementById("cfgFollow").value.trim()
+      };
+      await db.ref("config/taskLinks").set(next);
+      setStatus("Da luu link nhiem vu");
+    };
+
     document.getElementById("authSubmit").onclick = async () => {
+      recordLoginSpam();
       const name = document.getElementById("authName").value.trim();
       const email = document.getElementById("authEmail").value.trim();
       const pass = document.getElementById("authPass").value;
@@ -401,12 +558,25 @@
     };
 
     document.getElementById("btnGoogleLogin").onclick = async () => {
+      recordLoginSpam();
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
         await auth.signInWithPopup(provider);
         closeAuthModal();
         setStatus("Dang nhap Google thanh cong");
+      } catch (e) {
+        setStatus(e.message);
+      }
+    };
+
+    document.getElementById("btnFacebookLogin").onclick = async () => {
+      recordLoginSpam();
+      try {
+        const provider = new firebase.auth.FacebookAuthProvider();
+        await auth.signInWithPopup(provider);
+        closeAuthModal();
+        setStatus("Dang nhap Facebook thanh cong");
       } catch (e) {
         setStatus(e.message);
       }
@@ -421,7 +591,7 @@
       }
       await auth.signOut();
       closeVipModal();
-      closeWheelModal();
+      closeTaskModal();
       closeWinModal();
       setStatus("Da dang xuat");
     };
@@ -430,8 +600,7 @@
       document.getElementById("trInboxPanel").classList.toggle("hidden");
     };
 
-    async function syncDailyPoint(user) {
-      const now = Date.now();
+    async function syncUserProfile(user) {
       const ref = db.ref("users/" + user.uid);
       await ref.transaction((data) => {
         if (!data) {
@@ -440,16 +609,15 @@
             email: user.email || "",
             emailVerified: !!user.emailVerified,
             points: 0,
+            lastTaskClaimAt: 0,
             isLocked: false,
-            lastClaimAt: 0,
+            lockType: "",
+            autoLockedUntil: 0,
+            spamCount: 0,
+            spamReason: "",
             isOnline: true,
             lastSeen: firebase.database.ServerValue.TIMESTAMP
           };
-        }
-        const last = Number(data.lastClaimAt || 0);
-        if (last > 0 && now - last >= DAY_MS) {
-          data.points = Number(data.points || 0) + 1;
-          data.lastClaimAt = now;
         }
         data.name = user.displayName || data.name || (user.email ? user.email.split("@")[0] : "User");
         data.email = user.email || data.email || "";
@@ -480,57 +648,9 @@
       const text = typeof raw === "string" ? raw : JSON.stringify(raw);
       const parts = text.split(":");
       if (parts.length >= 2) {
-        return {
-          tk: parts[0].trim(),
-          mk: parts.slice(1).join(":").trim()
-        };
+        return { tk: parts[0].trim(), mk: parts.slice(1).join(":").trim() };
       }
       return { tk: text.trim(), mk: "" };
-    }
-
-    function buildAccCardsHtml(items) {
-      return items.map((it, idx) => `
-        <div class="acc-card">
-          <div style="font-size:12px;color:var(--gold);font-weight:700;">ACC #${idx + 1}</div>
-          <div class="acc-grid">
-            <div class="acc-field">
-              <div class="acc-label">TAI KHOAN (TK)</div>
-              <div class="acc-val">${escapeHtml(it.tk)}</div>
-              <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(it.tk)}')">Copy TK</button>
-            </div>
-            <div class="acc-field">
-              <div class="acc-label">MAT KHAU (MK)</div>
-              <div class="acc-val">${escapeHtml(it.mk)}</div>
-              <button class="btn btn-sm btn-dark" type="button" onclick="copyText('${escapeHtml(it.mk)}')">Copy MK</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function buildAccListHtml(label, items) {
-      return `
-        <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">Chuc mung trung ${escapeHtml(label)} (${items.length} ACC)</div>
-        ${buildAccCardsHtml(items)}
-      `;
-    }
-
-    window.copyText = async (txt) => {
-      try {
-        await navigator.clipboard.writeText(txt);
-        setStatus("Da copy");
-      } catch (_) {
-        setStatus("Khong copy tu dong duoc");
-      }
-    };
-
-    function animateWheel() {
-      return new Promise((resolve) => {
-        wheelAngle += 1080 + Math.floor(Math.random() * 360);
-        const disc = document.getElementById("wheelDisc");
-        disc.style.transform = `rotate(${wheelAngle}deg)`;
-        setTimeout(resolve, 2450);
-      });
     }
 
     async function claimServerAccount(poolName) {
@@ -548,100 +668,70 @@
           claimed = cur;
           return null;
         });
-        if (tx.committed && claimed !== null && claimed !== undefined) {
-          return claimed;
-        }
+        if (tx.committed && claimed !== null && claimed !== undefined) return claimed;
       }
       return null;
     }
 
-    async function spinOnceAtomic(poolName, label) {
-      const pointRef = db.ref("users/" + currentUser.uid + "/points");
-      const res = await pointRef.transaction((p) => {
-        const cur = Number(p || 0);
-        if (cur < 1) return;
-        return cur - 1;
-      });
-      if (!res.committed) return { ok: false, reason: "Khong du diem quay" };
+    document.getElementById("btnClaimAcc").onclick = async () => {
+      if (!currentUser || isClaiming) return;
+      if (isUserLockedNow(currentProfile)) return setStatus("Tai khoan dang bi khoa");
 
-      const rawAcc = await claimServerAccount(poolName);
-      if (rawAcc === null) {
-        await pointRef.transaction((p) => Number(p || 0) + 1);
-        return { ok: false, reason: "Kho het ACC, da hoan diem" };
-      }
+      const doneAll =
+        document.getElementById("chkZalo").checked &&
+        document.getElementById("chkHeart").checked &&
+        document.getElementById("chkFollow").checked;
+      if (!doneAll) return setStatus("Lam het 3 nhiem vu truoc");
 
-      const parsed = parseAccount(rawAcc);
-      await db.ref("users/" + currentUser.uid + "/history").push({
-        label,
-        tk: parsed.tk,
-        mk: parsed.mk,
-        value: parsed.tk + ":" + parsed.mk,
-        createdAt: firebase.database.ServerValue.TIMESTAMP
-      });
-      return { ok: true, parsed };
-    }
-
-    async function runWheelSpin(spinAll) {
-      if (!currentUser) return openAuthModal("login");
-      if (currentProfile.isLocked) return setStatus("Tai khoan dang bi khoa");
-      if (isSpinning) return;
-
-      isSpinning = true;
-      document.getElementById("btnWheelSpinOne").disabled = true;
-      document.getElementById("btnWheelSpinAll").disabled = true;
-
-      const { poolName, label, boxId } = activeWheel;
-      const won = [];
+      isClaiming = true;
+      refreshClaimButton();
 
       try {
-        const poolSnap = await db.ref("pools/" + poolName).once("value");
-        const poolCount = poolSnap.numChildren();
-        const ptSnap = await db.ref("users/" + currentUser.uid + "/points").once("value");
-        const myPts = Number(ptSnap.val() || 0);
-        const maxRuns = spinAll ? Math.min(poolCount, myPts) : 1;
-
-        if (myPts <= 0) {
-          setStatus("Khong du diem quay");
-          return;
-        }
-        if (poolCount <= 0) {
-          setStatus("Kho het ACC");
-          return;
-        }
-        if (maxRuns <= 0) {
-          setStatus("Khong du diem quay");
+        const now = Date.now();
+        const claimRef = db.ref("users/" + currentUser.uid + "/lastTaskClaimAt");
+        const claimTx = await claimRef.transaction((last) => {
+          const prev = Number(last || 0);
+          if (prev > 0 && now - prev < DAY_MS) return;
+          return now;
+        });
+        if (!claimTx.committed) {
+          recordBlockedShopSpam("Nhan ACC lien tuc trong 24h");
+          setStatus("Nick nay da nhan ACC trong 24h qua");
           return;
         }
 
-        await animateWheel();
-
-        for (let i = 0; i < maxRuns; i++) {
-          const r = await spinOnceAtomic(poolName, label);
-          if (!r.ok) {
-            if (won.length === 0) setStatus(r.reason);
-            break;
-          }
-          won.push(r.parsed);
+        const rawAcc = await claimServerAccount(activeShop.poolName);
+        if (rawAcc === null) {
+          await claimRef.set(Number(currentProfile.lastTaskClaimAt || 0) || 0);
+          recordBlockedShopSpam("Nhan ACC khi kho het");
+          setStatus("Kho da het ACC");
+          return;
         }
 
-        if (won.length > 0) {
-          const html = buildAccListHtml(label, won);
-          document.getElementById(boxId).classList.remove("hidden");
-          document.getElementById(boxId).innerHTML = html;
-          document.getElementById("wheelResultBox").classList.remove("hidden");
-          document.getElementById("wheelResultBox").innerHTML = html;
-          openWinModal(label, won);
-          setStatus("Chuc mung! Da quay trung " + won.length + " ACC (" + label + ")");
-        }
+        const parsed = parseAccount(rawAcc);
+        await db.ref("users/" + currentUser.uid + "/history").push({
+          label: activeShop.label,
+          tk: parsed.tk,
+          mk: parsed.mk,
+          value: parsed.tk + ":" + parsed.mk,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        const box = document.getElementById(activeShop.boxId);
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="font-weight:700;color:var(--gold);">ACC vua nhan (${escapeHtml(activeShop.label)})</div>
+          <div class="sub">TK: <b>${escapeHtml(parsed.tk)}</b> | MK: <b>${escapeHtml(parsed.mk)}</b></div>
+        `;
+
+        closeTaskModal();
+        openWinModal(activeShop.label, parsed);
+        setStatus("Da nhan 1 ACC, ca server da mat 1 ACC");
       } finally {
-        isSpinning = false;
-        document.getElementById("btnWheelSpinOne").disabled = false;
-        document.getElementById("btnWheelSpinAll").disabled = false;
+        isClaiming = false;
+        refreshClaimButton();
       }
-    }
-
-    document.getElementById("btnWheelSpinOne").onclick = () => runWheelSpin(false);
-    document.getElementById("btnWheelSpinAll").onclick = () => runWheelSpin(true);
+    };
 
     document.getElementById("btnAddAcc").onclick = async () => {
       if (!isVipAdmin) return;
@@ -676,32 +766,66 @@
       setStatus("Da gui tin nhan va +" + addPts + " diem");
     };
 
-    window.vipToggleLock = async (uid, lockState) => {
+    window.vipToggleAdminLock = async (uid, shouldLock) => {
       if (!isVipAdmin) return;
-      await db.ref("users/" + uid).update({ isLocked: !!lockState });
-      setStatus(lockState ? "Da khoa tai khoan" : "Da mo khoa tai khoan");
+      if (shouldLock) {
+        await db.ref("users/" + uid).update({
+          isLocked: true,
+          lockType: "admin",
+          autoLockedUntil: 0,
+          spamReason: "VIP khoa"
+        });
+        setStatus("Da khoa VIP (chi VIP moi mo duoc)");
+      } else {
+        await db.ref("users/" + uid).update({
+          isLocked: false,
+          lockType: "",
+          autoLockedUntil: 0
+        });
+        setStatus("Da mo khoa tai khoan");
+      }
     };
 
     window.vipSetPoints = async (uid, currentPts) => {
       if (!isVipAdmin) return;
-      const val = prompt("Dat lai diem quay", String(currentPts));
+      const val = prompt("Dat lai diem tang", String(currentPts));
       if (val === null) return;
       const pts = Math.max(0, Math.floor(Number(val) || 0));
       await db.ref("users/" + uid).update({ points: pts });
       setStatus("Da cap nhat diem");
     };
 
+    window.copyText = async (txt) => {
+      try {
+        await navigator.clipboard.writeText(txt);
+        setStatus("Da copy");
+      } catch (_) {
+        setStatus("Khong copy tu dong duoc");
+      }
+    };
+
+    db.ref("config/taskLinks").on("value", (s) => {
+      const v = s.val() || {};
+      taskLinks = {
+        zalo: v.zalo || "",
+        heart: v.heart || "",
+        follow: v.follow || ""
+      };
+    });
+
     db.ref("pools/zero").on("value", (s) => {
       const c = s.numChildren();
       poolCounts.zero = c;
       document.getElementById("poolZeroCount").textContent = c;
-      if (activeWheel.poolName === "zero") document.getElementById("wheelPoolCount").textContent = c;
+      if (activeShop.poolName === "zero") document.getElementById("taskPoolLeft").textContent = c;
+      refreshClaimButton();
     });
     db.ref("pools/white").on("value", (s) => {
       const c = s.numChildren();
       poolCounts.white = c;
       document.getElementById("poolWhiteCount").textContent = c;
-      if (activeWheel.poolName === "white") document.getElementById("wheelPoolCount").textContent = c;
+      if (activeShop.poolName === "white") document.getElementById("taskPoolLeft").textContent = c;
+      refreshClaimButton();
     });
 
     auth.onAuthStateChanged((user) => {
@@ -716,63 +840,79 @@
       closeVipModal();
 
       if (!user) {
+        spokenForUid = "";
         document.getElementById("headerNick").textContent = "Guest";
         document.getElementById("headerEmail").textContent = "Not signed in";
         document.getElementById("headerState").textContent = "Offline";
         document.getElementById("lockBadge").classList.add("hidden");
         document.getElementById("btnLogout").classList.add("hidden");
         document.getElementById("trMyPoints").textContent = "0";
-        document.getElementById("wheelMyPoints").textContent = "0";
         document.getElementById("trInboxCount").textContent = "0";
         document.getElementById("myHistory").innerHTML = "<div class='sub'>Chua dang nhap.</div>";
+        refreshClaimButton();
         return;
       }
 
-      document.getElementById("headerNick").textContent = user.displayName || (user.email ? user.email.split("@")[0] : "User");
+      const nick = user.displayName || (user.email ? user.email.split("@")[0] : "User");
+      document.getElementById("headerNick").textContent = nick;
       document.getElementById("headerEmail").textContent = user.email || user.uid;
       document.getElementById("headerState").textContent = "Online";
       document.getElementById("btnLogout").classList.remove("hidden");
+
+      if (spokenForUid !== user.uid) {
+        spokenForUid = user.uid;
+        speakWelcome(nick);
+      }
 
       isVipAdmin = isVipEmail(user);
       document.getElementById("adminBadge").classList.toggle("hidden", !isVipAdmin);
       document.getElementById("btnVip").classList.toggle("hidden", !isVipAdmin);
 
-      syncDailyPoint(user);
+      syncUserProfile(user);
       bindPresence(user.uid);
 
       if (isVipAdmin) {
         usersRefUnsub = db.ref("users");
         usersRefUnsub.on("value", (s) => {
           const users = s.val() || {};
-          document.getElementById("vipUsersList").innerHTML = Object.entries(users).map(([uid, u]) => `
-            <div class="vip-row">
-              <div>
-                ${u.isOnline ? "ON" : "OFF"} | <b>${escapeHtml(u.name || "User")}</b> (${escapeHtml(u.email || uid.slice(0, 6))})<br>
-                <span class="sub">Diem: <b>${Number(u.points || 0)}</b> | ${u.isLocked ? "LOCKED" : "OK"}</span>
+          document.getElementById("vipUsersList").innerHTML = Object.entries(users).map(([uid, u]) => {
+            const locked = isUserLockedNow(u);
+            const lockLabel = !locked
+              ? "OK"
+              : (u.lockType === "admin" ? "LOCKED (VIP)" : "LOCKED (AUTO 1D)");
+            const spamInfo = Number(u.spamCount || 0) > 0
+              ? ` | Spam: ${Number(u.spamCount)} (${escapeHtml(u.spamReason || "")})`
+              : "";
+            return `
+              <div class="vip-row">
+                <div>
+                  ${u.isOnline ? "ON" : "OFF"} | <b>${escapeHtml(u.name || "User")}</b> (${escapeHtml(u.email || uid.slice(0, 6))})<br>
+                  <span class="sub">Diem: <b>${Number(u.points || 0)}</b> | ${lockLabel}${spamInfo}</span>
+                </div>
+                <div class="row" style="margin-top:6px;">
+                  <button class="btn btn-sm" type="button" onclick="vipSendMsgAndPoints('${uid}')">Tin nhan + Diem</button>
+                  <button class="btn btn-sm btn-dark" type="button" onclick="vipSetPoints('${uid}', ${Number(u.points || 0)})">Dat diem</button>
+                  <button class="btn btn-sm ${locked ? "" : "btn-danger"}" type="button" onclick="vipToggleAdminLock('${uid}', ${!locked})">
+                    ${locked ? "Mo khoa" : "Khoa VIP"}
+                  </button>
+                </div>
               </div>
-              <div class="row" style="margin-top:6px;">
-                <button class="btn btn-sm" type="button" onclick="vipSendMsgAndPoints('${uid}')">Tin nhan + Diem</button>
-                <button class="btn btn-sm btn-dark" type="button" onclick="vipSetPoints('${uid}', ${Number(u.points || 0)})">Dat diem</button>
-                <button class="btn btn-sm ${u.isLocked ? "" : "btn-danger"}" type="button" onclick="vipToggleLock('${uid}', ${!u.isLocked})">
-                  ${u.isLocked ? "Mo khoa" : "Khoa"}
-                </button>
-              </div>
-            </div>
-          `).join("");
+            `;
+          }).join("");
         });
       }
 
       db.ref("users/" + user.uid).on("value", (s) => {
         const d = s.val() || {};
         currentProfile = d;
-        const pts = Number(d.points || 0);
-        document.getElementById("lockBadge").classList.toggle("hidden", !d.isLocked);
-        document.getElementById("trMyPoints").textContent = pts;
-        document.getElementById("wheelMyPoints").textContent = pts;
-        const last = Number(d.lastClaimAt || 0);
+        const locked = isUserLockedNow(d);
+        document.getElementById("lockBadge").classList.toggle("hidden", !locked);
+        document.getElementById("trMyPoints").textContent = Number(d.points || 0);
+        const last = Number(d.lastTaskClaimAt || 0);
         if (last > 0) {
-          document.getElementById("trNextClaimText").textContent = "Lan cong tiep theo: " + new Date(last + DAY_MS).toLocaleString();
+          document.getElementById("trNextClaimText").textContent = "Lan nhan ACC tiep theo: " + new Date(last + DAY_MS).toLocaleString();
         }
+        refreshClaimButton();
         const hist = Object.values(d.history || {}).reverse();
         document.getElementById("myHistory").innerHTML = hist.length
           ? hist.map((h) => {
