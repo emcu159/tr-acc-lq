@@ -3,207 +3,484 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="zng8sn4SjXvSVa_Sv1AaxGZnKZ8YjIDso-ic9Rh7NKo" />
-  <title>@TR ACC LQ — Shop ACC Liên Quân</title>
+  <title>@TR ACC LQ - Shop ACC Liên Quân & Vòng Quay Miễn Phí</title>
+  <meta name="description" content="@TR ACC LQ - Nhận ACC Liên Quân 0Đ, quay thưởng mỗi ngày, hộp thư và quản trị VIP." />
+
   <style>
     :root {
       --bg: #041922;
       --card: #082b39;
-      --cyan: #00f5d4;
-      --yellow: #ffe600;
-      --pink: #ff4fd8;
-      --ink: #f4ffff;
-      --muted: #b6ece6;
-      --danger: #ff5c77;
-      --ok: #9eff4d;
+      --accent: #00f5d4;
+      --accent2: #ff4d94;
+      --gold: #ffd166;
+      --danger: #ff595e;
+      --text: #f4ffff;
+      --muted: #9eeaf9;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; padding-bottom: 86px; color: var(--ink);
-      background:
-        radial-gradient(circle at 15% 10%, rgba(0,245,212,.22), transparent 42%),
-        radial-gradient(circle at 85% 15%, rgba(255,230,0,.18), transparent 40%),
-        var(--bg);
+      margin: 0;
+      padding: 12px 12px 92px;
+      background: radial-gradient(circle at top, #0b3b4e, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
     }
-    .wrap { max-width: 840px; margin: 0 auto; padding: 14px; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      padding: 14px 16px; border-radius: 18px; background: var(--card);
-      border: 2px solid var(--cyan); box-shadow: 0 0 22px rgba(0,245,212,.22);
+    .container { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
     }
-    .brand { font-size: 21px; font-weight: 950; color: var(--yellow); }
-    .sub { font-size: 13px; color: var(--muted); }
-    .sub strong { color: var(--cyan); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .btn {
-      padding: 10px 14px; border-radius: 12px; border: 0; font-weight: 900; font-size: 14px;
-      cursor: pointer; color: #041922; background: linear-gradient(90deg, var(--yellow), var(--cyan));
-    }
-    .btn-vip { color: #fff; background: linear-gradient(90deg, #ff5e1a, var(--pink)); }
-    .btn-ghost { background: transparent; color: var(--yellow); border: 1.5px solid var(--yellow); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-ok { background: var(--ok); color: #041922; }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
-
-    .page { display: none; margin-top: 14px; }
-    .page.active { display: block; }
-
-    .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    @media (max-width: 600px) { .shop-grid { grid-template-columns: 1fr; } }
-    .shop-card {
-      border-radius: 20px; padding: 18px; cursor: pointer;
-      background: linear-gradient(160deg, #0b3d50, #05212c);
-      border: 2px solid var(--cyan); box-shadow: 0 10px 26px rgba(0,0,0,.35);
-      transition: transform .15s ease;
-    }
-    .shop-card:hover { transform: translateY(-2px); }
-    .shop-card.white-card {
-      border-color: var(--yellow);
-      background: linear-gradient(160deg, #2a144a, #092b3b);
-      box-shadow: 0 0 26px rgba(255,230,0,.25);
-    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h2, h3 { margin: 0; }
+    .brand { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900;
-      background: rgba(0,245,212,.16); color: var(--cyan); border: 1px solid var(--cyan);
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: rgba(0,245,212,0.15); color: var(--accent);
     }
-    .white-card .badge { background: rgba(255,230,0,.18); color: var(--yellow); border-color: var(--yellow); }
-    .shop-title { font-size: 22px; font-weight: 950; margin: 12px 0 6px; color: #fff; }
-    .shop-stock { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
-    .shop-stock strong { color: var(--yellow); font-size: 17px; }
-    .cta-bar {
-      text-align: center; padding: 10px; border-radius: 12px; font-weight: 950; color: #041922;
-      background: linear-gradient(90deg, var(--cyan), var(--yellow));
+    .badge-gold { background: rgba(255,209,102,0.2); color: var(--gold); }
+    .badge-lock { background: rgba(255,89,94,0.22); color: #ff9aa0; }
+    .btn {
+      width: 100%; border: none; border-radius: 10px; padding: 11px 14px;
+      font-size: 15px; font-weight: 700; cursor: pointer; color: #041922;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
     }
-    .white-card .cta-bar { background: linear-gradient(90deg, var(--yellow), var(--pink)); color: #fff; }
-
-    .panel {
-      background: var(--card); border: 2px solid var(--cyan); border-radius: 20px; padding: 20px;
+    .btn-pink { background: linear-gradient(90deg, var(--gold), var(--accent2)); color: #041922; }
+    .btn-google { background: #ffffff; color: #041922; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-dark { background: #041922; color: var(--text); border: 1px solid rgba(255,255,255,0.2); }
+    .input, .select {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2); background: #041922; color: var(--text); margin-top: 6px;
     }
-    .panel.hype {
-      border-color: var(--yellow);
-      box-shadow: 0 0 34px rgba(255,230,0,.35), 0 0 56px rgba(255,79,216,.28);
+    .status { font-size: 13px; color: var(--muted); padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.25); }
+    .list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
+    .vip-row {
+      padding: 9px 10px; border-radius: 8px; background: #041922;
+      border: 1px solid rgba(255,255,255,0.14); font-size: 13px;
     }
-    .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 12px 0 18px; }
-    .pointer {
-      width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
-      border-top: 24px solid var(--yellow); margin-bottom: -22px; z-index: 2;
-      filter: drop-shadow(0 0 10px var(--yellow));
-    }
-    .wheel {
-      width: 240px; height: 240px; border-radius: 50%;
-      border: 6px solid var(--yellow);
-      background: conic-gradient(
-        #00f5d4 0deg 60deg, #ffb703 60deg 120deg, #00bbf9 120deg 180deg,
-        #ffe600 180deg 240deg, #06d6a0 240deg 300deg, #ff4fd8 300deg 360deg
-      );
-      box-shadow: 0 0 28px rgba(0,245,212,.45);
-      transition: transform 3.2s cubic-bezier(.14,.88,.22,1);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .panel.hype .wheel {
-      box-shadow: 0 0 42px rgba(255,230,0,.85), 0 0 72px rgba(255,79,216,.7);
-    }
-    .wheel-center {
-      width: 74px; height: 74px; border-radius: 50%; background: #041922;
-      border: 3px solid var(--yellow); color: var(--yellow); font-weight: 950; font-size: 13px;
-      display: flex; align-items: center; justify-content: center; text-align: center;
-    }
-
-    .cred-grid { display: grid; gap: 10px; }
-    .cred-box {
-      padding: 13px 15px; border-radius: 14px; background: #031219;
-      border: 1.5px solid var(--cyan); display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .cred-label { font-size: 12px; color: var(--muted); font-weight: 800; }
-    .cred-val { font-size: 17px; color: var(--yellow); font-weight: 950; word-break: break-all; }
-
-    input, select, textarea {
-      width: 100%; padding: 11px 13px; border-radius: 12px; margin-bottom: 10px;
-      border: 1.5px solid var(--cyan); background: #031219; color: #fff; font-size: 15px;
-    }
-    .user-row {
-      padding: 12px 14px; border-radius: 13px; margin-bottom: 8px;
-      background: #031219; border: 1px solid rgba(0,245,212,.35);
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; cursor: pointer;
-    }
-    .tag-lock { color: var(--danger); font-weight: 900; }
-    .tag-ok { color: var(--ok); font-weight: 900; }
-
-    .modal {
-      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      padding: 16px; background: rgba(2,10,16,.92); z-index: 200;
-    }
-    .modal.show { display: flex; }
-    .modal-card { width: 100%; max-width: 440px; }
-
+    .msg-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
-      display: flex; justify-content: space-around; align-items: center;
-      padding: 8px 10px; background: rgba(4,25,34,.97); border-top: 2px solid var(--cyan);
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(4,25,34,0.96); border-top: 1px solid rgba(0,245,212,0.25);
+      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 50;
     }
-    .nav-btn {
-      background: none; border: 0; color: var(--muted); font-weight: 800; font-size: 12px;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .hidden { display: none !important; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.74);
+      display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 99;
     }
-    .nav-btn.active { color: var(--yellow); }
-    #statusBar { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(3,18,25,.9); border: 1px solid rgba(0,245,212,.3); font-size: 13px; color: var(--muted); white-space: pre-line; }
-    #statusBar.err { color: var(--danger); border-color: var(--danger); }
+    .modal {
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--accent); border-radius: 14px; padding: 16px;
+    }
+    .modal-vip { border-color: var(--gold); }
   </style>
 </head>
 <body>
-  <!-- Modal Đăng nhập / Đăng ký -->
-  <div class="modal" id="authModal">
-    <div class="panel modal-card">
-      <div class="row" style="margin-bottom:12px">
-        <button class="btn" id="modeLoginBtn" type="button">Đăng nhập</button>
-        <button class="btn btn-ghost" id="modeRegBtn" type="button">Đăng ký</button>
-        <button class="btn btn-ghost" id="closeAuthBtn" type="button" style="margin-left:auto">Đóng</button>
-      </div>
-      <input id="authNick" placeholder="Tên nick (khi đăng ký)" style="display:none" />
-      <input id="authEmail" type="email" placeholder="Email" autocomplete="email" />
-      <input id="authPass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" autocomplete="current-password" />
-      <button class="btn" id="authSubmitBtn" type="button" style="width:100%">Đăng nhập</button>
-      <hr style="border:0;border-top:1px solid rgba(0,245,212,.25);margin:14px 0" />
-      <button class="btn btn-vip" id="googleBtn" type="button" style="width:100%">Đăng nhập phương thức Google </button>
-      <div id="authMsg" style="color:var(--danger);margin-top:8px;font-size:13px"></div>
-    </div>
-  </div>
-
-  <!-- Modal Mật khẩu Quyền VIP -->
-  <div class="modal" id="vipModal">
-    <div class="panel modal-card" style="border-color:var(--pink)">
-      <h3 style="margin:0 0 8px;color:var(--yellow)">Xác thực Quyền VIP</h3>
-      <input id="vipPassInput" type="password" placeholder="Nhập mật khẩu " />
+  <div class="container">
+    <!-- HEADER -->
+    <div class="card">
       <div class="row">
-        <button class="btn btn-vip" id="verifyVipBtn" type="button">Vào Quyền VIP</button>
-        <button class="btn btn-ghost" id="closeVipBtn" type="button">Hủy</button>
-      </div>
-      <div id="vipMsg" style="color:var(--danger);margin-top:8px;font-size:13px"></div>
-    </div>
-  </div>
-
-  <!-- Modal Soi ACC người chơi -->
-  <div class="modal" id="inspectModal">
-    <div class="panel modal-card" style="border-color:var(--yellow)">
-      <h3 style="margin:0 0 8px;color:var(--yellow)">Soi ACC người chơi</h3>
-      <div id="inspectBody" style="white-space:pre-line;font-size:14px;color:var(--muted)"></div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn btn-danger" id="inspectLockBtn" type="button">Khóa TK</button>
-        <button class="btn btn-ok" id="inspectUnlockBtn" type="button">Mở TK</button>
-        <button class="btn btn-ghost" id="closeInspectBtn" type="button">Đóng</button>
+        <div>
+          <div class="brand">@TR ACC LQ</div>
+          <div class="sub">
+            Nick: <b id="headerNick">Chưa đăng nhập</b> · <span id="headerState">Khách</span>
+            <span id="lockBadge" class="badge badge-lock hidden">BỊ KHÓA</span>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnVip" class="btn btn-sm btn-pink" type="button">Quyền VIP</button>
+          <button id="btnLogout" class="btn btn-sm btn-dark hidden" type="button">Đăng xuất</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="wrap">
-    <header>
-      <div>
-        <div class="brand">@TR ACC LQ</div>
-        <div class="sub">Nick: <strong id="headerNick">Đang kiểm tra...</strong> · <span id="lockBadge"></span></div>
-      </div>
+    <!-- VÒNG QUAY 0Đ -->
+    <div class="card">
+      <div class="badge">MIỄN PHÍ</div>
+      <h2 style="margin-top:8px;">Nhận ACC 0Đ</h2>
+      <div class="sub" style="margin-bottom:10px;">Còn lại: <b id="poolZeroCount">0</b> ACC · Mỗi lần quay: <b>1 điểm</b></div>
+      <button id="btnSpinZero" class="btn" type="button">MỞ VÒNG QUAY 0Đ</button>
+    </div>
+
+    <!-- VÒNG QUAY TRẮNG TT -->
+    <div class="card">
+      <div class="badge badge-gold">TRẮNG TT</div>
+      <h2 style="margin-top:8px;">Random ACC Trắng TT</h2>
+      <div class="sub" style="margin-bottom:10px;">Còn lại: <b id="poolWhiteCount">0</b> ACC · Mỗi lần quay: <b>1 điểm</b></div>
+      <button id="btnSpinWhite" class="btn btn-pink" type="button">MỞ VÒNG QUAY RỰC RỠ</button>
+    </div>
+
+    <!-- ĐIỂM QUAY + HỘP THƯ ĐẾN -->
+    <div class="card">
       <div class="row">
-        <button class="btn btn-vip" id="openVipBtn" type="button">Quyền VIP</button>
+        <div>Điểm quay: <b id="trMyPoints" style="color:var(--gold);font-size:18px;">0</b></div>
+        <button id="trBtnInbox" class="btn btn-sm btn-dark" type="button">Hộp thư (<span id="trInboxCount">0</span>)</button>
+      </div>
+      <div class="sub" id="trNextClaimText" style="margin-top:6px;">Đăng nhập để nhận 1 điểm miễn phí mỗi 24h.</div>
+
+      <div id="trInboxPanel" class="hidden" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.15);">
+        <b>Hộp thư đến:</b>
+        <div id="trInboxList" class="list"></div>
+      </div>
+    </div>
+
+    <!-- LỊCH SỬ NHẬN ACC -->
+    <div class="card">
+      <b>Lịch sử nhận ACC của bạn</b>
+      <div id="myHistory" class="list">
+        <div class="sub">Đăng nhập để xem lịch sử.</div>
+      </div>
+    </div>
+
+    <!-- TRẠNG THÁI -->
+    <div class="status" id="statusBar">Trạng thái: Sẵn sàng.</div>
+  </div>
+
+  <!-- THANH ĐIỀU HƯỚNG DƯỚI -->
+  <div class="bottom-nav">
+    <button class="nav-btn" type="button" onclick="openAuthModal('register')">➕ Đăng ký</button>
+    <button class="nav-btn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠 Trang chủ</button>
+    <button class="nav-btn" type="button" onclick="openAuthModal('login')">👤 Đăng nhập</button>
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ / GOOGLE -->
+  <div id="authModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row" style="margin-bottom:8px;">
+        <h3 id="authTitle">Đăng nhập</h3>
+        <div class="row">
+          <button class="btn btn-sm btn-dark" type="button" onclick="switchAuthMode('login')">Đăng nhập</button>
+          <button class="btn btn-sm btn-dark" type="button" onclick="switchAuthMode('register')">Đăng ký</button>
+        </div>
+      </div>
+      <input id="authEmail" class="input" type="email" placeholder="Email (vd: ten@gmail.com)" />
+      <input id="authPass" class="input" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" />
+      <div class="row" style="margin-top:12px;">
+        <button id="authSubmit" class="btn" type="button">Xác nhận</button>
+        <button id="btnGoogleLogin" class="btn btn-google" type="button">Đăng nhập bằng Google</button>
+        <button class="btn btn-dark" type="button" onclick="closeAuthModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QUYỀN VIP (THÊM ACC + GỬI TIN NHẮN + TẶNG/SỬA ĐIỂM + KHÓA/MỞ TK) -->
+  <div id="vipModal" class="modal-bg hidden">
+    <div class="modal modal-vip">
+      <div class="row">
+        <h3 style="color:var(--gold);">Bảng Quyền VIP</h3>
+        <button class="btn btn-sm btn-dark" type="button" onclick="closeVipModal()">Đóng</button>
+      </div>
+      <div id="vipLockedNotice" class="sub hidden" style="margin-top:10px;color:#ff9aa0;">
+        Khu vực này chỉ dành cho tài khoản Admin/VIP. Vui lòng đăng nhập đúng email quản trị.
+      </div>
+
+      <div id="vipContent" class="hidden">
+        <!-- Thêm ACC -->
+        <div style="margin-top:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);">
+          <b>1. Thêm ACC vào kho</b>
+          <select id="adminPoolSelect" class="select">
+            <option value="zero">Kho ACC 0Đ (pools/zero)</option>
+            <option value="white">Kho Trắng TT (pools/white)</option>
+          </select>
+          <input id="adminAccInput" class="input" type="text" placeholder="VD: TK: acc01 / MK: 123456 (nhiều ACC cách nhau dấu |)" />
+          <button id="btnAddAcc" class="btn btn-sm" style="margin-top:8px;" type="button">Thêm ACC</button>
+        </div>
+
+        <!-- Danh sách người chơi + gửi tin + tặng/sửa điểm + khóa/mở -->
+        <div style="margin-top:12px;">
+          <b>2. Người chơi (On/Off · Nhắn tin · Điểm · Khóa/Mở)</b>
+          <div id="vipUsersList" class="list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE COMPAT V8 -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
+      authDomain: "shop-acc-lq-free.firebaseapp.com",
+      databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "shop-acc-lq-free",
+      storageBucket: "shop-acc-lq-free.firebasestorage.app",
+      messagingSenderId: "845399137918",
+      appId: "1:845399137918:web:571944b08f77aa8c9fc22f",
+      measurementId: "G-2G2H7RTQXS"
+    };
+
+    // Thay bằng email Admin/VIP của bạn
+    const ADMIN_EMAILS = [
+      "admin@gmail.com"
+    ];
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let currentUser = null;
+    let currentProfile = {};
+    let authMode = "login";
+
+    function isAdmin(user) {
+      return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusBar").textContent = "Trạng thái: " + msg;
+    }
+
+    function openAuthModal(mode) {
+      switchAuthMode(mode);
+      document.getElementById("authModal").classList.remove("hidden");
+    }
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
+    }
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("authTitle").textContent = mode === "register" ? "Đăng ký tài khoản" : "Đăng nhập";
+      document.getElementById("authSubmit").textContent = mode === "register" ? "Tạo tài khoản" : "Đăng nhập";
+    }
+
+    // Mở / Đóng modal Quyền VIP
+    document.getElementById("btnVip").onclick = () => {
+      if (!currentUser) return openAuthModal("login");
+      const allowed = isAdmin(currentUser);
+      document.getElementById("vipLockedNotice").classList.toggle("hidden", allowed);
+      document.getElementById("vipContent").classList.toggle("hidden", !allowed);
+      document.getElementById("vipModal").classList.remove("hidden");
+    };
+    function closeVipModal() {
+      document.getElementById("vipModal").classList.add("hidden");
+    }
+
+    // Đăng ký / Đăng nhập Email
+    document.getElementById("authSubmit").onclick = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
+      if (!email || pass.length < 6) return setStatus("Nhập email và mật khẩu >= 6 ký tự.");
+      try {
+        if (authMode === "register") {
+          await auth.createUserWithEmailAndPassword(email, pass);
+          setStatus("Đăng ký thành công!");
+        } else {
+          await auth.signInWithEmailAndPassword(email, pass);
+          setStatus("Đăng nhập thành công!");
+        }
+        closeAuthModal();
+      } catch (e) {
+        setStatus("Lỗi: " + e.message);
+      }
+    };
+
+    // Đăng nhập Google
+    document.getElementById("btnGoogleLogin").onclick = async () => {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+        setStatus("Đăng nhập Google thành công!");
+        closeAuthModal();
+      } catch (e) {
+        setStatus("Lỗi Google: " + e.message);
+      }
+    };
+
+    document.getElementById("btnLogout").onclick = async () => {
+      if (currentUser) {
+        await db.ref("users/" + currentUser.uid).update({
+          isOnline: false,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+      }
+      await auth.signOut();
+      closeVipModal();
+      setStatus("Đã đăng xuất.");
+    };
+
+    document.getElementById("trBtnInbox").onclick = () => {
+      document.getElementById("trInboxPanel").classList.toggle("hidden");
+    };
+
+    // Cộng 1 điểm mỗi 24h thực tế
+    async function syncDailyPoint(user) {
+      const now = Date.now();
+      const ref = db.ref("users/" + user.uid);
+      await ref.transaction((data) => {
+        if (!data) {
+          return {
+            name: user.displayName || (user.email ? user.email.split("@")[0] : "Người chơi"),
+            email: user.email || "",
+            points: 1,
+            isLocked: false,
+            lastClaimAt: now,
+            isOnline: true,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          };
+        }
+        const last = Number(data.lastClaimAt || 0);
+        if (now - last >= DAY_MS) {
+          data.points = Number(data.points || 0) + 1;
+          data.lastClaimAt = now;
+        }
+        data.name = data.name || user.displayName || (user.email ? user.email.split("@")[0] : "Người chơi");
+        data.email = user.email || data.email || "";
+        data.isOnline = true;
+        data.lastSeen = firebase.database.ServerValue.TIMESTAMP;
+        return data;
+      });
+    }
+
+    // Trạng thái On / Off tự động
+    function bindPresence(uid) {
+      const userRef = db.ref("users/" + uid);
+      db.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true) {
+          userRef.onDisconnect().update({
+            isOnline: false,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+          userRef.update({
+            isOnline: true,
+            lastSeen: firebase.database.ServerValue.TIMESTAMP
+          });
+        }
+      });
+    }
+
+    // Quay vòng quay (trừ 1 điểm + kiểm tra khóa)
+    async function spinPool(poolName, label) {
+      if (!currentUser) return openAuthModal("login");
+      if (currentProfile.isLocked) return setStatus("Tài khoản của bạn đang bị khóa!");
+
+      const pointRef = db.ref("users/" + currentUser.uid + "/points");
+      const res = await pointRef.transaction((p) => {
+        const cur = Number(p || 0);
+        if (cur < 1) return;
+        return cur - 1;
+      });
+      if (!res.committed) {
+        return setStatus("Hết điểm quay! Vui lòng đợi đủ 24h để nhận thêm 1 điểm.");
+      }
+
+      const poolRef = db.ref("pools/" + poolName);
+      const snap = await poolRef.once("value");
+      const items = snap.val();
+      if (!items) {
+        await pointRef.transaction((p) => Number(p || 0) + 1);
+        return setStatus("Kho " + label + " đã hết ACC, đã hoàn lại 1 điểm.");
+      }
+      const keys = Object.keys(items);
+      const pickKey = keys[Math.floor(Math.random() * keys.length)];
+      const acc = items[pickKey];
+
+      await poolRef.child(pickKey).remove();
+      await db.ref("users/" + currentUser.uid + "/history").push({
+        label,
+        value: typeof acc === "string" ? acc : JSON.stringify(acc),
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      setStatus("Quay thành công " + label + "! Xem trong Lịch sử.");
+    }
+
+    document.getElementById("btnSpinZero").onclick = () => spinPool("zero", "ACC 0Đ");
+    document.getElementById("btnSpinWhite").onclick = () => spinPool("white", "Trắng TT");
+
+    // VIP: Thêm ACC vào kho
+    document.getElementById("btnAddAcc").onclick = async () => {
+      if (!isAdmin(currentUser)) return;
+      const pool = document.getElementById("adminPoolSelect").value;
+      const raw = document.getElementById("adminAccInput").value.trim();
+      if (!raw) return setStatus("Nhập thông tin ACC trước.");
+      const list = raw.split("|").map((s) => s.trim()).filter(Boolean);
+      for (const acc of list) {
+        await db.ref("pools/" + pool).push(acc);
+      }
+      document.getElementById("adminAccInput").value = "";
+      setStatus(`Đã thêm ${list.length} ACC vào kho ${pool}.`);
+    };
+
+    // VIP: Gửi tin nhắn + tặng/cộng điểm vào hộp thư người chơi
+    window.vipSendMsgAndPoints = async (toUid) => {
+      if (!isAdmin(currentUser)) return;
+      const ptsRaw = prompt("Nhập số điểm muốn tặng/cộng cho người này (0 nếu chỉ nhắn tin):", "0");
+      if (ptsRaw === null) return;
+      const addPts = Math.max(0, Math.floor(Number(ptsRaw) || 0));
+      const text = prompt("Nhập nội dung tin nhắn gửi vào hộp thư:");
+      if (text === null) return;
+      if (!text.trim() && addPts === 0) return;
+
+      if (addPts > 0) {
+        await db.ref("users/" + toUid + "/points").transaction((p) => Number(p || 0) + addPts);
+      }
+      await db.ref("messages/" + toUid).push({
+        fromUid: currentUser.uid,
+        fromName: "Admin VIP",
+        text: text.trim(),
+        pointsSent: addPts,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      setStatus("Đã gửi tin nhắn / cộng " + addPts + " điểm.");
+    };
+
+    window.vipToggleLock = async (uid, lockState) => {
+      if (!isAdmin(currentUser)) return;
+      await db.ref("users/" + uid).update({ isLocked: !!lockState });
+      setStatus(lockState ? "Đã khóa tài khoản." : "Đã mở khóa tài khoản.");
+    };
+
+    window.vipSetPoints = async (uid, currentPts) => {
+      if (!isAdmin(currentUser)) return;
+      const val = prompt("Đặt lại số điểm mới cho tài khoản:", String(currentPts));
+      if (val === null) return;
+      const pts = Math.max(0, Math.floor(Number(val) || 0));
+      await db.ref("users/" + uid).update({ points: pts });
+      setStatus("Đã đặt điểm thành " + pts + ".");
+    };
+
+    // Đếm kho ACC
+    db.ref("pools/zero").on("value", (s) => {
+      document.getElementById("poolZeroCount").textContent = s.numChildren();
+    });
+    db.ref("pools/white").on("value", (s) => {
+      document.getElementById("poolWhiteCount").textContent = s.numChildren();
+    });
+
+    // Lắng nghe đăng nhập
+    auth.onAuthStateChanged((user) => {
+      currentUser = user;
+      currentProfile = {};
+      if (!user) {
+        document.getElementById("headerNick").textContent = "Chưa đăng nhập";
+        document.getElementById("headerState").textContent = "Khách";
+        document.getElementById("lockBadge").classList.add("hidden");
+        document.getElementById("btnLogout").classList.add("hidden");
+        document.getElementById("trMyPoints").textContent = "0";
+        document.getElementById("trInboxCount").textContent = "0";
+        document.getElementById("myHistory").innerHTML = "<div class='sub'>Đăng nhập để xem lịch sử.</div>";
+        return;
+      }
+
+      document.getElementById("headerNick").textContent = user.displayName || (user.email ? user.email.split("@")[0] : "Người chơi");
+      document.getElementById("headerState").textContent = "Đang hoạt động";
+      document.getElementById("btnLogout").classList.remove("hidden");
+
+      syncDailyPoint(user);
+      bindPresence(user.uid);
+
+      // Hồ sơ cá nhân + lịch sử
+      db.ref("</button>
         <button class="btn btn-ghost" id="headerLogoutBtn" type="button" style="display:none">Đăng xuất</button>
       </div>
     </header>
