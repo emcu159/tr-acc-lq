@@ -716,6 +716,65 @@ function listenInbox(uid, onUpdate) {
     onUpdate(list);
   });
 }
+// Gắn sau khi có currentUser (từ auth.onAuthStateChanged)
+function initSocialUI(user) {
+  syncDailyPoint(user);
+  bindPresence(user.uid);
+
+  db.ref("users/" + user.uid + "/points").on("value", (s) => {
+    const el = document.getElementById("myPoints");
+    if (el) el.textContent = Number(s.val() || 0);
+  });
+
+  listenInbox(user.uid, (list) => {
+    const cnt = document.getElementById("inboxCount");
+    const panel = document.getElementById("inboxPanel");
+    if (cnt) cnt.textContent = list.length;
+    if (panel) {
+      panel.innerHTML = list.length
+        ? list.map((m) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);">
+            <b>${m.fromName || "Người chơi"}</b> ${m.pointsSent ? `(+${m.pointsSent} điểm)` : ""}<br>
+            <span>${m.text || ""}</span>
+          </div>`).join("")
+        : "Hộp thư trống.";
+    }
+  });
+
+  const btnInbox = document.getElementById("btnOpenInbox");
+  if (btnInbox) {
+    btnInbox.onclick = () => {
+      const p = document.getElementById("inboxPanel");
+      if (p) p.style.display = p.style.display === "none" ? "block" : "none";
+    };
+  }
+
+  db.ref("users").on("value", (s) => {
+    const users = s.val() || {};
+    const box = document.getElementById("playersList");
+    if (!box) return;
+    const rows = Object.entries(users)
+      .filter(([uid]) => uid !== user.uid)
+      .map(([uid, u]) => {
+        const online = !!u.isOnline;
+        const name = u.name || u.email || uid.slice(0, 6);
+        return `<button type="button" data-uid="${uid}" style="text-align:left;padding:8px;border-radius:8px;background:#041922;color:#f4ffff;border:1px solid rgba(255,255,255,.15);">
+          ${online ? "🟢 On" : "⚪ Off"} — <b>${name}</b> (${Number(u.points || 0)} điểm)
+        </button>`;
+      });
+    box.innerHTML = rows.join("") || "Chưa có người chơi khác.";
+
+    box.querySelectorAll("button[data-uid]").forEach((btn) => {
+      btn.onclick = async () => {
+        const toUid = btn.getAttribute("data-uid");
+        const gift = prompt("Nhập số điểm muốn tặng (0 nếu chỉ nhắn):");
+        if (gift === null) return;
+        const text = prompt("Nhập tin nhắn gửi vào hộp thư:");
+        if (text === null) return;
+        await sendGiftAndMessage(user, toUid, text, gift);
+      };
+    });
+  });
+}
 
   </script>
 </body>
