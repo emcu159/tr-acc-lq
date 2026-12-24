@@ -439,15 +439,15 @@
             name: user.displayName || (user.email ? user.email.split("@")[0] : "User"),
             email: user.email || "",
             emailVerified: !!user.emailVerified,
-            points: 1,
+            points: 0,
             isLocked: false,
-            lastClaimAt: now,
+            lastClaimAt: 0,
             isOnline: true,
             lastSeen: firebase.database.ServerValue.TIMESTAMP
           };
         }
         const last = Number(data.lastClaimAt || 0);
-        if (now - last >= DAY_MS) {
+        if (last > 0 && now - last >= DAY_MS) {
           data.points = Number(data.points || 0) + 1;
           data.lastClaimAt = now;
         }
@@ -533,6 +533,28 @@
       });
     }
 
+    async function claimServerAccount(poolName) {
+      const poolRef = db.ref("pools/" + poolName);
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const snap = await poolRef.once("value");
+        const items = snap.val();
+        if (!items) return null;
+        const keys = Object.keys(items);
+        if (!keys.length) return null;
+        const pickKey = keys[Math.floor(Math.random() * keys.length)];
+        let claimed = null;
+        const tx = await poolRef.child(pickKey).transaction((cur) => {
+          if (cur === null || cur === undefined) return;
+          claimed = cur;
+          return null;
+        });
+        if (tx.committed && claimed !== null && claimed !== undefined) {
+          return claimed;
+        }
+      }
+      return null;
+    }
+
     async function spinOnceAtomic(poolName, label) {
       const pointRef = db.ref("users/" + currentUser.uid + "/points");
       const res = await pointRef.transaction((p) => {
@@ -542,19 +564,13 @@
       });
       if (!res.committed) return { ok: false, reason: "Khong du diem quay" };
 
-      const poolRef = db.ref("pools/" + poolName);
-      const snap = await poolRef.once("value");
-      const items = snap.val();
-      if (!items) {
+      const rawAcc = await claimServerAccount(poolName);
+      if (rawAcc === null) {
         await pointRef.transaction((p) => Number(p || 0) + 1);
         return { ok: false, reason: "Kho het ACC, da hoan diem" };
       }
 
-      const keys = Object.keys(items);
-      const pickKey = keys[Math.floor(Math.random() * keys.length)];
-      const parsed = parseAccount(items[pickKey]);
-
-      await poolRef.child(pickKey).remove();
+      const parsed = parseAccount(rawAcc);
       await db.ref("users/" + currentUser.uid + "/history").push({
         label,
         tk: parsed.tk,
@@ -580,11 +596,20 @@
       try {
         const poolSnap = await db.ref("pools/" + poolName).once("value");
         const poolCount = poolSnap.numChildren();
-        const myPts = Number(currentProfile.points || 0);
+        const ptSnap = await db.ref("users/" + currentUser.uid + "/points").once("value");
+        const myPts = Number(ptSnap.val() || 0);
         const maxRuns = spinAll ? Math.min(poolCount, myPts) : 1;
 
+        if (myPts <= 0) {
+          setStatus("Khong du diem quay");
+          return;
+        }
+        if (poolCount <= 0) {
+          setStatus("Kho het ACC");
+          return;
+        }
         if (maxRuns <= 0) {
-          setStatus(myPts <= 0 ? "Khong du diem quay" : "Kho het ACC");
+          setStatus("Khong du diem quay");
           return;
         }
 
