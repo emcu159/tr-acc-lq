@@ -3,306 +3,292 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop Acc LQ Tết Ngộ Không - emcu123.com@gmail.com</title>
+  <title>Tề Thiên Random ACC</title>
   <style>
     :root {
       --gold: #fbbf24;
-      --gold-deep: #d97706;
-      --crimson: #991b1b;
-      --crimson-dark: #450a0a;
-      --cream: #fffbeb;
-      --card: rgba(255, 251, 235, 0.96);
-      --ink: #2a1208;
-      --muted: #78350f;
-      --border: rgba(217, 119, 6, 0.35);
+      --gold-2: #f59e0b;
+      --red: #991b1b;
+      --dark: #160908;
+      --panel: rgba(34, 13, 11, 0.92);
+      --text: #fff7ed;
+      --muted: #fed7aa;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      color: var(--ink);
-      padding-bottom: 84px;
       min-height: 100vh;
+      color: var(--text);
       background:
-        radial-gradient(circle at 50% 12%, rgba(251, 191, 36, 0.35), transparent 48%),
-        linear-gradient(180deg, #450a0a 0%, #7f1d1d 32%, #290909 100%);
-      position: relative;
+        radial-gradient(circle at 50% 18%, rgba(251,191,36,.28), transparent 45%),
+        linear-gradient(180deg, #2b0707 0%, #6b1111 42%, #140606 100%);
       overflow-x: hidden;
     }
-    /* Hình nền Ngộ Không vàng mờ phía sau */
-    .wukong-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.16;
-      background-position: center 70px;
-      background-repeat: no-repeat;
-      background-size: min(560px, 95vw);
-    }
-    header {
-      position: sticky; top: 0; z-index: 25;
-      background: linear-gradient(90deg, #450a0a, #991b1b, #450a0a);
-      border-bottom: 2px solid var(--gold);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; color: var(--cream);
-      box-shadow: 0 6px 20px rgba(0,0,0,.35);
-    }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; }
-    .brand { font-weight: 900; letter-spacing: .5px; color: var(--gold); font-size: 15px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-    .btn { border: 0; border-radius: 10px; padding: 9px 12px; font-weight: 700; cursor: pointer; transition: .15s; }
-    .btn:active { transform: scale(.97); }
-    .btn-gold { background: linear-gradient(135deg, #fde047, #d97706); color: #3b0a0a; box-shadow: 0 3px 12px rgba(251,191,36,.35); }
-    .btn-crimson { background: linear-gradient(135deg, #dc2626, #7f1d1d); color: #fffbeb; border: 1px solid rgba(251,191,36,.5); }
-    .btn-outline { background: rgba(255,251,235,.12); border: 1px solid rgba(251,191,36,.55); color: var(--cream); }
-    .btn-dark { background: #2a1208; color: var(--gold); border: 1px solid var(--gold-deep); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-
-    .container { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 14px; }
-    .hero {
-      background: linear-gradient(135deg, rgba(69,10,10,.92), rgba(153,27,27,.88));
-      border: 2px solid var(--gold);
-      border-radius: 18px;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 112px 1fr;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.35);
-      color: var(--cream);
-    }
-    .hero-badge { display: inline-block; background: var(--gold); color: #3b0a0a; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
-    .hero h1 { margin: 6px 0 4px; font-size: 20px; color: #fde047; }
-    .hero p { margin: 0; font-size: 13px; color: #fef3c7; }
-
-    .search-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
-      border-radius: 10px; background: #fffbeb; color: var(--ink); font-size: 14px;
-    }
-    h3, h4 { color: #fde047; margin: 14px 0 8px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
-    .card h3, .card h4 { color: var(--crimson); text-shadow: none; margin-top: 0; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .card {
-      background: var(--card); border: 2px solid var(--gold); border-radius: 16px;
-      padding: 13px; box-shadow: 0 8px 22px rgba(0,0,0,.28);
-    }
-    .pill { display: inline-block; background: #fef3c7; border: 1px solid var(--gold-deep); color: var(--crimson); font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
-    .price { font-size: 17px; font-weight: 900; color: var(--crimson); margin: 8px 0; }
-    .muted { color: var(--muted); font-size: 13px; }
-
-    /* Drawer */
-    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 40; display: none; }
-    .backdrop.show { display: block; }
-    .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 285px;
-      background: linear-gradient(180deg, #450a0a, #2a1208);
-      border-right: 2px solid var(--gold); z-index: 50;
-      transform: translateX(-100%); transition: .22s; padding: 16px; overflow: auto; color: var(--cream);
-    }
-    .drawer.show { transform: translateX(0); }
-    .nav-item {
-      display: block; width: 100%; text-align: left; background: rgba(255,251,235,.06);
-      border: 1px solid rgba(251,191,36,.2); padding: 11px 12px; border-radius: 10px;
-      font-size: 14px; cursor: pointer; color: var(--cream); margin-bottom: 6px;
-    }
-    .nav-item.active, .nav-item:hover { background: var(--gold); color: #3b0a0a; font-weight: 800; }
-
-    /* Bottom bar */
-    .bottom-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 68px;
-      background: linear-gradient(90deg, #450a0a, #7f1d1d, #450a0a);
-      border-top: 2px solid var(--gold);
-      display: grid; grid-template-columns: 1fr 76px 1fr; align-items: center; z-index: 30;
-    }
-    .bottom-btn { background: none; border: 0; font-size: 13px; font-weight: 800; color: #fde047; cursor: pointer; }
-    .wukong-fab {
-      width: 56px; height: 56px; border-radius: 50%; margin: -24px auto 0;
-      background: radial-gradient(circle at 30% 30%, #fef08a, #d97706);
-      border: 3px solid #fffbeb; box-shadow: 0 6px 18px rgba(0,0,0,.45);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-
-    /* Modal */
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 60; display: none; align-items: center; justify-content: center; padding: 14px; }
-    .modal.show { display: flex; }
-    .modal-box { background: var(--cream); border: 2px solid var(--gold); width: 100%; max-width: 420px; border-radius: 16px; padding: 18px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 10px; overflow: hidden; }
-    th, td { border: 1px solid #f3d59b; padding: 8px; text-align: left; }
-    th { background: #fef3c7; color: var(--crimson); }
     .hidden { display: none !important; }
-    .msg { padding: 10px 12px; border-radius: 10px; background: #fef3c7; border: 1px solid var(--gold-deep); color: var(--ink); margin-bottom: 10px; font-size: 13px; }
-    .table-wrap { overflow: auto; border-radius: 10px; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(22, 9, 8, 0.92);
+      border-bottom: 2px solid var(--gold);
+      backdrop-filter: blur(8px);
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
+    .admin-link {
+      background: linear-gradient(135deg, #fde047, #d97706);
+      color: #2b0707; border: 0; border-radius: 999px;
+      padding: 6px 12px; font-weight: 900; font-size: 13px; cursor: pointer;
+    }
+    .nick-pill {
+      font-size: 13px; font-weight: 700; color: #fde047;
+      background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.4);
+      padding: 5px 10px; border-radius: 999px;
+      max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mail-btn {
+      position: relative; width: 40px; height: 40px; border-radius: 50%;
+      border: 1.5px solid var(--gold); background: #3b0d0c; color: #fde047;
+      font-size: 18px; cursor: pointer; display: grid; place-items: center;
+    }
+    .badge-dot {
+      position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px;
+      border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px;
+      font-weight: 900; display: grid; place-items: center; padding: 0 4px;
+    }
+
+    /* Gate overlays */
+    .gate {
+      position: fixed; inset: 0; z-index: 60;
+      display: grid; place-items: center; padding: 18px;
+      background: rgba(12, 4, 4, 0.92); backdrop-filter: blur(6px);
+    }
+    .gate-card {
+      width: 100%; max-width: 420px; text-align: center;
+      background: var(--panel); border: 2px solid var(--gold);
+      border-radius: 20px; padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.6);
+    }
+    .gate-card h2 { margin: 8px 0; color: var(--gold); }
+    .gate-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    /* Main shop */
+    .wrap { max-width: 680px; margin: 0 auto; padding: 18px 14px 48px; }
+    .shop-card {
+      background: var(--panel); border: 2px solid var(--gold);
+      border-radius: 24px; padding: 22px 18px; text-align: center;
+      box-shadow: 0 18px 45px rgba(0,0,0,.55);
+    }
+    .wukong-hero {
+      width: 185px; height: 185px; margin: 0 auto 10px;
+      filter: drop-shadow(0 10px 24px rgba(251,191,36,.45));
+      animation: floatY 3s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .stock-box {
+      display: inline-block; margin: 6px 0 14px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(251,191,36,.15); border: 1px solid var(--gold);
+      color: #fde047; font-weight: 800; font-size: 14px;
+    }
+    .dice-stage {
+      height: 84px; display: grid; place-items: center; margin: 6px 0 12px;
+    }
+    .dice {
+      width: 68px; height: 68px; border-radius: 16px;
+      background: linear-gradient(145deg, #fffbeb, #fde68a);
+      color: #7f1d1d; font-size: 38px; font-weight: 900;
+      display: grid; place-items: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,.45), inset 0 0 0 2px #d97706;
+    }
+    .dice.rolling { animation: diceShake .16s linear infinite; }
+    @keyframes diceShake {
+      0% { transform: rotate(-18deg) scale(1.08); }
+      50% { transform: rotate(18deg) scale(1.14); }
+      100% { transform: rotate(-14deg) scale(1.05); }
+    }
+
+    .btn {
+      border: 0; border-radius: 14px; padding: 12px 18px;
+      font-weight: 900; cursor: pointer; font-size: 15px;
+    }
+    .btn-random {
+      width: 100%; max-width: 320px; font-size: 19px; letter-spacing: 1px;
+      background: linear-gradient(135deg, #fef08a, #f59e0b, #b45309);
+      color: #2b0707; box-shadow: 0 8px 24px rgba(245,158,11,.45);
+    }
+    .btn-random:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .btn-google {
+      width: 100%; background: #fff; color: #1f2937;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-gold { background: linear-gradient(135deg, #fde047, #d97706); color: #2b0707; }
+    .btn-dark { background: #2b0c0a; color: var(--gold); border: 1px solid rgba(251,191,36,.45); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+
+    .acc-result {
+      margin-top: 16px; padding: 14px; border-radius: 16px;
+      background: rgba(255,251,235,.1); border: 1.5px solid var(--gold);
+      text-align: left;
+    }
+    .acc-result code {
+      display: block; background: #120505; color: #fde047;
+      padding: 8px 10px; border-radius: 8px; margin-top: 6px; user-select: all;
+    }
+
+    /* Modals / Drawers */
+    .modal {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(0,0,0,.72); display: none;
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal.show { display: flex; }
+    .panel {
+      width: 100%; max-width: 720px; max-height: 88vh; overflow: auto;
+      background: var(--panel); border: 2px solid var(--gold);
+      border-radius: 20px; padding: 18px;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .panel-head h3 { margin: 0; color: var(--gold); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(251,191,36,.45); background: #1b0807; color: var(--text);
+      margin-bottom: 8px;
+    }
+    .user-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(251,191,36,.22); margin-bottom: 8px; cursor: pointer;
+    }
+    .dot-on { color: #4ade80; font-weight: 800; }
+    .dot-off { color: #f87171; font-weight: 800; }
+    .mail-item {
+      padding: 12px; border-radius: 12px; margin-bottom: 8px;
+      background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3);
+    }
+    .ban-banner {
+      margin-bottom: 12px; padding: 12px; border-radius: 14px;
+      background: rgba(220,38,38,.25); border: 1.5px solid #f87171; color: #fecaca;
+    }
   </style>
 </head>
 <body>
-  <div class="wukong-bg" id="wukongBg"></div>
-
-  <header>
-    <div class="brand-wrap">
-      <button class="btn btn-outline btn-sm" id="openDrawerBtn">☰</button>
-      <span class="brand">🐒 NGỘ KHÔNG SHOP</span>
+  <!-- 1. THÔNG BÁO VÀO NHÓM -->
+  <div class="gate" id="groupGate">
+    <div class="gate-card">
+      <div style="font-size:46px;">🏮🐒</div>
+      <h2>THÔNG BÁO VÀO NHÓM</h2>
+      <p>Vui lòng tham gia nhóm hỗ trợ &amp; nhận thông báo trước khi vào Shop của @TR Random ACC.</p>
+      <a class="btn btn-gold" id="groupLink" href="https://zalo.me/g/8iezazhp6fa862neidwh" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-bottom:10px;">
+        Tham Gia Nhóm Ngay
+      </a>
+      <div>
+        <button class="btn btn-dark" id="passedGroupBtn" style="width:100%;">Tôi Đã Vào Nhóm → Tiếp Tục</button>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-      <button class="btn btn-outline btn-sm" id="musicBtn">🎵 Nhạc Tết: Tắt</button>
-      <span id="balanceText" class="pill">0 đ</span>
-      <button class="btn btn-gold btn-sm hidden" id="vipTabBtn" data-tab="vip">👑 VIP</button>
+  </div>
+
+  <!-- 2. BẮT ĐĂNG NHẬP GOOGLE -->
+  <div class="gate hidden" id="loginGate">
+    <div class="gate-card">
+      <div style="font-size:46px;">🔐</div>
+      <h2>ĐĂNG NHẬP GOOGLE</h2>
+      <p>Bạn cần đăng nhập bằng Google để vào web. Tên Nick sẽ tự động lấy theo tên Google của bạn.</p>
+      <button class="btn btn-google" id="googleLoginBtn">
+        <span>G</span> Đăng nhập bằng Google
+      </button>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="top-left">
+      <button class="admin-link hidden" id="adminBtn">Quản trị</button>
+      <span class="nick-pill" id="nickDisplay">Nick: ...</span>
+    </div>
+    <div class="top-right">
+      <button class="btn btn-dark btn-sm" id="logoutBtn">Thoát</button>
+      <button class="mail-btn" id="mailBtn" title="Hộp thư">
+        ✉️
+        <span class="badge-dot hidden" id="unreadCount">0</span>
+      </button>
     </div>
   </header>
 
-  <div class="backdrop" id="backdrop"></div>
-  <aside class="drawer" id="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong style="color:#fde047;">MENU LQ</strong>
-      <button class="btn btn-outline btn-sm" id="closeDrawerBtn">✕</button>
-    </div>
-    <div id="userInfoBox" class="msg">Chưa đăng nhập</div>
-    <button class="nav-item active" data-tab="home">🏮 Trang Chủ</button>
-    <button class="nav-item" data-tab="orders">🎮 Lịch Sử Mua</button>
-    <button class="nav-item" data-tab="profile">👤 Hồ Sơ</button>
-    <button class="nav-item" data-tab="topup">💳 Nạp Thẻ Viettel</button>
-    <button class="nav-item" data-tab="ledger">💰 Dòng Tiền</button>
-    <button class="nav-item hidden" id="drawerVipBtn" data-tab="vip">👑 Quyền VIP</button>
-    <button class="nav-item" id="logoutBtn">↪ Đăng Xuất</button>
-  </aside>
+  <!-- TRANG CHÍNH -->
+  <main class="wrap">
+    <div class="ban-banner hidden" id="banBanner"></div>
 
-  <main class="container">
-    <div id="banScreen" class="msg hidden" style="background:#fee2e2;border-color:#dc2626;color:#991b1b;">
-      ⛔ Tài khoản của bạn đã bị khóa bởi quản trị viên.
-    </div>
+    <section class="shop-card">
+      <div class="wukong-hero" id="wukongBox"></div>
+      <div class="stock-box" id="stockText">ACC còn lại trong kho: ...</div>
 
-    <section class="hero">
-      <div id="heroWukong"></div>
-      <div>
-        <span class="hero-badge">XUÂN RỰC RỠ • BỐC ACC RANDOM</span>
-        <h1>Tề Thiên Đại Thánh Shop Acc</h1>
-        <p>Đăng nhập random nhận ACC tức thì ai có lòng thì nạp cho mình tí cháo nhé 🤪.</p>
-      </div>
-    </section>
-
-    <!-- TRANG CHỦ -->
-    <section id="tab-home">
-      <div class="search-row">
-        <input id="searchInput" placeholder="Tìm ô Random, nhóm hoặc mã ACC..." />
-        <select id="categoryFilter" style="max-width:230px;">
-          <option value="">Tất cả ô shop</option>
-        </select>
+      <div class="dice-stage">
+        <div class="dice" id="dice">🎲</div>
       </div>
 
-      <h3>🎲 Ô Shop / Random (Bấm Mua Random để bốc ngẫu nhiên)</h3>
-      <div class="grid-2" id="categoryGrid"></div>
+      <button class="btn btn-random" id="randomBtn" disabled>RANDOM</button>
+      <div id="cooldownText" style="margin-top:8px;font-size:13px;color:var(--muted);"></div>
 
-      <h3>⚔️ ACC Lẻ 0Đ</h3>
-      <div class="grid-2" id="accountsGrid"></div>
-    </section>
-
-    <!-- LỊCH SỬ MUA -->
-    <section id="tab-orders" class="hidden">
-      <h3>🎮 Lịch Sử Mua ACC</h3>
-      <div class="table-wrap"><table id="ordersTable"><thead><tr><th>Ô / ACC</th><th>Giá</th><th>Tài khoản</th><th>Mật khẩu</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <!-- HỒ SƠ -->
-    <section id="tab-profile" class="hidden">
-      <h3>👤 Hồ Sơ</h3>
-      <div class="card" id="profileCard"></div>
-    </section>
-
-    <!-- NẠP TIỀN VIETTEL -->
-    <section id="tab-topup" class="hidden">
-      <h3>💳 Nạp Tiền Bằng Thẻ Viettel</h3>
-      <div class="card" style="margin-bottom:14px;">
-        <div style="display:grid;gap:10px;">
-          <select id="telcoSelect"><option value="VIETTEL">Viettel</option></select>
-          <select id="amountSelect">
-            <option value="10000">10.000 đ</option>
-            <option value="20000">20.000 đ</option>
-            <option value="50000">50.000 đ</option>
-            <option value="100000">100.000 đ</option>
-            <option value="200000">200.000 đ</option>
-            <option value="500000">500.000 đ</option>
-          </select>
-          <input id="cardSerial" placeholder="Nhập số seri thẻ Viettel" />
-          <input id="cardCode" placeholder="Nhập mã thẻ cào Viettel" />
-          <button class="btn btn-gold" id="submitCardBtn">Gửi Seri & Mã Thẻ Viettel</button>
-        </div>
-      </div>
-      <h4>Lịch Sử Nạp Thẻ Của Bạn</h4>
-      <div class="table-wrap"><table id="myTopupsTable"><thead><tr><th>Seri</th><th>Mã thẻ</th><th>Mệnh giá</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <!-- DÒNG TIỀN -->
-    <section id="tab-ledger" class="hidden">
-      <h3>💰 Dòng Tiền</h3>
-      <div class="table-wrap"><table id="ledgerTable"><thead><tr><th>Loại</th><th>Biến động</th><th>Ghi chú</th></tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <!-- QUYỀN VIP -->
-    <section id="tab-vip" class="hidden">
-      <h3>👑 Quyền VIP</h3>
-
-      <div class="card" style="margin-bottom:14px;">
-        <h4>1. Tạo Ô Shop / Ô Random</h4>
-        <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr auto;">
-          <input id="newCatName" placeholder="VD: Random LQ 9k" />
-          <input id="newCatDesc" placeholder="Mô tả ngắn" />
-          <button class="btn btn-dark" id="createCatBtn">Thêm Ô</button>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px;">
-        <h4>2. Thêm ACC Vào Ô Shop / Random</h4>
-        <div style="display:grid;gap:8px;">
-          <select id="vipCatSelect"></select>
-          <input id="accTitle" placeholder="Tiêu đề (VD: Random LQ Tết)" />
-          <input id="accPrice" type="number" placeholder="Giá bán (VNĐ)" />
-          <textarea id="accBulkInput" rows="4" placeholder="Mỗi dòng 1 ACC: taikhoan|matkhau|ghichu"></textarea>
-          <button class="btn btn-crimson" id="addAccBtn">Thêm Hàng Loạt Vào Ô</button>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px;">
-        <h4>3. Thẻ Viettel Đã Gửi (Seri + Mã Thẻ)</h4>
-        <div class="table-wrap">
-          <table id="vipTopupsTable">
-            <thead><tr><th>Email</th><th>Seri</th><th>Mã thẻ</th><th>Mệnh giá</th><th>Trạng thái</th><th>Duyệt</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h4>4. Khóa / Mở Tài Khoản</h4>
-        <div class="table-wrap">
-          <table id="vipUsersTable">
-            <thead><tr><th>Email</th><th>Số dư</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
+      <div class="acc-result hidden" id="resultBox">
+        <strong style="color:#fde047;">🎉 Bạn vừa nhận được ACC:</strong>
+        <code id="resultAcc"></code>
       </div>
     </section>
   </main>
 
-  <nav class="bottom-bar">
-    <button class="bottom-btn" id="openRegisterBtn">Đăng Ký</button>
-    <div class="wukong-fab" id="fabWukong" title="Trang Chủ"></div>
-    <button class="bottom-btn" id="openLoginBtn">Đăng Nhập</button>
-  </nav>
-
-  <!-- AUTH MODAL -->
-  <div class="modal" id="authModal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 id="authModalTitle" style="margin:0;color:var(--crimson);">Đăng Nhập</h3>
-        <button class="btn btn-dark btn-sm" id="closeAuthModal">✕</button>
+  <!-- HỘP THƯ -->
+  <div class="modal" id="mailModal">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>✉️ Hộp Thư Của Bạn</h3>
+        <button class="btn btn-dark btn-sm" data-close="mailModal">Đóng</button>
       </div>
-      <div style="display:grid;gap:10px;">
-        <button class="btn btn-gold" id="googleLoginBtn">Đăng nhập bằng Google</button>
-        <input id="authEmail" type="email" placeholder="Email" />
-        <input id="authPass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" />
-        <button class="btn btn-crimson" id="emailAuthSubmit">Xác nhận</button>
+      <div id="mailList"></div>
+    </div>
+  </div>
+
+  <!-- QUẢN TRỊ -->
+  <div class="modal" id="adminModal">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>👑 Quản Trị </h3>
+        <button class="btn btn-dark btn-sm" data-close="adminModal">Đóng</button>
+      </div>
+
+      <h4>Thêm ACC vào kho (mỗi dòng: tk|mk|ghi chú)</h4>
+      <textarea id="bulkAccInput" rows="4" placeholder="nick1|pass1|vip&#10;nick2|pass2|trang tt"></textarea>
+      <button class="btn btn-gold btn-sm" id="addAccBtn">Thêm Vào Kho</button>
+
+      <h4 style="margin-top:16px;">Danh sách Nick đã đăng nhập (bấm vào Nick để xem chi tiết / khóa / nhắn tin)</h4>
+      <div id="adminUsersList"></div>
+
+      <div class="acc-result hidden" id="userDetailBox" style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="detailTitle" style="color:#fde047;"></strong>
+          <button class="btn btn-dark btn-sm" id="closeDetailBtn">Ẩn</button>
+        </div>
+        <div id="detailMeta" style="margin:8px 0;font-size:13px;line-height:1.6;"></div>
+
+        <label style="font-size:13px;">Khóa tài khoản theo thời gian:</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <select id="banDuration" style="max-width:220px;margin:0;">
+            <option value="0">Mở khóa</option>
+            <option value="3600000">Khóa 1 giờ</option>
+            <option value="86400000">Khóa 24 giờ</option>
+            <option value="604800000">Khóa 7 ngày</option>
+            <option value="forever">Khóa vĩnh viễn</option>
+          </select>
+          <button class="btn btn-gold btn-sm" id="applyBanBtn">Áp dụng khóa</button>
+        </div>
+
+        <label style="font-size:13px;">Nhắn tin cho Nick này:</label>
+        <textarea id="pmInput" rows="2" placeholder="Nhập nội dung gửi vào hộp thư của Nick..."></textarea>
+        <button class="btn btn-gold btn-sm" id="sendPmBtn">Gửi tin nhắn</button>
       </div>
     </div>
   </div>
@@ -311,16 +297,14 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import {
-      getAuth, onAuthStateChanged, signOut, GoogleAuthProvider,
-      signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword
+      getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getDatabase, ref, set, get, push, update, onValue, runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const VIP_EMAIL = "emcu123.com@gmail.com";
+    const ADMIN_EMAIL = "emcu123.com@gmail.com";
 
-    // Cấu hình Firebase mới (đã có databaseURL asia-southeast1)
     const firebaseConfig = {
       apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
       authDomain: "shop-acc-lq-free.firebaseapp.com",
@@ -337,320 +321,322 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // SVG Ngộ Không vàng
-    const wukongSvg = `
-      <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
-        <circle cx="80" cy="82" r="56" fill="#f59e0b" opacity=".25"/>
-        <path d="M22 62 Q80 18 138 62" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="34" cy="60" r="9" fill="#fde047"/><circle cx="126" cy="60" r="9" fill="#fde047"/>
-        <circle cx="80" cy="86" r="36" fill="#facc15" stroke="#92400e" stroke-width="4"/>
-        <ellipse cx="66" cy="82" rx="6" ry="8" fill="#450a0a"/><ellipse cx="94" cy="82" rx="6" ry="8" fill="#450a0a"/>
-        <path d="M62 103 Q80 118 98 103" fill="none" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
-        <rect x="14" y="132" width="132" height="8" rx="4" fill="#fde047" stroke="#92400e" stroke-width="2"/>
+    // Hình Tề Thiên 🐒 siêu ngầu (SVG)
+    document.getElementById("wukongBox").innerHTML = `
+      <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="aura" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity=".95"/>
+            <stop offset="65%" stop-color="#f59e0b" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="110" cy="112" r="102" fill="url(#aura)"/>
+        <path d="M22 86 Q110 18 198 86" fill="none" stroke="#fde047" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="34" cy="84" r="13" fill="#facc15" stroke="#7c2d12" stroke-width="3"/>
+        <circle cx="186" cy="84" r="13" fill="#facc15" stroke="#7c2d12" stroke-width="3"/>
+        <circle cx="110" cy="118" r="54" fill="#f59e0b" stroke="#450a0a" stroke-width="5"/>
+        <path d="M62 104 L98 112 L96 122 L62 120 Z" fill="#fef08a" stroke="#7c2d12" stroke-width="2"/>
+        <path d="M158 104 L122 112 L124 122 L158 120 Z" fill="#fef08a" stroke="#7c2d12" stroke-width="2"/>
+        <ellipse cx="86" cy="116" rx="8" ry="6" fill="#dc2626"/>
+        <ellipse cx="134" cy="116" rx="8" ry="6" fill="#dc2626"/>
+        <path d="M84 146 Q110 168 136 146" fill="none" stroke="#450a0a" stroke-width="6" stroke-linecap="round"/>
+        <rect x="16" y="182" width="188" height="14" rx="7" fill="#fde047" stroke="#7c2d12" stroke-width="3"/>
       </svg>`;
-    document.getElementById("heroWukong").innerHTML = wukongSvg;
-    document.getElementById("fabWukong").innerHTML = wukongSvg;
-    document.getElementById("wukongBg").style.backgroundImage =
-      `url("data:image/svg+xml,${encodeURIComponent(wukongSvg)}")`;
-
-    // Nhạc Tết vui tươi (Web Audio API - không cần file mp3 ngoài)
-    let audioCtx = null, musicTimer = null, musicOn = false;
-    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 783.99, 880, 783.99, 659.25, 523.25];
-    let step = 0;
-    function toggleTetMusic() {
-      const btn = document.getElementById("musicBtn");
-      if (!musicOn) {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        musicOn = true;
-        btn.textContent = "🎵 Nhạc Tết: Bật";
-        const playStep = () => {
-          if (!musicOn) return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = notes[step % notes.length];
-          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.24);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.25);
-          step++;
-          musicTimer = setTimeout(playStep, 280);
-        };
-        playStep();
-      } else {
-        musicOn = false;
-        clearTimeout(musicTimer);
-        btn.textContent = "🎵 Nhạc Tết: Tắt";
-      }
-    }
-    document.getElementById("musicBtn").onclick = toggleTetMusic;
 
     const $ = (id) => document.getElementById(id);
-    const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + " đ";
+    const vnDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 
-    let currentUser = null, currentProfile = null, isVip = false, authMode = "login";
-    let categories = [], accounts = [], unsubs = [];
+    let currentUser = null;
+    let isAdmin = false;
+    let stockList = [];
+    let allUsers = {};
+    let selectedUid = null;
+    let rolling = false;
+    let heartbeatId = null;
+    let unsubs = [];
 
-    function switchTab(tab) {
-      if (tab === "vip" && !isVip) return alert("Chỉ emcu123.com@gmail.com mới mở được Quyền VIP.");
-      document.querySelectorAll("main > section").forEach(s => {
-        if (s.classList.contains("hero")) return;
-        s.classList.add("hidden");
-      });
-      $("tab-" + tab)?.classList.remove("hidden");
-      document.querySelectorAll(".nav-item[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      closeDrawer();
+    // Gate vào nhóm
+    if (localStorage.getItem("joinedGroupOk") === "1") {
+      $("groupGate").classList.add("hidden");
     }
-    const openDrawer = () => { $("drawer").classList.add("show"); $("backdrop").classList.add("show"); };
-    const closeDrawer = () => { $("drawer").classList.remove("show"); $("backdrop").classList.remove("show"); };
-    $("openDrawerBtn").onclick = openDrawer;
-    $("closeDrawerBtn").onclick = closeDrawer;
-    $("backdrop").onclick = closeDrawer;
-    $("fabWukong").onclick = () => switchTab("home");
-    document.querySelectorAll("[data-tab]").forEach(el => el.onclick = () => switchTab(el.dataset.tab));
-
-    function openAuth(mode) {
-      authMode = mode;
-      $("authModalTitle").textContent = mode === "register" ? "Đăng Ký" : "Đăng Nhập";
-      $("authModal").classList.add("show");
-    }
-    $("openLoginBtn").onclick = () => openAuth("login");
-    $("openRegisterBtn").onclick = () => openAuth("register");
-    $("closeAuthModal").onclick = () => $("authModal").classList.remove("show");
+    $("passedGroupBtn").onclick = () => {
+      localStorage.setItem("joinedGroupOk", "1");
+      $("groupGate").classList.add("hidden");
+      if (!currentUser) $("loginGate").classList.remove("hidden");
+    };
 
     $("googleLoginBtn").onclick = async () => {
-      try { await signInWithPopup(auth, new GoogleAuthProvider()); $("authModal").classList.remove("show"); }
-      catch (e) { alert(e.message); }
-    };
-    $("emailAuthSubmit").onclick = async () => {
-      const email = $("authEmail").value.trim(), pass = $("authPass").value;
       try {
-        if (authMode === "register") await createUserWithEmailAndPassword(auth, email, pass);
-        else await signInWithEmailAndPassword(auth, email, pass);
-        $("authModal").classList.remove("show");
-      } catch (e) { alert(e.message); }
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        alert("Đăng nhập thất bại: " + e.message);
+      }
     };
     $("logoutBtn").onclick = () => signOut(auth);
 
-    function clearSubs() { unsubs.forEach(fn => fn()); unsubs = []; }
+    // Modals
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => $(btn.dataset.close).classList.remove("show");
+    });
+    $("mailBtn").onclick = async () => {
+      $("mailModal").classList.add("show");
+      if (!currentUser) return;
+      const snap = await get(ref(db, `mailboxes/${currentUser.uid}`));
+      const data = snap.val() || {};
+      const updates = {};
+      Object.keys(data).forEach(k => { if (!data[k].read) updates[`${k}/read`] = true; });
+      if (Object.keys(updates).length) await update(ref(db, `mailboxes/${currentUser.uid}`), updates);
+    };
+    $("adminBtn").onclick = () => {
+      if (!isAdmin) return;
+      $("adminModal").classList.add("show");
+    };
+    $("closeDetailBtn").onclick = () => $("userDetailBox").classList.add("hidden");
 
-    function listenPublic() {
-      const catRef = ref(db, "categories");
-      const accRef = ref(db, "accounts");
-      const u1 = onValue(catRef, (snap) => {
-        const val = snap.val() || {};
-        categories = Object.entries(val).map(([id, d]) => ({ id, ...d }));
-        renderAll();
-      });
-      const u2 = onValue(accRef, (snap) => {
-        const val = snap.val() || {};
-        accounts = Object.entries(val).map(([id, d]) => ({ id, ...d }));
-        renderAll();
-      });
-      unsubs.push(u1, u2);
+    function clearSubs() {
+      unsubs.forEach(fn => fn());
+      unsubs = [];
+      if (heartbeatId) clearInterval(heartbeatId);
     }
 
-    function renderAll() {
-      const q = $("searchInput").value.trim().toLowerCase();
-      const filter = $("categoryFilter").value;
-
-      $("categoryFilter").innerHTML = `<option value="">Tất cả ô shop</option>` +
-        categories.map(c => `<option value="${c.id}" ${c.id===filter?"selected":""}>${c.name}</option>`).join("");
-      $("vipCatSelect").innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-
-      const catsFiltered = categories.filter(c => c.name.toLowerCase().includes(q));
-      $("categoryGrid").innerHTML = catsFiltered.map(c => {
-        const pool = accounts.filter(a => a.categoryId === c.id && a.status === "available");
-        const minPrice = pool.length ? Math.min(...pool.map(x => Number(x.price || 0))) : 0;
-        return `
-          <div class="card">
-            <span class="pill">Còn ${pool.length} ACC</span>
-            <h4>${c.name}</h4>
-            <div class="muted">${c.description || "Ô Random Ngộ Không"}</div>
-            <div class="price">${pool.length ? "Từ " + fmt(minPrice) : "Hết hàng"}</div>
-            <button class="btn btn-gold btn-sm" onclick="window.__buyRandom('${c.id}')">🎲 Mua Random</button>
-          </div>`;
-      }).join("") || `<div class="msg">Chưa có ô shop nào. Vào Quyền VIP để tạo.</div>`;
-
-      const accFiltered = accounts.filter(a =>
-        a.status === "available" &&
-        (!filter || a.categoryId === filter) &&
-        (!q || (a.title || "").toLowerCase().includes(q) || a.id.toLowerCase().includes(q))
-      );
-      $("accountsGrid").innerHTML = accFiltered.map(a => {
-        const cat = categories.find(c => c.id === a.categoryId);
-        return `
-          <div class="card">
-            <span class="pill">${cat ? cat.name : "ACC"}</span>
-            <h4>${a.title || "ACC LQ"}</h4>
-            <div class="price">${fmt(a.price)}</div>
-            <button class="btn btn-crimson btn-sm" onclick="window.__buySpecific('${a.id}')">Mua Ngay</button>
-          </div>`;
-      }).join("") || `<div class="msg">Không có ACC lẻ phù hợp.</div>`;
+    function isBannedNow(userObj) {
+      if (!userObj?.banUntil) return false;
+      if (userObj.banUntil === "forever") return true;
+      return Date.now() < Number(userObj.banUntil);
     }
 
-    $("searchInput").oninput = renderAll;
-    $("categoryFilter").onchange = renderAll;
-
-    async function completePurchase(accId, label) {
-      if (!currentUser) return openAuth("login");
-      if (currentProfile?.isBanned) return alert("Tài khoản của bạn đã bị khóa.");
-      const userBalRef = ref(db, `users/${currentUser.uid}/balance`);
-      const accRef = ref(db, `accounts/${accId}`);
-      const accSnap = await get(accRef);
-      if (!accSnap.exists() || accSnap.val().status !== "available") return alert("ACC đã được mua.");
-      const acc = accSnap.val();
-      const price = Number(acc.price || 0);
-
-      const txRes = await runTransaction(userBalRef, (bal) => {
-        const cur = Number(bal || 0);
-        if (cur < price) return;
-        return cur - price;
-      });
-      if (!txRes.committed) return alert("Số dư không đủ, hãy nạp thẻ Viettel.");
-
-      await update(accRef, { status: "sold", buyerUid: currentUser.uid, soldAt: serverTimestamp() });
-      await set(push(ref(db, `orders/${currentUser.uid}`)), {
-        accId, title: `${label}: ${acc.title}`, price,
-        username: acc.username, password: acc.password, createdAt: serverTimestamp()
-      });
-      await set(push(ref(db, `ledger/${currentUser.uid}`)), {
-        type: "BUY_ACC", amount: -price, note: `${label} - ${acc.title}`, createdAt: serverTimestamp()
-      });
-      alert(`Bốc/mua thành công! TK: ${acc.username} | MK: ${acc.password}`);
-    }
-
-    window.__buySpecific = (id) => completePurchase(id, "Mua ACC");
-    window.__buyRandom = (catId) => {
-      const pool = accounts.filter(a => a.categoryId === catId && a.status === "available");
-      if (!pool.length) return alert("Ô này đã hết ACC.");
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      completePurchase(pick.id, "Random");
-    };
-
-    // Nạp thẻ Viettel
-    $("submitCardBtn").onclick = async () => {
-      if (!currentUser) return openAuth("login");
-      if (currentProfile?.isBanned) return alert("Tài khoản đã bị khóa.");
-      const serial = $("cardSerial").value.trim(), code = $("cardCode").value.trim();
-      const amount = Number($("amountSelect").value);
-      if (!serial || !code) return alert("Nhập đủ seri và mã thẻ.");
-      await set(push(ref(db, "cardTopups")), {
-        uid: currentUser.uid, email: currentUser.email, telco: "VIETTEL",
-        serial, code, amount, status: "pending", createdAt: serverTimestamp()
-      });
-      $("cardSerial").value = ""; $("cardCode").value = "";
-      alert("Đã gửi seri & mã thẻ Viettel vào hệ thống.");
-    };
-
-    // VIP actions
-    $("createCatBtn").onclick = async () => {
-      if (!isVip) return;
-      const name = $("newCatName").value.trim();
-      if (!name) return;
-      await set(push(ref(db, "categories")), { name, description: $("newCatDesc").value.trim() });
-      $("newCatName").value = ""; $("newCatDesc").value = "";
-    };
-
-    $("addAccBtn").onclick = async () => {
-      if (!isVip) return;
-      const categoryId = $("vipCatSelect").value;
-      const title = $("accTitle").value.trim() || "ACC Random LQ";
-      const price = Number($("accPrice").value || 0);
-      const lines = $("accBulkInput").value.split("\n").map(l => l.trim()).filter(Boolean);
-      if (!categoryId || !lines.length) return alert("Chọn ô và nhập ít nhất 1 dòng ACC.");
-      for (const line of lines) {
-        const [username = "", password = "", note = ""] = line.split("|").map(s => s.trim());
-        await set(push(ref(db, "accounts")), {
-          categoryId, title, price, username, password, note, status: "available", createdAt: serverTimestamp()
-        });
+    function renderBanBanner(userObj) {
+      if (!isBannedNow(userObj)) {
+        $("banBanner").classList.add("hidden");
+        return;
       }
-      $("accBulkInput").value = "";
-      alert(`Đã thêm ${lines.length} ACC vào ô.`);
+      const text = userObj.banUntil === "forever"
+        ? "Tài khoản của bạn đang bị khóa vĩnh viễn."
+        : "Tài khoản của bạn đang bị khóa đến: " + new Date(Number(userObj.banUntil)).toLocaleString("vi-VN");
+      $("banBanner").textContent = "⛔ " + text;
+      $("banBanner").classList.remove("hidden");
+    }
+
+    function updateRandomButton() {
+      const u = allUsers[currentUser?.uid];
+      const banned = isBannedNow(u);
+      const todayDone = u?.lastRandomDate === vnDateKey();
+      const empty = stockList.length === 0;
+
+      $("stockText").textContent = `ACC còn lại trong kho: ${stockList.length}`;
+      $("randomBtn").disabled = rolling || !currentUser || banned || todayDone || empty;
+
+      if (banned) $("cooldownText").textContent = "Tài khoản đang bị khóa, không thể random.";
+      else if (empty) $("cooldownText").textContent = "Kho ACC đã hết, chờ quản trị thêm.";
+      else if (todayDone) $("cooldownText").textContent = "Hôm nay bạn đã random 1 lần rồi. Quay lại vào ngày mai!";
+      else $("cooldownText").textContent = "Mỗi tài khoản chỉ được random 1 lần / ngày.";
+    }
+
+    // Random 1-3s với xúc xắc
+    $("randomBtn").onclick = async () => {
+      if (!currentUser || rolling) return;
+      const u = allUsers[currentUser.uid];
+      if (isBannedNow(u)) return alert("Tài khoản của bạn đang bị khóa.");
+      if (u?.lastRandomDate === vnDateKey()) return alert("Hôm nay bạn đã random rồi.");
+      if (!stockList.length) return alert("Kho ACC đã hết.");
+
+      rolling = true;
+      updateRandomButton();
+      $("resultBox").classList.add("hidden");
+
+      const dice = $("dice");
+      const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+      dice.classList.add("rolling");
+      const spin = setInterval(() => {
+        dice.textContent = faces[Math.floor(Math.random() * faces.length)];
+      }, 110);
+
+      const delay = 1000 + Math.floor(Math.random() * 2001); // 1 - 3 giây
+      await new Promise(r => setTimeout(r, delay));
+
+      clearInterval(spin);
+      dice.classList.remove("rolling");
+
+      try {
+        const snap = await get(ref(db, "stock"));
+        const raw = snap.val() || {};
+        const keys = Object.keys(raw);
+        if (!keys.length) throw new Error("Kho ACC đã hết.");
+
+        const pickKey = keys[Math.floor(Math.random() * keys.length)];
+        const picked = raw[pickKey];
+
+        // Xóa ACC khỏi kho bằng transaction
+        let removed = null;
+        await runTransaction(ref(db, `stock/${pickKey}`), (cur) => {
+          if (!cur) return;
+          removed = cur;
+          return null;
+        });
+        if (!removed) removed = picked;
+
+        const today = vnDateKey();
+        await update(ref(db, `users/${currentUser.uid}`), {
+          lastRandomDate: today,
+          receivedCount: Number(u?.receivedCount || 0) + 1
+        });
+        await set(push(ref(db, `userAccounts/${currentUser.uid}`)), {
+          tk: removed.tk || "",
+          mk: removed.mk || "",
+          note: removed.note || "",
+          date: today,
+          at: serverTimestamp()
+        });
+
+        dice.textContent = faces[Math.floor(Math.random() * faces.length)];
+        $("resultAcc").textContent = `TK: ${removed.tk} | MK: ${removed.mk}${removed.note ? " (" + removed.note + ")" : ""}`;
+        $("resultBox").classList.remove("hidden");
+      } catch (e) {
+        alert(e.message);
+      } finally {
+        rolling = false;
+        updateRandomButton();
+      }
     };
 
-    window.__approveCard = async (topupId, uid, amount) => {
-      if (!isVip) return;
-      const tRef = ref(db, `cardTopups/${topupId}`);
-      const tSnap = await get(tRef);
-      if (!tSnap.exists() || tSnap.val().status !== "pending") return;
-      await update(tRef, { status: "approved" });
-      await runTransaction(ref(db, `users/${uid}/balance`), (b) => Number(b || 0) + Number(amount));
-      await set(push(ref(db, `ledger/${uid}`)), {
-        type: "TOPUP_VIETTEL", amount: Number(amount), note: `Duyệt thẻ ${tSnap.val().serial}`, createdAt: serverTimestamp()
-      });
+    // Quản trị: thêm ACC
+    $("addAccBtn").onclick = async () => {
+      if (!isAdmin) return;
+      const lines = $("bulkAccInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return alert("Nhập ít nhất 1 dòng tk|mk.");
+      for (const line of lines) {
+        const [tk = "", mk = "", note = ""] = line.split("|").map(s => s.trim());
+        await set(push(ref(db, "stock")), { tk, mk, note, createdAt: serverTimestamp() });
+      }
+      $("bulkAccInput").value = "";
+      alert(`Đã thêm ${lines.length} ACC vào kho.`);
     };
-    window.__rejectCard = (topupId) => isVip && update(ref(db, `cardTopups/${topupId}`), { status: "rejected" });
-    window.__toggleBan = (uid, cur) => isVip && update(ref(db, `users/${uid}`), { isBanned: !cur });
+
+    function openUserDetail(uid) {
+      selectedUid = uid;
+      const u = allUsers[uid];
+      if (!u) return;
+      const online = u.lastSeen && (Date.now() - Number(u.lastSeen) < 65000);
+      $("detailTitle").textContent = `${u.nick || "Nick"} (${u.email || uid})`;
+      $("detailMeta").innerHTML = `
+        Trạng thái: <span class="${online ? "dot-on" : "dot-off"}">${online ? "ONLINE" : "OFFLINE"}</span><br>
+        Số ACC đã nhận: <strong>${Number(u.receivedCount || 0)}</strong><br>
+        Khóa hiện tại: <strong>${isBannedNow(u) ? (u.banUntil === "forever" ? "Vĩnh viễn" : new Date(Number(u.banUntil)).toLocaleString("vi-VN")) : "Không khóa"}</strong>
+      `;
+      $("userDetailBox").classList.remove("hidden");
+    }
+
+    $("applyBanBtn").onclick = async () => {
+      if (!isAdmin || !selectedUid) return;
+      const val = $("banDuration").value;
+      const banUntil = val === "0" ? null : (val === "forever" ? "forever" : Date.now() + Number(val));
+      await update(ref(db, `users/${selectedUid}`), { banUntil });
+      alert("Đã cập nhật trạng thái khóa.");
+      openUserDetail(selectedUid);
+    };
+
+    $("sendPmBtn").onclick = async () => {
+      if (!isAdmin || !selectedUid) return;
+      const text = $("pmInput").value.trim();
+      if (!text) return alert("Nhập nội dung tin nhắn.");
+      await set(push(ref(db, `mailboxes/${selectedUid}`)), {
+        from: ADMIN_EMAIL,
+        text,
+        read: false,
+        at: serverTimestamp()
+      });
+      $("pmInput").value = "";
+      alert("Đã gửi tin nhắn vào hộp thư của Nick.");
+    };
+
+    function renderAdminUsers() {
+      if (!isAdmin) return;
+      const entries = Object.entries(allUsers);
+      $("adminUsersList").innerHTML = entries.map(([uid, u]) => {
+        const online = u.lastSeen && (Date.now() - Number(u.lastSeen) < 65000);
+        return `
+          <div class="user-row" data-uid="${uid}">
+            <div>
+              <strong>${u.nick || "Chưa có tên"}</strong>
+              <div style="font-size:12px;color:var(--muted);">${u.email || uid}</div>
+            </div>
+            <div style="text-align:right;font-size:12px;">
+              <span class="${online ? "dot-on" : "dot-off"}">${online ? "ON" : "OFF"}</span>
+              <div>Đã nhận: ${Number(u.receivedCount || 0)} ACC</div>
+            </div>
+          </div>`;
+      }).join("") || "<p>Chưa có người dùng.</p>";
+
+      document.querySelectorAll("#adminUsersList .user-row").forEach(row => {
+        row.onclick = () => openUserDetail(row.dataset.uid);
+      });
+    }
 
     onAuthStateChanged(auth, async (user) => {
       clearSubs();
       currentUser = user;
-      listenPublic();
 
       if (!user) {
-        isVip = false; currentProfile = null;
-        $("balanceText").textContent = "0 đ";
-        $("userInfoBox").textContent = "Chưa đăng nhập";
-        $("vipTabBtn").classList.add("hidden");
-        $("drawerVipBtn").classList.add("hidden");
-        $("banScreen").classList.add("hidden");
+        isAdmin = false;
+        $("adminBtn").classList.add("hidden");
+        $("nickDisplay").textContent = "Nick: ...";
+        if (localStorage.getItem("joinedGroupOk") === "1") {
+          $("loginGate").classList.remove("hidden");
+        }
+        updateRandomButton();
         return;
       }
 
-      const userRef = ref(db, `users/${user.uid}`);
-      const snap = await get(userRef);
-      if (!snap.exists()) {
-        await set(userRef, { email: user.email, balance: 0, isBanned: false, createdAt: serverTimestamp() });
-      }
+      $("groupGate").classList.add("hidden");
+      $("loginGate").classList.add("hidden");
 
-      unsubs.push(onValue(userRef, (d) => {
-        currentProfile = d.val() || {};
-        $("balanceText").textContent = fmt(currentProfile.balance);
-        $("userInfoBox").innerHTML = `<strong>${user.email}</strong><br>Số dư: ${fmt(currentProfile.balance)}`;
-        $("profileCard").innerHTML = `Email: ${user.email}<br>UID: ${user.uid}<br>Số dư: ${fmt(currentProfile.balance)}<br>Trạng thái: ${currentProfile.isBanned ? "Bị khóa" : "Hoạt động"}`;
-        $("banScreen").classList.toggle("hidden", !currentProfile.isBanned);
+      const nick = user.displayName || user.email.split("@")[0];
+      $("nickDisplay").textContent = "Nick: " + nick;
+      isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
+      $("adminBtn").classList.toggle("hidden", !isAdmin);
+
+      // Lưu thông tin & heartbeat On/Off
+      const uRef = ref(db, `users/${user.uid}`);
+      const snap = await get(uRef);
+      await update(uRef, {
+        nick,
+        email: user.email,
+        lastSeen: Date.now(),
+        receivedCount: snap.val()?.receivedCount || 0
+      });
+      heartbeatId = setInterval(() => {
+        update(uRef, { lastSeen: Date.now() }).catch(() => {});
+      }, 25000);
+
+      // Kho ACC
+      unsubs.push(onValue(ref(db, "stock"), (s) => {
+        const val = s.val() || {};
+        stockList = Object.entries(val).map(([id, d]) => ({ id, ...d }));
+        updateRandomButton();
       }));
 
-      isVip = (user.email || "").toLowerCase() === VIP_EMAIL;
-      $("vipTabBtn").classList.toggle("hidden", !isVip);
-      $("drawerVipBtn").classList.toggle("hidden", !isVip);
-
-      unsubs.push(onValue(ref(db, `orders/${user.uid}`), (s) => {
-        const rows = Object.values(s.val() || {});
-        $("ordersTable tbody").innerHTML = rows.map(o => `<tr><td>${o.title}</td><td>${fmt(o.price)}</td><td>${o.username}</td><td>${o.password}</td></tr>`).join("");
-      }));
-      unsubs.push(onValue(ref(db, `ledger/${user.uid}`), (s) => {
-        const rows = Object.values(s.val() || {});
-        $("ledgerTable tbody").innerHTML = rows.map(l => `<tr><td>${l.type}</td><td>${fmt(l.amount)}</td><td>${l.note}</td></tr>`).join("");
-      }));
-      unsubs.push(onValue(ref(db, "cardTopups"), (s) => {
-        const all = Object.entries(s.val() || {}).map(([id, d]) => ({ id, ...d }));
-        const mine = all.filter(t => t.uid === user.uid);
-        $("myTopupsTable tbody").innerHTML = mine.map(t => `<tr><td>${t.serial}</td><td>${t.code}</td><td>${fmt(t.amount)}</td><td>${t.status}</td></tr>`).join("");
-        if (isVip) {
-          $("vipTopupsTable tbody").innerHTML = all.reverse().map(t => {
-            const act = t.status === "pending"
-              ? `<button class="btn btn-gold btn-sm" onclick="window.__approveCard('${t.id}','${t.uid}',${t.amount})">Duyệt</button>
-                 <button class="btn btn-crimson btn-sm" onclick="window.__rejectCard('${t.id}')">Từ chối</button>`
-              : "-";
-            return `<tr><td>${t.email}</td><td>${t.serial}</td><td>${t.code}</td><td>${fmt(t.amount)}</td><td>${t.status}</td><td>${act}</td></tr>`;
-          }).join("");
-        }
+      // Users
+      unsubs.push(onValue(ref(db, "users"), (s) => {
+        allUsers = s.val() || {};
+        renderBanBanner(allUsers[user.uid]);
+        updateRandomButton();
+        renderAdminUsers();
+        if (selectedUid && allUsers[selectedUid]) openUserDetail(selectedUid);
       }));
 
-      if (isVip) {
-        unsubs.push(onValue(ref(db, "users"), (s) => {
-          const rows = Object.entries(s.val() || {});
-          $("vipUsersTable tbody").innerHTML = rows.map(([uid, u]) => `
-            <tr>
-              <td>${u.email || uid}</td>
-              <td>${fmt(u.balance)}</td>
-              <td>${u.isBanned ? "Đã khóa" : "Mở"}</td>
-              <td><button class="btn btn-dark btn-sm" onclick="window.__toggleBan('${uid}',${!!u.isBanned})">${u.isBanned ? "Mở TK" : "Khóa TK"}</button></td>
-            </tr>`).join("");
-        }));
-      }
+      // Hộp thư
+      unsubs.push(onValue(ref(db, `mailboxes/${user.uid}`), (s) => {
+        const msgs = Object.values(s.val() || {}).reverse();
+        const unread = msgs.filter(m => !m.read).length;
+        $("unreadCount").textContent = unread;
+        $("unreadCount").classList.toggle("hidden", unread === 0);
+        $("mailList").innerHTML = msgs.map(m => `
+          <div class="mail-item">
+            <div style="font-size:12px;color:#fde047;">Từ: ${m.from || ADMIN_EMAIL}</div>
+            <div style="margin-top:4px;">${m.text}</div>
+          </div>`).join("") || "<p>Hộp thư trống.</p>";
+      }));
     });
   </script>
 </body>
