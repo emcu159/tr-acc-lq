@@ -616,6 +616,107 @@
       db.ref("pools/white").on("value", (s) => { pools.white = s.val() || {}; renderStocks(); }, (e) => setStatus(e.message, true));
       db.ref("users").on("value", (s) => { usersMap = s.val() || {}; if (vipUnlocked) renderUsers(); }, (e) => setStatus(e.message, true));
     })();
+    // ===== 1. ĐIỂM QUAY MỖI 24H (REALTIME DATABASE) =====
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+async function syncDailyPoint(user) {
+  const ref = db.ref("users/" + user.uid);
+  const now = Date.now();
+  await ref.transaction((data) => {
+    if (!data) {
+      return {
+        name: user.email ? user.email.split("@")[0] : "Người chơi",
+        email: user.email || "",
+        points: 1,
+        lastClaimAt: now,
+        isOnline: true,
+        lastSeen: firebase.database.ServerValue.TIMESTAMP
+      };
+    }
+    const lastClaim = Number(data.lastClaimAt || 0);
+    if (now - lastClaim >= DAY_MS) {
+      data.points = Number(data.points || 0) + 1;
+      data.lastClaimAt = now;
+    }
+    data.isOnline = true;
+    data.lastSeen = firebase.database.ServerValue.TIMESTAMP;
+    return data;
+  });
+}
+
+// Gọi khi quay 1 lần (trừ 1 điểm)
+async function spinOnce(uid) {
+  const ref = db.ref("users/" + uid + "/points");
+  const res = await ref.transaction((p) => {
+    const cur = Number(p || 0);
+    if (cur < 1) return; // hủy nếu hết điểm
+    return cur - 1;
+  });
+  if (!res.committed) {
+    setStatus("Bạn đã hết điểm quay! Vui lòng đợi đủ 24h.");
+    return false;
+  }
+  return true;
+}
+
+// ===== 2. TRẠNG THÁI ON / OFF TỰ ĐỘNG =====
+function bindPresence(uid) {
+  const userRef = db.ref("users/" + uid);
+  const connRef = db.ref(".info/connected");
+  connRef.on("value", (snap) => {
+    if (snap.val() === true) {
+      userRef.onDisconnect().update({
+        isOnline: false,
+        lastSeen: firebase.database.ServerValue.TIMESTAMP
+      });
+      userRef.update({
+        isOnline: true,
+        lastSeen: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+  });
+}
+
+// ===== 3. TẶNG ĐIỂM + GỬI TIN NHẮN VÀO HỘP THƯ =====
+async function sendGiftAndMessage(fromUser, toUid, text, giftPoints) {
+  const points = Math.max(0, Math.floor(Number(giftPoints) || 0));
+  const msg = (text || "").trim();
+  if (!msg && points === 0) return;
+
+  if (points > 0) {
+    const deduct = await db.ref("users/" + fromUser.uid + "/points").transaction((p) => {
+      const cur = Number(p || 0);
+      if (cur < points) return;
+      return cur - points;
+    });
+    if (!deduct.committed) {
+      setStatus("Không đủ điểm để tặng!");
+      return;
+    }
+    await db.ref("users/" + toUid + "/points").transaction((p) => Number(p || 0) + points);
+  }
+
+  await db.ref("messages/" + toUid).push({
+    fromUid: fromUser.uid,
+    fromName: fromUser.email || "Người chơi",
+    text: msg,
+    pointsSent: points,
+    createdAt: firebase.database.ServerValue.TIMESTAMP
+  });
+  setStatus("Đã gửi thành công!");
+}
+
+// ===== 4. LẮNG NGHE HỘP THƯ ĐẾN =====
+function listenInbox(uid, onUpdate) {
+  db.ref("messages/" + uid).limitToLast(50).on("value", (snap) => {
+    const val = snap.val() || {};
+    const list = Object.keys(val)
+      .map((id) => ({ id, ...val[id] }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    onUpdate(list);
+  });
+}
+
   </script>
 </body>
 </html>
