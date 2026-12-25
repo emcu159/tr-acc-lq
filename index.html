@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop @TR Random ACC-Free-ut</title>
+  <title>Shop TR random acc ut và miễn phí 100%</title>
   <style>
     :root {
       --royal-blue: #0b2545;
@@ -39,7 +39,7 @@
     }
     .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
     .site-avatar {
-      width: 36px; height: 36px; border-radius: 50%;
+      width: 38px; height: 38px; border-radius: 50%;
       object-fit: cover; border: 2px solid var(--gold);
       background: var(--royal-deep); flex-shrink: 0;
     }
@@ -54,7 +54,7 @@
       background: rgba(255, 209, 102, 0.14);
       border: 1px solid rgba(255, 209, 102, 0.45);
       padding: 5px 11px; border-radius: 999px;
-      max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 145px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .mail-btn {
       position: relative; width: 42px; height: 42px; border-radius: 50%;
@@ -92,11 +92,13 @@
       box-shadow: 0 18px 45px rgba(0,0,0,.48);
     }
     .wukong-hero {
-      width: 210px;
-      height: 270px;
+      width: 220px;
+      height: 290px;
       margin: 0 auto 14px;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
+      border: 2px solid var(--gold);
+      background: var(--royal-deep);
       filter: drop-shadow(0 12px 28px rgba(255, 209, 102, 0.55));
       animation: floatY 3s ease-in-out infinite;
     }
@@ -105,8 +107,6 @@
       height: 100%;
       object-fit: cover;
       object-position: center top;
-      border-radius: 20px;
-      border: 2px solid var(--gold);
       display: block;
     }
     @keyframes floatY {
@@ -214,7 +214,7 @@
     <div class="gate-card">
       <div style="font-size:46px;">👑🐒</div>
       <h2>THÔNG BÁO VÀO NHÓM</h2>
-      <p>Vui lòng tham gia nhóm hỗ trợ &amp; nhận thông báo trước khi vào Shop @TR Random ACC.</p>
+      <p>Vui lòng tham gia nhóm hỗ trợ &amp; nhận thông báo.</p>
       <a class="btn btn-gold" id="groupLink" href="https://zalo.me" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-bottom:10px;">
         Tham Gia Nhóm Ngay
       </a>
@@ -229,7 +229,7 @@
     <div class="gate-card">
       <div style="font-size:46px;">🔐</div>
       <h2>ĐĂNG NHẬP GOOGLE</h2>
-      <p>Bạn cần đăng nhập bằng Google để vào wet.</p>
+      <p>Bạn cần đăng nhập bằng Google để vào web..</p>
       <button class="btn btn-google" id="googleLoginBtn">
         <strong>G</strong> Đăng nhập bằng Google
       </button>
@@ -239,7 +239,7 @@
   <!-- TOPBAR -->
   <header class="topbar">
     <div class="top-left">
-      <img class="site-avatar" id="topAvatar" src="770.jpg" alt="Avatar Web" />
+      <img class="site-avatar" id="topAvatar" alt="Avatar Web" />
       <button class="admin-link hidden" id="adminBtn">Quản trị</button>
       <span class="nick-pill" id="nickDisplay">Nick: ...</span>
     </div>
@@ -258,7 +258,7 @@
 
     <section class="shop-card">
       <div class="wukong-hero" id="wukongBox">
-        <img src="770.jpg" alt="Ngộ Không Tề Thiên" />
+        <img id="heroAvatar" alt="Shop ACC uy tín" />
       </div>
       <div class="stock-box" id="stockText">ACC còn lại trong kho: ...</div>
 
@@ -291,14 +291,14 @@
   <div class="modal" id="adminModal">
     <div class="panel">
       <div class="panel-head">
-        <h3>👑 Quản Trị (quyền vip @TR)</h3>
+        <h3>👑 Quản Trị (quyền vip)</h3>
         <button class="btn btn-navy btn-sm" data-close="adminModal">Đóng</button>
       </div>
 
       <div class="admin-box">
-        <h4 style="margin:0 0 8px;">🖼️ Thay avatar web</h4>
+        <h4 style="margin:0 0 8px;">🖼️ Thay avatar web (áp dụng cả góc trên &amp; khung to)</h4>
         <div class="avatar-row">
-          <img class="avatar-preview" id="adminAvatarPreview" src="770.jpg" alt="Xem trước avatar" />
+          <img class="avatar-preview" id="adminAvatarPreview" alt="Xem trước avatar" />
           <div style="flex:1;min-width:200px;">
             <input type="file" id="avatarFileInput" accept="image/*" style="margin-bottom:6px;" />
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -337,7 +337,7 @@
           <button class="btn btn-gold btn-sm" id="applyBanBtn">Áp dụng khóa</button>
         </div>
 
-        <label style="font-size:13px;">Nhắn tin cho Nick này (email quản trị sẽ tự động ẩn):</label>
+        <label style="font-size:13px;">Nhắn tin cho Nick này:</label>
         <textarea id="pmInput" rows="2" placeholder="Viết văn bản bạn muốn gửi đến Nick này..."></textarea>
         <button class="btn btn-gold btn-sm" id="sendPmBtn">Nhắn tin</button>
       </div>
@@ -356,7 +356,14 @@
 
     const ADMIN_EMAIL = "emcu123.com@gmail.com";
     const ADMIN_ALIAS = "Quản trị viên";
-    const DEFAULT_AVATAR = "770.jpg";
+    const FALLBACK_SVG = "data:image/svg+xml," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 290">
+        <rect width="220" height="290" fill="#0b2545"/>
+        <circle cx="110" cy="115" r="56" fill="none" stroke="#ffd166" stroke-width="8"/>
+        <circle cx="110" cy="145" r="38" fill="#ffd166"/>
+        <text x="110" y="245" text-anchor="middle" fill="#ffe699" font-size="20" font-family="sans-serif">NGO KHONG</text>
+      </svg>
+    `);
 
     const firebaseConfig = {
       apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
@@ -377,12 +384,25 @@
     const $ = (id) => document.getElementById(id);
     const vnDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 
+    function applySiteAvatar(url) {
+      const safe = url || FALLBACK_SVG;
+      [$("topAvatar"), $("heroAvatar"), $("adminAvatarPreview")].forEach((img) => {
+        if (!img) return;
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = FALLBACK_SVG;
+        };
+        img.src = safe;
+      });
+    }
+    applySiteAvatar(FALLBACK_SVG);
+
     function sanitizeSender(sender) {
       if (!sender || String(sender).toLowerCase() === ADMIN_EMAIL) return ADMIN_ALIAS;
       return sender;
     }
 
-    function fileToCompressedDataUrl(file, maxSize = 256, quality = 0.82) {
+    function fileToCompressedDataUrl(file, maxSize = 480, quality = 0.85) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -414,11 +434,8 @@
     let heartbeatId = null;
     let unsubs = [];
 
-    // Lắng nghe avatar web công khai
     onValue(ref(db, "settings/siteAvatar"), (snap) => {
-      const url = snap.val() || DEFAULT_AVATAR;
-      $("topAvatar").src = url;
-      $("adminAvatarPreview").src = url;
+      applySiteAvatar(snap.val() || FALLBACK_SVG);
     });
 
     if (localStorage.getItem("joinedGroupOk") === "1") {
@@ -454,7 +471,6 @@
     };
     $("closeDetailBtn").onclick = () => $("userDetailBox").classList.add("hidden");
 
-    // Thay avatar web
     $("avatarFileInput").onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -469,15 +485,17 @@
       if (!isAdmin) return;
       if (!pendingAvatarDataUrl) return alert("Hãy chọn file ảnh trước.");
       await set(ref(db, "settings/siteAvatar"), pendingAvatarDataUrl);
+      applySiteAvatar(pendingAvatarDataUrl);
       pendingAvatarDataUrl = null;
       $("avatarFileInput").value = "";
-      alert("Đã cập nhật avatar web.");
+      alert("Đã cập nhật avatar cho cả góc trên và khung to.");
     };
     $("resetAvatarBtn").onclick = async () => {
       if (!isAdmin) return;
       pendingAvatarDataUrl = null;
       $("avatarFileInput").value = "";
-      await set(ref(db, "settings/siteAvatar"), DEFAULT_AVATAR);
+      await set(ref(db, "settings/siteAvatar"), FALLBACK_SVG);
+      applySiteAvatar(FALLBACK_SVG);
       alert("Đã khôi phục avatar mặc định.");
     };
 
