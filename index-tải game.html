@@ -116,13 +116,20 @@
       background: rgba(6, 21, 41, 0.85); border: 1.5px solid rgba(255, 209, 102, 0.45);
       border-radius: 16px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
+    .game-head { display: flex; align-items: center; gap: 10px; }
+    .game-avatar {
+      width: 54px; height: 54px; border-radius: 12px;
+      object-fit: cover; border: 1.5px solid var(--gold);
+      background: var(--royal-blue-2); flex-shrink: 0;
+    }
+    .game-head-info { min-width: 0; flex: 1; }
+    .game-head-info .game-title { margin: 4px 0 0; font-size: 15px; line-height: 1.25; }
     .badge {
       display: inline-block; font-size: 11px; font-weight: 800;
       padding: 3px 9px; border-radius: 999px;
       background: rgba(255, 209, 102, 0.16); border: 1px solid var(--gold); color: var(--gold-bright);
     }
     .badge-mod { background: rgba(239, 68, 68, 0.2); border-color: #f87171; color: #fecaca; }
-    .game-title { margin: 8px 0 4px; font-size: 16px; color: #fff; }
     .game-note { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
     .empty-msg { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed rgba(255,209,102,.35); border-radius: 14px; }
   </style>
@@ -165,7 +172,7 @@
         <div class="hub-tile hidden" id="openModTile">
           <div class="hub-icon">🛠️</div>
           <h3>Trang Mod (Đặc biệt)</h3>
-          <p>Thêm, sửa hoặc xóa tên game và link tải vào kho chung.</p>
+          <p>Thêm, sửa hoặc xóa tên game, avatar và link tải vào kho chung.</p>
         </div>
       </div>
     </section>
@@ -214,11 +221,12 @@
             <option value="uncommon">💎 Không phổ biến</option>
           </select>
           <input id="gameLink" type="url" placeholder="Link tải game (bắt đầu bằng https://...)" />
+          <input id="gameAvatar" type="url" placeholder="Link ảnh avatar game (để trống sẽ tự lấy icon theo link game)" />
           <textarea id="gameNote" rows="2" placeholder="Mô tả ngắn (không bắt buộc)"></textarea>
           <button class="btn btn-gold" id="addGameBtn">+ Thêm Game Vào Kho</button>
         </div>
 
-        <h3 style="color:var(--gold-bright);margin:14px 0 8px;">Danh sách game đã thêm</h3>
+        <h3 style="color:var(--gold-bright);margin:14px 0 8px;">Danh sách game đã thêm trên Firebase</h3>
         <div class="game-grid" id="modGamesList"></div>
       </div>
     </section>
@@ -235,6 +243,44 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const MOD_ADMIN_EMAIL = "emcu123.com@gmail.com";
+
+    const DEFAULT_GAMES = [
+      // 🔥 Game Hot
+      { id: "d-ff", name: "Free Fire (FF)", category: "hot", url: "https://ff.garena.com/", note: "Sinh tồn phổ biến." },
+      { id: "d-lq", name: "Liên Quân Mobile", category: "hot", url: "https://lienquan.garena.vn/", note: "MOBA 5v5." },
+      { id: "d-pubg", name: "PUBG Mobile", category: "hot", url: "https://www.pubgmobile.com/", note: "Battle Royale." },
+      { id: "d-wr", name: "LMHT: Tốc Chiến", category: "hot", url: "https://wildrift.leagueoflegends.com/", note: "MOBA di động." },
+      { id: "d-gi", name: "Genshin Impact", category: "hot", url: "https://genshin.hoyoverse.com/", note: "Nhập vai thế giới mở." },
+      { id: "d-hsr", name: "Honkai: Star Rail", category: "hot", url: "https://hsr.hoyoverse.com/", note: "RPG theo lượt." },
+      { id: "d-valo", name: "Valorant", category: "hot", url: "https://playvalorant.com/", note: "FPS chiến thuật." },
+      { id: "d-lol", name: "League of Legends", category: "hot", url: "https://www.leagueoflegends.com/", note: "MOBA PC." },
+      { id: "d-fc", name: "EA Sports FC Mobile", category: "hot", url: "https://www.ea.com/games/ea-sports-fc/fc-mobile", note: "Bóng đá." },
+      { id: "d-codm", name: "Call of Duty: Mobile", category: "hot", url: "https://www.callofduty.com/mobile", note: "Bắn súng nhịp nhanh." },
+
+      // ⭐ Phổ biến
+      { id: "d-rblx", name: "Roblox", category: "popular", url: "https://www.roblox.com/", note: "Nền tảng game & map." },
+      { id: "d-mc", name: "Minecraft", category: "popular", url: "https://www.minecraft.net/", note: "Sandbox & mod." },
+      { id: "d-tft", name: "Đấu Trường Chân Lý", category: "popular", url: "https://teamfighttactics.leagueoflegends.com/", note: "Auto chess." },
+      { id: "d-mlbb", name: "Mobile Legends", category: "popular", url: "https://m.mobilelegends.com/", note: "MOBA 5v5." },
+      { id: "d-zzz", name: "Zenless Zone Zero", category: "popular", url: "https://zenless.hoyoverse.com/", note: "Hành động đô thị." },
+      { id: "d-wuwa", name: "Wuthering Waves", category: "popular", url: "https://wutheringwaves.kurogames.com/", note: "ARPG thế giới mở." },
+      { id: "d-cs2", name: "Counter-Strike 2", category: "popular", url: "https://www.counter-strike.net/", note: "FPS kinh điển." },
+      { id: "d-dota2", name: "Dota 2", category: "popular", url: "https://www.dota2.com/", note: "MOBA cạnh tranh." },
+      { id: "d-apex", name: "Apex Legends", category: "popular", url: "https://www.ea.com/games/apex-legends", note: "FPS sinh tồn." },
+      { id: "d-bs", name: "Brawl Stars", category: "popular", url: "https://supercell.com/en/games/brawlstars/", note: "Đấu trường 3v3." },
+
+      // 💎 Không phổ biến / Kén người chơi hơn
+      { id: "d-coc", name: "Clash of Clans", category: "uncommon", url: "https://supercell.com/en/games/clashofclans/", note: "Xây căn cứ & clan." },
+      { id: "d-cr", name: "Clash Royale", category: "uncommon", url: "https://supercell.com/en/games/clashroyale/", note: "Thẻ bài đối kháng." },
+      { id: "d-stardew", name: "Stardew Valley", category: "uncommon", url: "https://www.stardewvalley.net/", note: "Nông trại thư giãn." },
+      { id: "d-terraria", name: "Terraria", category: "uncommon", url: "https://terraria.org/", note: "Phiêu lưu 2D." },
+      { id: "d-warframe", name: "Warframe", category: "uncommon", url: "https://www.warframe.com/", note: "Hành động sci-fi." },
+      { id: "d-poe", name: "Path of Exile", category: "uncommon", url: "https://www.pathofexile.com/", note: "ARPG cày cuốc." },
+      { id: "d-osu", name: "osu!", category: "uncommon", url: "https://osu.ppy.sh/", note: "Game nhịp điệu." },
+      { id: "d-rimworld", name: "RimWorld", category: "uncommon", url: "https://rimworldgame.com/", note: "Mô phỏng thuộc địa." },
+      { id: "d-factorio", name: "Factorio", category: "uncommon", url: "https://factorio.com/", note: "Tự động hóa nhà máy." },
+      { id: "d-subnautica", name: "Subnautica", category: "uncommon", url: "https://unknownworlds.com/en/games/subnautica", note: "Sinh tồn đại dương." }
+    ];
 
     const firebaseConfig = {
       apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
@@ -260,10 +306,17 @@
       mod: "🛠️ Game Mod"
     };
 
+    const DEFAULT_GAME_ICON = "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="14" fill="#134074"/>
+        <text x="32" y="42" text-anchor="middle" font-size="30">🎮</text>
+      </svg>`
+    );
+
     let currentUser = null;
     let isModAdmin = false;
     let activeCat = "all";
-    let games = [];
+    let customGames = [];
     let unsubGames = null;
 
     function showView(view) {
@@ -299,21 +352,44 @@
       }[s]));
     }
 
+    function getGameAvatar(g) {
+      if (g.avatar && /^https?:\/\//i.test(g.avatar)) return g.avatar;
+      if (g.avatar && g.avatar.startsWith("data:image/")) return g.avatar;
+      try {
+        const host = new URL(g.url).hostname;
+        return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+      } catch {
+        return "";
+      }
+    }
+
+    function getAllGames() {
+      return [...customGames, ...DEFAULT_GAMES];
+    }
+
     function renderGames() {
       const q = $("searchInput").value.trim().toLowerCase();
-      const filtered = games.filter(g =>
+      const all = getAllGames();
+      const filtered = all.filter(g =>
         (activeCat === "all" || g.category === activeCat) &&
         (!q || (g.name || "").toLowerCase().includes(q) || (g.note || "").toLowerCase().includes(q))
       );
 
       $("gamesGrid").innerHTML = filtered.map(g => {
         const isMod = g.category === "mod";
+        const av = getGameAvatar(g) || DEFAULT_GAME_ICON;
         return `
           <div class="game-card">
             <div>
-              <span class="badge ${isMod ? "badge-mod" : ""}">${CAT_LABELS[g.category] || "Game"}</span>
-              <h4 class="game-title">${escapeHtml(g.name)}</h4>
-              ${g.note ? `<p class="game-note">${escapeHtml(g.note)}</p>` : ""}
+              <div class="game-head">
+                <img class="game-avatar" src="${escapeHtml(av)}" alt="${escapeHtml(g.name)}"
+                     onerror="this.onerror=null;this.src='${DEFAULT_GAME_ICON}'" />
+                <div class="game-head-info">
+                  <span class="badge ${isMod ? "badge-mod" : ""}">${CAT_LABELS[g.category] || "Game"}</span>
+                  <h4 class="game-title">${escapeHtml(g.name)}</h4>
+                </div>
+              </div>
+              ${g.note ? `<p class="game-note" style="margin-top:8px;">${escapeHtml(g.note)}</p>` : ""}
             </div>
             <a class="btn btn-gold btn-sm" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none;">
               Tải Ngay ↗
@@ -322,15 +398,24 @@
       }).join("") || `<div class="empty-msg">Chưa có game nào trong mục này.</div>`;
 
       if (isModAdmin) {
-        $("modGamesList").innerHTML = games.map(g => `
-          <div class="game-card">
-            <div>
-              <span class="badge ${g.category === "mod" ? "badge-mod" : ""}">${CAT_LABELS[g.category] || "Game"}</span>
-              <h4 class="game-title">${escapeHtml(g.name)}</h4>
-              <p class="game-note" style="word-break:break-all;">${escapeHtml(g.url)}</p>
-            </div>
-            <button class="btn btn-danger btn-sm" onclick="window.__deleteGame('${g.id}')">Xóa game</button>
-          </div>`).join("") || `<div class="empty-msg">Chưa có game nào. Hãy thêm ở phía trên.</div>`;
+        $("modGamesList").innerHTML = customGames.map(g => {
+          const av = getGameAvatar(g) || DEFAULT_GAME_ICON;
+          return `
+            <div class="game-card">
+              <div>
+                <div class="game-head">
+                  <img class="game-avatar" src="${escapeHtml(av)}" alt="${escapeHtml(g.name)}"
+                       onerror="this.onerror=null;this.src='${DEFAULT_GAME_ICON}'" />
+                  <div class="game-head-info">
+                    <span class="badge ${g.category === "mod" ? "badge-mod" : ""}">${CAT_LABELS[g.category] || "Game"}</span>
+                    <h4 class="game-title">${escapeHtml(g.name)}</h4>
+                  </div>
+                </div>
+                <p class="game-note" style="word-break:break-all;margin-top:8px;">${escapeHtml(g.url)}</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="window.__deleteGame('${g.id}')">Xóa game</button>
+            </div>`;
+        }).join("") || `<div class="empty-msg">Chưa có game tự thêm nào. Hãy thêm ở phía trên.</div>`;
       }
     }
 
@@ -345,13 +430,15 @@
       const name = $("gameName").value.trim();
       const category = $("gameCat").value;
       const url = $("gameLink").value.trim();
+      const avatar = $("gameAvatar").value.trim();
       const note = $("gameNote").value.trim();
       if (!name || !url) return alert("Hãy nhập đủ tên game và link tải.");
       if (!/^https?:\/\//i.test(url)) return alert("Link tải phải bắt đầu bằng https:// hoặc http://");
 
-      await set(push(ref(db, "games")), { name, category, url, note, createdAt: serverTimestamp() });
+      await set(push(ref(db, "games")), { name, category, url, avatar, note, createdAt: serverTimestamp() });
       $("gameName").value = "";
       $("gameLink").value = "";
+      $("gameAvatar").value = "";
       $("gameNote").value = "";
       alert("Đã thêm game thành công!");
     };
@@ -378,9 +465,10 @@
       $("openModTile").classList.toggle("hidden", !isModAdmin);
       $("goModFromGames").classList.toggle("hidden", !isModAdmin);
 
+      renderGames();
       unsubGames = onValue(ref(db, "games"), (snap) => {
         const val = snap.val() || {};
-        games = Object.entries(val).map(([id, d]) => ({ id, ...d })).reverse();
+        customGames = Object.entries(val).map(([id, d]) => ({ id, ...d })).reverse();
         renderGames();
       });
     });
