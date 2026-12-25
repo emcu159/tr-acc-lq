@@ -193,9 +193,6 @@
       padding: 10px 12px; border-radius: 12px; margin-top: 8px;
       background: rgba(4, 7, 20, 0.8); border: 1px solid rgba(34, 211, 238, 0.35); font-size: 13px;
     }
-    .mail-unread { border-color: var(--gold) !important; }
-    .reply-row { display: flex; gap: 6px; margin-top: 8px; }
-    .reply-row input { margin: 0; padding: 7px 10px; font-size: 12.5px; }
 
     .music-bar {
       position: fixed; left: 16px; bottom: 18px; z-index: 44;
@@ -328,26 +325,20 @@
 
   <div class="modal hidden" id="mailModal">
     <div class="modal-box led-frame">
-      <div class="modal-head">
-        <h3>✉️ Hộp Thư</h3>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-neon btn-sm" id="markAllReadBtn" type="button">Đọc hết</button>
-          <button class="btn btn-navy btn-sm" id="closeMailBtn" type="button">Đóng</button>
-        </div>
-      </div>
+      <div class="modal-head"><h3>✉️ Hộp Thư</h3><button class="btn btn-navy btn-sm" id="closeMailBtn">Đóng</button></div>
       <div id="mailList"></div>
     </div>
   </div>
 
   <div class="modal hidden" id="adminModal">
     <div class="modal-box led-frame">
-      <div class="modal-head"><h3>🛠️ Quản Trị @TR</h3><button class="btn btn-navy btn-sm" id="closeAdminBtn" type="button">Đóng</button></div>
+      <div class="modal-head"><h3>🛠️ Quản Trị @TR</h3><button class="btn btn-navy btn-sm" id="closeAdminBtn">Đóng</button></div>
 
       <div class="admin-sec">
         <label style="font-size:12px;color:var(--gold-bright);">Thông báo hệ thống</label>
         <div style="display:flex;gap:8px;">
           <input id="noticeInput" placeholder="Nhập thông báo..." style="margin:0;" />
-          <button class="btn btn-gold btn-sm" id="saveNoticeBtn" type="button">Lưu</button>
+          <button class="btn btn-gold btn-sm" id="saveNoticeBtn">Lưu</button>
         </div>
       </div>
 
@@ -400,7 +391,7 @@
       </div>
 
       <div class="admin-sec">
-        <h4 style="margin:0 0 6px;color:var(--gold-bright);">📥 Báo lỗi / Hỗ trợ & Rép (adminInbox)</h4>
+        <h4 style="margin:0 0 6px;color:var(--gold-bright);">📥 Báo lỗi / Hỗ trợ (adminInbox)</h4>
         <div id="adminInboxList"></div>
       </div>
     </div>
@@ -433,6 +424,7 @@
     const ADMIN_EMAIL = "emcu123.com@gmail.com";
     const GROUP_LINK = "https://zalo.me/g/8iezazhp6fa862neidwh";
     const AI_MEM_KEY = "tr_ai_memory_v8";
+    // Tùy chọn: gắn URL proxy backend (không nhúng API key trực tiếp ở client)
     const AI_PROXY_URL = "";
 
     const firebaseConfig = {
@@ -451,6 +443,7 @@
     const db = getDatabase(app);
     const $ = (id) => document.getElementById(id);
 
+    // Core utilities
     const sanitizeText = (input, maxLen = 500) => String(input ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
     const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const debounce = (fn, wait = 150) => { let t = 0; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); }; };
@@ -498,7 +491,7 @@
     }
 
     let currentUser = null, isAdmin = false, stockMap = {}, todayClaimed = false, myLockUntil = 0;
-    let usersMap = {}, claimsTodayMap = {}, mailMap = {}, unsubs = [], serverMusicUrl = "", localBlobUrl = "";
+    let usersMap = {}, claimsTodayMap = {}, unsubs = [], serverMusicUrl = "", localBlobUrl = "";
     let lastReportAt = 0, aiLastStockCount = null, sfxEnabled = true, toastTimer = 0;
     const rollGuard = createActionGuard(1400);
     const aiMem = createMemoryEngine(AI_MEM_KEY, 36);
@@ -625,7 +618,7 @@
       $("adminStockList").innerHTML = entries.length ? entries.map(([id, v]) => `
         <div class="user-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div style="overflow:hidden;text-overflow:ellipsis;"><strong>${escapeHtml(v.tk)}</strong> / <code>${escapeHtml(v.mk)}</code></div>
-          <button class="btn btn-red btn-sm" type="button" onclick="window.__delStock('${id}')">Xóa</button>
+          <button class="btn btn-red btn-sm" onclick="window.__delStock('${id}')">Xóa</button>
         </div>`).join("") : `<div class="sub">Không có ACC khớp.</div>`;
     }
     $("stockSearchInput").oninput = debounce(renderAdminStock, 140);
@@ -649,74 +642,16 @@
             <div><span class="${u.online ? "pill-on" : "pill-off"}">${u.online ? "● ON" : "○ OFF"}</span> · <span>${claimsTodayMap[uid] ? "Đã quay hôm nay" : "Chưa quay"}</span> · <span class="${locked ? "pill-lock" : ""}">${escapeHtml(formatLockText(u.lockedUntil))}</span></div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            <button class="btn btn-red btn-sm" type="button" onclick="window.__lockUser('${uid}')">Khóa TK</button>
-            <button class="btn btn-green btn-sm" type="button" onclick="window.__unlockUser('${uid}')">Mở khóa</button>
-            <button class="btn btn-gold btn-sm" type="button" onclick="window.__sendDirectMsg('${uid}')">Gửi tin nhắn riêng</button>
+            <button class="btn btn-red btn-sm" onclick="window.__lockUser('${uid}')">Khóa TK</button>
+            <button class="btn btn-green btn-sm" onclick="window.__unlockUser('${uid}')">Mở khóa</button>
+            <button class="btn btn-gold btn-sm" onclick="window.__sendDirectMsg('${uid}')">Gửi tin nhắn riêng</button>
           </div>
         </div>`;
       }).join("") : `<div class="sub">Chưa có người dùng.</div>`;
     }
     window.__lockUser = async (uid) => { if (!isAdmin) return; const map = { "15m": 9e5, "1h": 36e5, "24h": 864e5, "7d": 6048e5 }, val = $("lockDurationSelect").value; await update(ref(db, `users/${uid}`), { lockedUntil: map[val] ? Date.now() + map[val] : -1 }); showToast("Đã khóa TK"); };
     window.__unlockUser = async (uid) => { if (isAdmin) { await update(ref(db, `users/${uid}`), { lockedUntil: 0 }); showToast("Đã mở khóa"); } };
-    window.__sendDirectMsg = async (uid) => { if (!isAdmin) return; const msg = sanitizeText($("directMsgInput").value, 500); if (!msg) return showToast("Nhập nội dung trước"); await set(push(ref(db, `mailboxes/${uid}`)), { from: ADMIN_EMAIL, title: "Tin nhắn từ @TR", message: msg, read: false, at: serverTimestamp() }); $("directMsgInput").value = ""; showToast("Đã gửi tin nhắn riêng"); };
-
-    // Hộp thư + Rép tin nhắn hai chiều
-    function renderMail() {
-      const entries = Object.entries(mailMap).reverse().slice(0, 40);
-      const unread = entries.filter(([, m]) => !m.read).length;
-      $("mailBadge").textContent = unread;
-      $("mailBadge").classList.toggle("hidden", unread === 0);
-      $("mailList").innerHTML = entries.length ? entries.map(([id, m]) => `
-        <div class="history-item ${m.read ? "" : "mail-unread"}">
-          <div style="display:flex;justify-content:space-between;gap:8px;">
-            <strong>${escapeHtml(m.title || "Tin nhắn")}</strong>
-            <span style="font-size:11px;color:var(--cyan);">${escapeHtml(m.from || "Hệ thống")}</span>
-          </div>
-          <div style="margin-top:4px;">${escapeHtml(m.message || m.text || "")}</div>
-          <div class="reply-row">
-            <input id="mail_rep_${id}" placeholder="Rép lại tin nhắn này..." />
-            <button class="btn btn-neon btn-sm" type="button" onclick="window.__replyMail('${id}')">Rép</button>
-          </div>
-        </div>`).join("") : `<div class="sub">Hộp thư trống.</div>`;
-    }
-    window.__replyMail = async (id) => {
-      if (!currentUser) return;
-      const msg = sanitizeText($(`mail_rep_${id}`)?.value, 400);
-      if (!msg) return showToast("Nhập nội dung trả lời");
-      const orig = mailMap[id] || {};
-      await update(ref(db), {
-        [`mailboxes/${currentUser.uid}/${id}/read`]: true,
-        [`adminInbox/${push(ref(db, "adminInbox")).key}`]: {
-          kind: "reply", replyTo: id, targetUid: currentUser.uid,
-          fromName: currentUser.displayName || currentUser.email,
-          fromEmail: currentUser.email,
-          message: `[Rép "${orig.title || "Thư"}"] ${msg}`,
-          read: false, at: serverTimestamp()
-        }
-      });
-      $(`mail_rep_${id}`).value = "";
-      playSfx("click"); showToast("Đã gửi phản hồi cho Admin!");
-    };
-    window.__adminReplyInbox = async (inboxId, targetUid) => {
-      if (!isAdmin || !targetUid) return;
-      const msg = sanitizeText($(`adm_rep_${inboxId}`)?.value, 400);
-      if (!msg) return showToast("Nhập nội dung rép");
-      await update(ref(db), {
-        [`mailboxes/${targetUid}/${push(ref(db, `mailboxes/${targetUid}`)).key}`]: {
-          from: ADMIN_EMAIL, title: "Phản hồi từ @TR", replyTo: inboxId,
-          message: msg, read: false, at: serverTimestamp()
-        },
-        [`adminInbox/${inboxId}/read`]: true
-      });
-      $(`adm_rep_${inboxId}`).value = "";
-      playSfx("click"); showToast("Đã rép tin nhắn người dùng!");
-    };
-    $("markAllReadBtn").onclick = async () => {
-      if (!currentUser) return;
-      const updates = {};
-      for (const [k, m] of Object.entries(mailMap)) if (!m.read) updates[`mailboxes/${currentUser.uid}/${k}/read`] = true;
-      if (Object.keys(updates).length) { await update(ref(db), updates); showToast("Đã đánh dấu đọc hết"); }
-    };
+    window.__sendDirectMsg = async (uid) => { if (!isAdmin) return; const msg = sanitizeText($("directMsgInput").value, 500); if (!msg) return showToast("Nhập nội dung trước"); await set(push(ref(db, `mailboxes/${uid}`)), { from: ADMIN_EMAIL, message: msg, read: false, at: serverTimestamp() }); $("directMsgInput").value = ""; showToast("Đã gửi tin nhắn riêng"); };
 
     $("googleLoginBtn").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { playSfx("warn"); showToast("Đăng nhập lỗi: " + e.message); } };
     $("logoutBtn").onclick = async () => { if (currentUser) await update(ref(db, `users/${currentUser.uid}`), { online: false, lastSeen: serverTimestamp() }).catch(() => {}); signOut(auth); };
@@ -801,11 +736,36 @@
         .replace(/m[ậaầâă]t\s*kh[aẩăâu]+/gi, " mật khẩu ").replace(/\b(?:p[a@]ss(?:w[o0]rd)?|m\.?k\.?)\b/gi, " mật khẩu ")
         .replace(/\s*(?:={1,2}>|-{1,2}>|→|»|>>|={2,}|—{2,}|_{3,}|[\[\]])\s*/g, " | ").replace(/\s*[;]\s*/g, "\n").replace(/\t+/g, " | ");
       const lines = text.split("\n").map(l => l.replace(/^[\s•●▪◦\-*.,;]+/, "").trim()).filter(Boolean);
-      const out = [], seen = new Set();
+      const NOISE_LINE = /^(?:shop|nick|acc\s*game|t[aă]ng\s*acc|nh[oó]m|zalo|facebook|tiktok|youtube|gi[aá]\s*r[eẻ]|c[oó]\s*r[aấ]t\s*nhi[eề]u|h[uư][oớ]ng\s*d[aẫ]n|l[uư]u\s*[yý]|xem\s*th[eê]m|b[iì]nh\s*lu[aậ]n|li[eê]n\s*h[eệ]|inbox)/i;
+      const JUNK = new Set(["id","tk","mk","pass","password","user","acc","nick","shop","free","vip","0đ","0d","mật","khẩu","mat","khau","nhom","nhóm","zalo","link"]);
+      const merged = [];
       for (const line of lines) {
-        let [tk = "", mk = "", note = "OCR ảnh"] = line.split(/[|:/]+/).map(s => s.trim());
-        if (!tk || !mk || tk.length > 64 || mk.length > 64) continue;
+        const prev = merged[merged.length - 1] || "";
+        const prevEnds = /(?:mật khẩu|\||:)\s*$/i.test(prev), shortTok = /^[a-zA-Z0-9@._\-!#$%&*]{3,32}$/.test(line);
+        const startsNew = /^(?:id|tk)\s*[:|]/i.test(line) || (line.includes("mật khẩu") && line.split(/\s+/).length >= 3);
+        if (prev && ((prevEnds && !startsNew) || (shortTok && prev.includes("mật khẩu") && !/mật khẩu\s*[:|]?\s*\S{3,}/i.test(prev)))) merged[merged.length - 1] = `${prev} ${line}`.replace(/\s+/g, " ").trim();
+        else merged.push(line);
+      }
+      const cleanTok = (t) => String(t || "").replace(/^[|,:;'"`()]+|[|,:;'"`()]+$/g, "").trim();
+      const isGood = (t, isPass = false) => t && t.length >= 3 && t.length <= 48 && !JUNK.has(t.toLowerCase()) && !/^[\W_]+$/.test(t) && !/^https?:\/\//i.test(t) && !/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]/i.test(t) && (isPass ? /[a-zA-Z0-9]/.test(t) : /^[a-zA-Z0-9@._\-+]+$/.test(t));
+      const out = [], seen = new Set();
+      for (const line of merged) {
+        if (NOISE_LINE.test(line) && !/mật khẩu/i.test(line) && !line.includes("@")) continue;
+        let tk = "", mk = "", note = "OCR ảnh";
+        const pIdx = line.search(/mật khẩu/i);
+        if (pIdx !== -1) {
+          const lt = line.slice(0, pIdx).replace(/^(?:id|tk|user|acc)\s*[:|]?\s*/i, "").split(/[\s|:/]+/).map(cleanTok).filter(t => isGood(t, false));
+          const rt = line.slice(pIdx).replace(/^mật khẩu\s*[:|]?\s*/i, "").split(/[\s|]+/).map(cleanTok).filter(t => isGood(t, true));
+          tk = lt.find(t => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) || lt[lt.length - 1] || ""; mk = rt[0] || "";
+        } else {
+          const toks = line.split(/[\s|:/]+/).map(cleanTok).filter(Boolean);
+          const eIdx = toks.findIndex(t => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t));
+          if (eIdx !== -1) { tk = toks[eIdx]; mk = toks.slice(eIdx + 1).find(t => isGood(t, true)) || ""; }
+          else { const valid = toks.filter(t => isGood(t, false)); for (let i = 0; i < valid.length - 1; i++) if (/\d/.test(valid[i] + valid[i + 1])) { tk = valid[i]; mk = valid[i + 1]; break; } }
+        }
+        if (tk.includes("@")) tk = tk.replace(/\s+/g, "").replace(/,@/g, "@");
         if (!tk.includes("@") && mk.includes("@")) { [tk, mk] = [mk, tk]; note = "OCR ảnh (swap)"; }
+        if (!isGood(tk, false) || !isGood(mk, true) || tk.toLowerCase() === mk.toLowerCase() || !/[\d@._\-!#$%&*]/.test(tk + mk)) continue;
         const key = tk.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
         out.push(`${tk}|${mk}|${note}${scorePair(tk, mk) < 3 ? " [CHECK]" : ""}`);
       }
@@ -819,10 +779,10 @@
         let data; try { ({ data } = await Tesseract.recognize(processed, "vie+eng")); } catch { ({ data } = await Tesseract.recognize(processed, "eng")); }
         const parsed = parseAccountsFromText(data.text);
         $("ocrPreview").value = parsed.join("\n");
-        $("ocrStatus").textContent = parsed.length ? `Tách được ${parsed.length} ACC.` : "Không tách được cặp TK|MK rõ ràng.";
+        $("ocrStatus").textContent = parsed.length ? `Tách được ${parsed.length} ACC (${parsed.filter(x => x.includes("[CHECK]")).length} dòng [CHECK]).` : "Không tách được cặp TK|MK rõ ràng.";
       } catch (e) { playSfx("warn"); $("ocrStatus").textContent = "Lỗi OCR: " + e.message; }
     };
-    $("ocrCleanCheckBtn").onclick = () => { const lines = $("ocrPreview").value.split(/\r?\n/).filter(l => l.trim() && !l.includes("[CHECK]")); $("ocrPreview").value = lines.join("\n"); };
+    $("ocrCleanCheckBtn").onclick = () => { const lines = $("ocrPreview").value.split(/\r?\n/).filter(l => l.trim() && !l.includes("[CHECK]")); $("ocrPreview").value = lines.join("\n"); $("ocrStatus").textContent = `Còn ${lines.length} dòng sạch.`; };
     $("ocrSwapAllBtn").onclick = () => { $("ocrPreview").value = $("ocrPreview").value.split(/\r?\n/).map(l => { const [tk, mk, ...r] = l.split("|").map(s => s.trim()); return (!tk || !mk) ? l : [mk, tk, ...r].join("|"); }).join("\n"); showToast("Đã đảo TK ↔ MK"); };
     $("ocrImportBtn").onclick = async () => {
       if (!isAdmin) return;
@@ -839,7 +799,7 @@
       playSfx("win"); showToast(`Đã nạp ${added} ACC`);
     };
 
-    // AI v8
+    // AI v8 (proxy tùy chọn + bộ nhớ cục bộ)
     const elPanel = $("aiPanel"), elBody = $("aiMessages");
     function addAiMsg(text, who = "bot", persist = true) {
       const div = document.createElement("div"); div.className = `ai-msg ${who}`; div.textContent = text;
@@ -848,25 +808,49 @@
     }
     async function tryProxyAi(text) {
       if (!AI_PROXY_URL) return null;
-      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 6500);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6500);
       try {
-        const res = await fetch(AI_PROXY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal, body: JSON.stringify({ message: text }) });
+        const res = await fetch(AI_PROXY_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+          body: JSON.stringify({ message: text, context: { stockCount: Object.keys(stockMap).length, userName: aiMem.get().userName, history: aiMem.get().turns.slice(-6) } })
+        });
         if (!res.ok) return null;
-        const data = await res.json(); return sanitizeText(data?.reply || "", 600) || null;
-      } catch { return null; } finally { clearTimeout(timer); }
+        const data = await res.json();
+        return sanitizeText(data?.reply || "", 600) || null;
+      } catch { return null; }
+      finally { clearTimeout(timer); }
     }
     function composeReplyV8(text, lower) {
       const mem = aiMem.get();
+      mem.msgCount = (mem.msgCount || 0) + 1; aiMem.setSlot("msgCount", mem.msgCount);
+      const nm = text.match(/(?:mình là|tên mình là|gọi mình là|tớ là|em tên)\s+([a-zA-ZÀ-ỹ0-9_ ]{2,24})/i);
+      if (nm) { aiMem.setSlot("userName", sanitizeText(nm[1], 24)); return `Ghi nhớ rồi nhé ${aiMem.get().userName}!`; }
+      const goal = text.match(/(?:mục tiêu|đang tìm|muốn lấy)\s+([a-zA-ZÀ-ỹ0-9_ ,-]{3,40})/i);
+      if (goal) { aiMem.setSlot("goal", sanitizeText(goal[1], 40)); return `Đã lưu mục tiêu "${aiMem.get().goal}".`; }
+
+      const who = mem.userName || currentUser?.displayName?.split(" ").pop() || "bạn";
       const stockCount = Object.keys(stockMap).length;
       const delta = aiLastStockCount !== null && aiLastStockCount !== stockCount ? ` (vừa đổi ${aiLastStockCount} → ${stockCount})` : "";
       aiLastStockCount = stockCount;
-      if (/(kho|còn bao nhiêu|số acc)/i.test(lower)) return `Kho hiện có ${stockCount} ACC${delta}.`;
-      if (/(nhạc|mp4|sfx)/i.test(lower)) return serverMusicUrl ? `Đang có nhạc .mp4 server, SFX ${sfxEnabled ? "bật" : "tắt"}.` : "Chưa có nhạc .mp4 server.";
-      return `Mình nắm ý của ${mem.userName || "bạn"}: "${text}". Cần link nhóm gõ 'link nhom'; cần hỗ trợ thì báo lỗi.`;
+
+      if (/(tên mình|tên tớ|nhớ mình|vừa nói|nãy hỏi|bao nhiêu câu|mục tiêu)/i.test(lower)) {
+        const prev = mem.turns.filter(t => t.who === "me").slice(-4, -1).map(t => `"${t.text}"`);
+        return `${mem.userName ? `Bạn là ${mem.userName}. ` : ""}${mem.goal ? `Mục tiêu: ${mem.goal}. ` : ""}Đã trao đổi ${mem.msgCount} lượt. ${prev.length ? `Gần nhất: ${prev.join(", ")}.` : ""}`;
+      }
+      if (/(bảo mật|an toàn|hack|lộ|csprng|random|mã lượt)/i.test(lower)) return `Quay dùng CSPRNG + transaction chống nhận trùng, mỗi lượt có mã đối soát; chat vui lưu cục bộ ở máy bạn.`;
+      if (/(tóm tắt|biến động|kho|còn bao nhiêu|số acc)/i.test(lower)) { aiMem.setSlot("lastTopic", "stock"); return `Kho hiện có ${stockCount} ACC${delta}. ${stockCount > 0 ? "Bấm RANDOM để thử vận." : "Vào nhóm Zalo hóng đợt nạp mới."}`; }
+      if (/(nhạc|mp4|âm thanh|sfx|tiếng)/i.test(lower)) { aiMem.setSlot("lastTopic", "music"); return serverMusicUrl ? `Đang phát ${$("musicTitle").textContent} (.mp4), SFX ${sfxEnabled ? "bật" : "tắt"}.` : "Server chưa có nhạc .mp4 nào."; }
+      if (/(khóa|lượt quay|mở khóa)/i.test(lower)) return isAdmin ? "Admin quay vĩnh viễn, không bị khóa." : isCurrentlyLocked(myLockUntil) ? `Nick đang khóa (${formatLockText(myLockUntil)}).` : todayClaimed ? "Hôm nay bạn đã hết lượt." : "Nick bình thường, còn lượt hôm nay.";
+      if (/^(chào|hi|hello|alo|ê)\b/i.test(lower)) return `Chào ${who}! Kho có ${stockCount} ACC${delta}. Cần link nhóm gõ 'link nhom', cần hỗ trợ thì báo rõ.`;
+      if (/(cảm ơn|thanks|ok|oke)/i.test(lower)) return `Không có gì đâu ${who}!`;
+      if (mem.lastTopic === "stock" && text.length <= 28) return `Kho hiện ${stockCount} ACC${delta}. Bạn muốn kiểm tra thêm gì không?`;
+      return `Mình nắm ý của ${who}: "${text}" (không lưu server). Xin link nhóm: 'link nhom'; lỗi/sửa web: báo rõ để gửi riêng cho admin.`;
     }
+
     function renderAiQuick() {
       const cmds = isAdmin ? ["kiem tra he thong", "xem bao loi", "link nhom"] : ["link nhom", "bao loi: "];
-      $("aiQuickActions").innerHTML = cmds.map(c => `<button type="button" data-cmd="${c}">${c}</button>`).join("");
+      $("aiQuickActions").innerHTML = cmds.map(c => `<button data-cmd="${c}">${c}</button>`).join("");
       $("aiQuickActions").querySelectorAll("button").forEach(b => { b.onclick = () => { $("aiInput").value = b.dataset.cmd; if (!b.dataset.cmd.endsWith(": ")) handleAiSend(); else $("aiInput").focus(); }; });
     }
     async function handleAiSend() {
@@ -878,15 +862,16 @@
         const [s, i, u] = await Promise.all([get(ref(db, "stock")), get(ref(db, "adminInbox")), get(ref(db, "users"))]);
         return addAiMsg(`Kho: ${Object.keys(s.val() || {}).length} | Users: ${Object.keys(u.val() || {}).length} | Lỗi: ${Object.keys(i.val() || {}).length}`, "bot");
       }
-      if (/(^|\b)(bao loi|báo lỗi|ho tro|hỗ trợ|sua web|sửa web)\b/i.test(lower)) {
+      if (isAdmin && lower.includes("xem bao loi")) {
+        const snap = await get(ref(db, "adminInbox")), items = Object.values(snap.val() || {}).reverse().slice(0, 8);
+        return addAiMsg(items.length ? items.map((m, i) => `${i + 1}. [${m.priority || "normal"}] ${m.fromName}: ${m.message}`).join("\n") : "Chưa có báo lỗi.", "bot");
+      }
+      if (/(^|\b)(bao loi|báo lỗi|ho tro|hỗ trợ|sua web|sửa web|loi he thong|lỗi hệ thống)\b/i.test(lower)) {
         if (Date.now() - lastReportAt < 8000) return addAiMsg("Vui lòng đợi vài giây trước khi gửi báo lỗi tiếp.", "bot");
         lastReportAt = Date.now();
-        await set(push(ref(db, "adminInbox")), {
-          kind: "bug", targetUid: currentUser?.uid || "",
-          fromName: currentUser?.displayName || currentUser?.email || "Khách",
-          fromEmail: currentUser?.email || "unknown", message: text, read: false, at: serverTimestamp()
-        });
-        return addAiMsg("Đã gửi riêng vào adminInbox!", "bot");
+        const high = /(sập|crash|mất dữ liệu|không đăng nhập|hack|lỗi nặng)/i.test(lower);
+        await set(push(ref(db, "adminInbox")), { kind: "bug", priority: high ? "high" : "normal", fromName: currentUser?.displayName || currentUser?.email || "Khách", fromEmail: currentUser?.email || "unknown", site: "tr-acc-lq", message: text, read: false, at: serverTimestamp() });
+        return addAiMsg(`Đã gửi riêng vào adminInbox (${high ? "ưu tiên cao" : "bình thường"})!`, "bot");
       }
       const remoteReply = await tryProxyAi(text);
       addAiMsg(remoteReply || composeReplyV8(text, lower), "bot");
@@ -899,7 +884,7 @@
     $("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") handleAiSend(); });
     const initTurns = aiMem.get().turns;
     if (initTurns.length) initTurns.forEach(t => addAiMsg(t.text, t.who, false));
-    else addAiMsg("Chào bạn! AI @TR v8 đã sẵn sàng.", "bot", false);
+    else addAiMsg("Chào bạn! AI @TR v8 đã sẵn sàng (bộ nhớ cục bộ + guard ổn định).", "bot", false);
 
     onValue(ref(db, "settings/bgMusic"), snap => {
       const m = snap.val();
@@ -930,22 +915,19 @@
         const items = Object.values(snap.val() || {}).reverse().slice(0, 40);
         $("historyList").innerHTML = items.map(h => `<div class="history-item"><strong>${escapeHtml(h.tk)}</strong> / <code>${escapeHtml(h.mk)}</code>${h.drawId ? ` <span style="color:var(--cyan);font-size:11px;">#${escapeHtml(h.drawId)}</span>` : ""}${h.note ? ` — ${escapeHtml(h.note)}` : ""}</div>`).join("") || `<div class="sub">Chưa có lịch sử.</div>`;
       }));
-      unsubs.push(onValue(ref(db, `mailboxes/${user.uid}`), snap => { mailMap = snap.val() || {}; renderMail(); }));
+      unsubs.push(onValue(ref(db, `mailboxes/${user.uid}`), snap => {
+        const items = Object.values(snap.val() || {}).reverse().slice(0, 40);
+        const unread = items.filter(m => !m.read).length;
+        $("mailBadge").textContent = unread; $("mailBadge").classList.toggle("hidden", unread === 0);
+        $("mailList").innerHTML = items.map(m => `<div class="history-item">${escapeHtml(m.message || m.text || "")}</div>`).join("") || `<div class="sub">Hộp thư trống.</div>`;
+      }));
       if (isAdmin) {
         renderAdminStock();
         unsubs.push(onValue(ref(db, "users"), snap => { usersMap = snap.val() || {}; renderAdminUsers(); }));
         unsubs.push(onValue(ref(db, `claims/${todayKey()}`), snap => { claimsTodayMap = snap.val() || {}; renderAdminUsers(); }));
         unsubs.push(onValue(ref(db, "adminInbox"), snap => {
           const items = Object.entries(snap.val() || {}).reverse().slice(0, 40);
-          $("adminInboxList").innerHTML = items.length ? items.map(([id, m]) => `
-            <div class="history-item ${m.read ? "" : "mail-unread"}">
-              <div><strong>${escapeHtml(m.fromName || m.fromEmail || "User")}</strong> [${escapeHtml(m.kind || "bug")}]</div>
-              <div style="margin:4px 0;">${escapeHtml(m.message || "")}</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="btn btn-navy btn-sm" type="button" onclick="window.__delInbox('${id}')">Xóa</button>
-              </div>
-              ${m.targetUid ? `<div class="reply-row"><input id="adm_rep_${id}" placeholder="Rép lại người dùng này..." /><button class="btn btn-gold btn-sm" type="button" onclick="window.__adminReplyInbox('${id}','${m.targetUid}')">Rép</button></div>` : ""}
-            </div>`).join("") : `<div class="sub">Chưa có báo lỗi.</div>`;
+          $("adminInboxList").innerHTML = items.map(([id, m]) => `<div class="history-item"><div><strong>${escapeHtml(m.fromName || m.fromEmail || "User")}</strong> [${escapeHtml(m.priority || "normal")}]</div><div style="margin:4px 0;">${escapeHtml(m.message || "")}</div><button class="btn btn-navy btn-sm" onclick="window.__delInbox('${id}')">Xóa</button></div>`).join("") || `<div class="sub">Chưa có báo lỗi.</div>`;
         }));
       }
     });
