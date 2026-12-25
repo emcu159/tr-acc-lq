@@ -27,17 +27,14 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(ellipse 75% 55% at 15% 10%, rgba(34, 211, 238, 0.24), transparent 60%),
-        radial-gradient(ellipse 70% 55% at 88% 18%, rgba(168, 85, 247, 0.26), transparent 62%),
-        radial-gradient(ellipse 80% 60% at 50% 95%, rgba(251, 113, 133, 0.16), transparent 65%),
+        radial-gradient(ellipse 78% 58% at 14% 10%, rgba(34, 211, 238, 0.25), transparent 62%),
+        radial-gradient(ellipse 74% 58% at 88% 18%, rgba(168, 85, 247, 0.28), transparent 64%),
+        radial-gradient(ellipse 84% 62% at 50% 96%, rgba(251, 113, 133, 0.18), transparent 66%),
         linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
-    #fxCanvas {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      opacity: 0.72;
-    }
+    #fxCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.78; }
     .hidden { display: none !important; }
 
     @keyframes ledShift {
@@ -47,7 +44,7 @@
     }
     @keyframes jackpotPulse {
       0%, 100% { box-shadow: 0 0 26px rgba(34, 211, 238, 0.5), 0 0 54px rgba(255, 209, 102, 0.35); }
-      50% { box-shadow: 0 0 44px rgba(251, 113, 133, 0.8), 0 0 84px rgba(255, 209, 102, 0.72); }
+      50% { box-shadow: 0 0 46px rgba(251, 113, 133, 0.85), 0 0 88px rgba(255, 209, 102, 0.75); }
     }
     .led-frame {
       position: relative;
@@ -80,6 +77,13 @@
     .net-banner {
       background: rgba(239, 68, 68, 0.94); color: #fff; text-align: center;
       padding: 7px 12px; font-size: 12.5px; font-weight: 800; position: sticky; top: 0; z-index: 70;
+    }
+    .toast {
+      position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 80;
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      background: rgba(9, 19, 46, 0.96); color: var(--gold-bright);
+      border: 1.5px solid var(--cyan); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
     }
 
     .gate {
@@ -231,7 +235,7 @@
     }
     .ai-panel {
       position: fixed; right: 16px; bottom: 84px; z-index: 48;
-      width: min(374px, calc(100vw - 32px)); height: 468px; max-height: calc(100vh - 110px);
+      width: min(378px, calc(100vw - 32px)); height: 476px; max-height: calc(100vh - 110px);
       display: none; flex-direction: column; overflow: hidden;
     }
     .ai-panel.open { display: flex; }
@@ -255,6 +259,7 @@
 <body>
   <canvas id="fxCanvas"></canvas>
   <div class="net-banner hidden" id="netBanner">⚠️ Mất kết nối mạng — đang đợi đồng bộ lại...</div>
+  <div class="toast hidden" id="toastBox"></div>
   <video id="serverBgVideo" loop playsinline preload="none" crossorigin="anonymous" style="display:none;"></video>
 
   <div class="gate" id="loginGate">
@@ -289,7 +294,7 @@
       <p class="sub" id="quotaSub">Mỗi tài khoản Google được random 1 lần / ngày.</p>
       <div class="pill-row">
         <div class="stock-pill" id="stockCountText">ACC còn lại trong kho: ...</div>
-        <div class="stock-pill" id="rngModeText" style="border-color:rgba(255,209,102,.65);color:var(--gold-bright);">CSPRNG Random</div>
+        <div class="stock-pill" id="rngModeText" style="border-color:rgba(255,209,102,.65);color:var(--gold-bright);">CSPRNG v8</div>
       </div>
 
       <div class="dice-stage"><div class="dice" id="diceBox">🎲</div></div>
@@ -300,7 +305,8 @@
       <div class="result-box hidden" id="resultBox">
         <div class="cred-line"><span>Tài khoản:</span><code id="resTk"></code><button class="btn btn-navy btn-sm" id="copyTkBtn">Copy</button></div>
         <div class="cred-line"><span>Mật khẩu:</span><code id="resMk"></code><button class="btn btn-navy btn-sm" id="copyMkBtn">Copy</button></div>
-        <div class="sub" id="resNote" style="margin:6px 0 0;"></div>
+        <div class="sub" id="resMeta" style="margin:6px 0 0;font-size:12px;color:var(--cyan);"></div>
+        <div class="sub" id="resNote" style="margin:4px 0 0;"></div>
       </div>
 
       <div class="history-card">
@@ -348,7 +354,7 @@
       </div>
 
       <div class="admin-sec">
-        <h4 style="margin:0 0 8px;color:var(--gold-bright);">🖼️ Ảnh Chụp Màn Hình Danh Sách ACC (OCR)</h4>
+        <h4 style="margin:0 0 8px;color:var(--gold-bright);">🖼️ Ảnh Chụp Màn Hình Danh Sách ACC (OCR v8)</h4>
         <input id="ocrFileInput" type="file" accept="image/*" />
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <button class="btn btn-gold btn-sm" id="ocrScanBtn" type="button">Đọc ảnh</button>
@@ -417,7 +423,9 @@
 
     const ADMIN_EMAIL = "emcu123.com@gmail.com";
     const GROUP_LINK = "https://zalo.me/g/8iezazhp6fa862neidwh";
-    const AI_MEM_KEY = "tr_ai_memory_v6";
+    const AI_MEM_KEY = "tr_ai_memory_v8";
+    // Tùy chọn: gắn URL proxy backend (không nhúng API key trực tiếp ở client)
+    const AI_PROXY_URL = "";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
@@ -435,44 +443,102 @@
     const db = getDatabase(app);
     const $ = (id) => document.getElementById(id);
 
+    // Core utilities
+    const sanitizeText = (input, maxLen = 500) => String(input ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const debounce = (fn, wait = 150) => { let t = 0; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); }; };
+
+    function createActionGuard(cooldownMs = 800) {
+      let busy = false, lastAt = 0;
+      return async function run(fn) {
+        const now = Date.now();
+        if (busy || now - lastAt < cooldownMs) return { skipped: true };
+        busy = true; lastAt = now;
+        try { return { ok: true, value: await fn() }; }
+        finally { busy = false; }
+      };
+    }
+
+    function cryptoRandInt(max) {
+      if (max <= 1) return 0;
+      const buf = new Uint32Array(1), limit = Math.floor(0x100000000 / max) * max;
+      let x = 0; do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+      return x % max;
+    }
+
+    async function sha256Short(s) {
+      try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).slice(0, 6).map(x => x.toString(16).padStart(2, "0")).join(""); }
+      catch { return String(s).toLowerCase(); }
+    }
+
+    function bindVisibilityLoop(drawFn) {
+      let rafId = 0;
+      const loop = () => { if (document.hidden) { rafId = 0; return; } drawFn(); rafId = requestAnimationFrame(loop); };
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop); });
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function createMemoryEngine(storageKey, maxTurns = 36) {
+      let state = { userName: "", goal: "", lastTopic: "", msgCount: 0, turns: [] };
+      try { const r = JSON.parse(localStorage.getItem(storageKey) || "null"); if (r && Array.isArray(r.turns)) state = { ...state, ...r }; } catch {}
+      const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {} };
+      return {
+        get: () => state,
+        pushTurn(who, text) { state.turns.push({ who, text, at: Date.now() }); if (state.turns.length > maxTurns) state.turns = state.turns.slice(-maxTurns); save(); },
+        setSlot(k, v) { state[k] = v; save(); },
+        reset() { state = { userName: "", goal: "", lastTopic: "", msgCount: 0, turns: [] }; save(); }
+      };
+    }
+
     let currentUser = null, isAdmin = false, stockMap = {}, todayClaimed = false, myLockUntil = 0;
     let usersMap = {}, claimsTodayMap = {}, unsubs = [], serverMusicUrl = "", localBlobUrl = "";
-    let isRolling = false, lastReportAt = 0, aiLastStockCount = null, sfxEnabled = true;
+    let lastReportAt = 0, aiLastStockCount = null, sfxEnabled = true, toastTimer = 0;
+    const rollGuard = createActionGuard(1400);
+    const aiMem = createMemoryEngine(AI_MEM_KEY, 36);
 
-    // Hình nền hạt năng lượng sống động
+    function showToast(msg) {
+      const box = $("toastBox"); box.textContent = msg; box.classList.remove("hidden");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.add("hidden"), 2200);
+    }
+    async function copySafe(t) {
+      if (!t) return; playSfx("click");
+      try { await navigator.clipboard?.writeText(t); }
+      catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+      showToast("Đã sao chép!");
+    }
+
+    // Hình nền hạt + lưới kết nối
     (() => {
       const c = $("fxCanvas"), ctx = c.getContext("2d");
       if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       let w = 0, h = 0, particles = [];
       const resize = () => {
         w = c.width = innerWidth; h = c.height = innerHeight;
-        const count = Math.min(46, Math.floor((w * h) / 36000));
-        particles = Array.from({ length: count }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          r: 1.2 + Math.random() * 2.2,
-          vx: (Math.random() - 0.5) * 0.35, vy: -0.18 - Math.random() * 0.35,
+        particles = Array.from({ length: Math.min(44, Math.floor((w * h) / 38000)) }, () => ({
+          x: Math.random() * w, y: Math.random() * h, r: 1.2 + Math.random() * 2,
+          vx: (Math.random() - 0.5) * 0.34, vy: -0.18 - Math.random() * 0.32,
           hue: [188, 270, 345, 42][Math.floor(Math.random() * 4)]
         }));
       };
-      resize();
-      addEventListener("resize", resize, { passive: true });
-      const draw = () => {
+      resize(); addEventListener("resize", resize, { passive: true });
+      bindVisibilityLoop(() => {
         ctx.clearRect(0, 0, w, h);
-        for (const p of particles) {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
           p.x += p.vx; p.y += p.vy;
           if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
           if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `hsla(${p.hue}, 95%, 68%, 0.65)`;
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${p.hue}, 95%, 68%, 0.68)`; ctx.fill();
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+            if (d2 < 9200) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.strokeStyle = `rgba(34,211,238,${(1 - d2 / 9200) * 0.14})`; ctx.lineWidth = 0.8; ctx.stroke(); }
+          }
         }
-        requestAnimationFrame(draw);
-      };
-      requestAnimationFrame(draw);
+      });
     })();
 
-    // Âm thanh tổng hợp Web Audio SFX
+    // Web Audio SFX
     let sfxCtx = null;
     function playSfx(type) {
       if (!sfxEnabled) return;
@@ -480,100 +546,55 @@
         const AC = AudioContext || webkitAudioContext;
         if (!sfxCtx) sfxCtx = new AC();
         if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
-        const now = sfxCtx.currentTime;
-        const osc = sfxCtx.createOscillator();
-        const gain = sfxCtx.createGain();
-        osc.connect(gain); gain.connect(sfxCtx.destination);
-        const vol = Math.max(0.02, Number($("musicVol").value || 0.5) * 0.14);
-        if (type === "tick") {
-          osc.type = "triangle"; osc.frequency.setValueAtTime(520, now);
-          gain.gain.setValueAtTime(vol * 0.5, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-          osc.start(now); osc.stop(now + 0.05);
-        } else if (type === "win") {
+        const now = sfxCtx.currentTime, vol = Math.max(0.02, Number($("musicVol").value || 0.5) * 0.14);
+        if (type === "win") {
           [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
             const o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
             o.type = "sine"; o.frequency.setValueAtTime(f, now + idx * 0.08);
-            g.gain.setValueAtTime(vol, now + idx * 0.08);
-            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
-            o.connect(g); g.connect(sfxCtx.destination);
-            o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.25);
+            g.gain.setValueAtTime(vol, now + idx * 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
+            o.connect(g); g.connect(sfxCtx.destination); o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.25);
           });
-        } else {
-          osc.type = "sine"; osc.frequency.setValueAtTime(740, now);
-          gain.gain.setValueAtTime(vol * 0.4, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.start(now); osc.stop(now + 0.065);
+          return;
         }
+        const osc = sfxCtx.createOscillator(), gain = sfxCtx.createGain();
+        osc.connect(gain); gain.connect(sfxCtx.destination);
+        if (type === "tick") { osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); gain.gain.setValueAtTime(vol * 0.5, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045); osc.start(now); osc.stop(now + 0.05); }
+        else if (type === "warn") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(220, now); gain.gain.setValueAtTime(vol * 0.45, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16); osc.start(now); osc.stop(now + 0.17); }
+        else { osc.type = "sine"; osc.frequency.setValueAtTime(740, now); gain.gain.setValueAtTime(vol * 0.4, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06); osc.start(now); osc.stop(now + 0.065); }
       } catch {}
     }
-    $("toggleSfxBtn").onclick = () => {
-      sfxEnabled = !sfxEnabled;
-      $("toggleSfxBtn").textContent = sfxEnabled ? "🔊 SFX" : "🔇 SFX";
-    };
-
-    // Random CSPRNG công bằng
-    function cryptoRandInt(max) {
-      if (max <= 1) return 0;
-      const arr = new Uint32Array(1);
-      const limit = Math.floor(0xffffffff / max) * max;
-      let v = 0;
-      do { crypto.getRandomValues(arr); v = arr[0]; } while (v >= limit);
-      return v % max;
-    }
+    $("toggleSfxBtn").onclick = () => { sfxEnabled = !sfxEnabled; $("toggleSfxBtn").textContent = sfxEnabled ? "🔊 SFX" : "🔇 SFX"; showToast(sfxEnabled ? "Đã bật SFX" : "Đã tắt SFX"); };
 
     const syncNetBanner = () => $("netBanner").classList.toggle("hidden", navigator.onLine);
     addEventListener("online", syncNetBanner); addEventListener("offline", syncNetBanner); syncNetBanner();
-    addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { $("mailModal").classList.add("hidden"); $("adminModal").classList.add("hidden"); $("aiPanel").classList.remove("open"); }
-    });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") { $("mailModal").classList.add("hidden"); $("adminModal").classList.add("hidden"); $("aiPanel").classList.remove("open"); } });
 
-    function todayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    async function copySafe(t) {
-      if (!t) return; playSfx("click");
-      try { await navigator.clipboard?.writeText(t); }
-      catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-    }
-    async function sha256Short(s) {
-      try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).slice(0, 6).map(x => x.toString(16).padStart(2, "0")).join(""); }
-      catch { return String(s).toLowerCase(); }
-    }
+    const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const isStrictMp4File = (f) => f && /\.mp4$/i.test(f.name || "") && ["video/mp4", ""].includes((f.type || "").toLowerCase());
+    const isStrictHttpsMp4 = (u) => { try { const x = new URL(String(u || "").trim()); return x.protocol === "https:" && /\.mp4($|\?)/i.test(x.pathname + x.search); } catch { return false; } };
 
     // Nhạc MP4 server
-    const isStrictMp4File = (f) => f && /\.mp4$/i.test(f.name || "") && ["video/mp4", ""].includes((f.type || "").toLowerCase());
-    const isStrictMp4Url = (u) => { try { const x = new URL(u); return x.protocol === "https:" && /\.mp4($|\?)/i.test(x.pathname + x.search); } catch { return false; } };
-
     const bgVideo = $("serverBgVideo");
     bgVideo.volume = Number($("musicVol").value || 0.5);
     $("musicVol").oninput = () => { bgVideo.volume = Number($("musicVol").value || 0.5); };
-    async function tryPlayServerMusic() {
-      if (!bgVideo.src) return;
-      try { await bgVideo.play(); $("toggleMusicBtn").textContent = "❚❚ Nhạc"; } catch { $("toggleMusicBtn").textContent = "▶ Nhạc"; }
-    }
-    $("toggleMusicBtn").onclick = () => {
-      if (!serverMusicUrl && !bgVideo.src) return alert("Server chưa có nhạc .mp4 nào.");
-      if (bgVideo.paused) tryPlayServerMusic(); else { bgVideo.pause(); $("toggleMusicBtn").textContent = "▶ Nhạc"; }
-    };
+    async function tryPlayServerMusic() { if (!bgVideo.src) return; try { await bgVideo.play(); $("toggleMusicBtn").textContent = "❚❚ Nhạc"; } catch { $("toggleMusicBtn").textContent = "▶ Nhạc"; } }
+    $("toggleMusicBtn").onclick = () => { if (!serverMusicUrl && !bgVideo.src) return showToast("Server chưa có nhạc .mp4"); if (bgVideo.paused) tryPlayServerMusic(); else { bgVideo.pause(); $("toggleMusicBtn").textContent = "▶ Nhạc"; } };
     $("musicMp4File").onchange = () => {
       const f = $("musicMp4File").files?.[0]; if (!f) return;
-      if (!isStrictMp4File(f)) { $("musicMp4File").value = ""; return alert("Chỉ chấp nhận file .mp4 (video/mp4)."); }
+      if (!isStrictMp4File(f)) { $("musicMp4File").value = ""; playSfx("warn"); return showToast("Chỉ chấp nhận file .mp4!"); }
       if (localBlobUrl) URL.revokeObjectURL(localBlobUrl);
       localBlobUrl = URL.createObjectURL(f); bgVideo.src = localBlobUrl;
-      $("musicTitle").textContent = "Thử: " + f.name;
-      $("musicAdminStatus").textContent = "✅ Đã duyệt .mp4. Dán link .mp4 trực tiếp để lưu lên server.";
-      tryPlayServerMusic();
+      $("musicTitle").textContent = "Thử: " + f.name; $("musicAdminStatus").textContent = "✅ Đã duyệt .mp4. Dán link .mp4 trực tiếp để lưu server."; tryPlayServerMusic();
     };
     $("saveMusicBtn").onclick = async () => {
       if (!isAdmin) return;
-      const url = $("musicMp4Url").value.trim(), file = $("musicMp4File").files?.[0];
-      if (file && !isStrictMp4File(file)) return alert("Chỉ chấp nhận file .mp4!");
-      if (!isStrictMp4Url(url)) return alert("Nhập link HTTPS kết thúc bằng .mp4.");
-      await set(ref(db, "settings/bgMusic"), { url, name: file?.name || url.split("/").pop()?.split("?")[0] || "bg.mp4", format: "video/mp4", updatedAt: serverTimestamp() });
-      $("musicAdminStatus").textContent = "✅ Đã lưu nhạc .mp4 lên server!";
+      const url = sanitizeText($("musicMp4Url").value, 400), file = $("musicMp4File").files?.[0];
+      if (file && !isStrictMp4File(file)) { playSfx("warn"); return showToast("Chỉ chấp nhận .mp4!"); }
+      if (!isStrictHttpsMp4(url)) { playSfx("warn"); return showToast("Cần link HTTPS .mp4"); }
+      await set(ref(db, "settings/bgMusic"), { url, name: sanitizeText(file?.name || url.split("/").pop()?.split("?")[0] || "bg.mp4", 120), format: "video/mp4", updatedAt: serverTimestamp() });
+      $("musicAdminStatus").textContent = "✅ Đã lưu nhạc .mp4 lên server!"; showToast("Đã lưu nhạc MP4");
     };
-    $("clearMusicBtn").onclick = async () => { if (isAdmin) { await remove(ref(db, "settings/bgMusic")); $("musicMp4Url").value = ""; $("musicAdminStatus").textContent = "Đã xóa nhạc nền server."; } };
+    $("clearMusicBtn").onclick = async () => { if (isAdmin) { await remove(ref(db, "settings/bgMusic")); $("musicMp4Url").value = ""; $("musicAdminStatus").textContent = "Đã xóa nhạc nền server."; showToast("Đã xóa nhạc"); } };
 
     // Khóa & quay
     const formatLockText = (u) => !u ? "Không bị khóa" : u === -1 ? "Khóa vĩnh viễn" : Date.now() >= u ? "Hết hạn khóa" : "Khóa đến " + new Date(u).toLocaleString("vi-VN");
@@ -582,7 +603,7 @@
       const count = Object.keys(stockMap).length;
       $("stockCountText").textContent = `ACC còn lại trong kho: ${count}`;
       $("quotaSub").textContent = isAdmin ? "Admin (@TR): Quay vĩnh viễn, không giới hạn số lần/ngày." : "Mỗi tài khoản Google được random 1 lần / ngày.";
-      if (!currentUser || isRolling) { $("randomBtn").disabled = true; if (!currentUser) $("statusText").textContent = "Vui lòng đăng nhập Google."; return; }
+      if (!currentUser) { $("randomBtn").disabled = true; $("statusText").textContent = "Vui lòng đăng nhập Google."; return; }
       if (!isAdmin && isCurrentlyLocked(myLockUntil)) { $("randomBtn").disabled = true; $("statusText").textContent = `Tài khoản bị khóa (${formatLockText(myLockUntil)}).`; return; }
       if (!isAdmin && todayClaimed) { $("randomBtn").disabled = true; $("statusText").textContent = "Hôm nay bạn đã random 1 lần rồi."; }
       else if (!count) { $("randomBtn").disabled = true; $("statusText").textContent = "Kho ACC hiện đã hết."; }
@@ -590,10 +611,9 @@
     }
 
     // Kho stock & users
-    let searchTimer = 0;
     function renderAdminStock() {
       if (!isAdmin) return;
-      const q = ($("stockSearchInput").value || "").trim().toLowerCase();
+      const q = sanitizeText($("stockSearchInput").value, 80).toLowerCase();
       const entries = Object.entries(stockMap).filter(([, v]) => !q || String(v.tk || "").toLowerCase().includes(q)).slice(0, 30);
       $("adminStockList").innerHTML = entries.length ? entries.map(([id, v]) => `
         <div class="user-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -601,14 +621,15 @@
           <button class="btn btn-red btn-sm" onclick="window.__delStock('${id}')">Xóa</button>
         </div>`).join("") : `<div class="sub">Không có ACC khớp.</div>`;
     }
-    $("stockSearchInput").oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderAdminStock, 140); };
+    $("stockSearchInput").oninput = debounce(renderAdminStock, 140);
     $("exportStockBtn").onclick = () => {
       if (!isAdmin) return;
       const blob = new Blob([Object.values(stockMap).map(v => `${v.tk}|${v.mk}|${v.note || ""}`).join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url; a.download = `stock-tr-${todayKey()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Đã xuất file .txt");
     };
-    window.__delStock = async (id) => { if (isAdmin) await remove(ref(db, `stock/${id}`)); };
+    window.__delStock = async (id) => { if (isAdmin) { await remove(ref(db, `stock/${id}`)); showToast("Đã xóa ACC"); } };
 
     function renderAdminUsers() {
       if (!isAdmin) return;
@@ -628,53 +649,44 @@
         </div>`;
       }).join("") : `<div class="sub">Chưa có người dùng.</div>`;
     }
-    window.__lockUser = async (uid) => {
-      if (!isAdmin) return;
-      const map = { "15m": 9e5, "1h": 36e5, "24h": 864e5, "7d": 6048e5 };
-      const val = $("lockDurationSelect").value;
-      await update(ref(db, `users/${uid}`), { lockedUntil: map[val] ? Date.now() + map[val] : -1 });
-      alert("Đã khóa tài khoản.");
-    };
-    window.__unlockUser = async (uid) => { if (isAdmin) { await update(ref(db, `users/${uid}`), { lockedUntil: 0 }); alert("Đã mở khóa."); } };
-    window.__sendDirectMsg = async (uid) => {
-      if (!isAdmin) return;
-      const msg = $("directMsgInput").value.trim(); if (!msg) return alert("Nhập nội dung tin nhắn riêng trước.");
-      await set(push(ref(db, `mailboxes/${uid}`)), { from: ADMIN_EMAIL, message: msg.slice(0, 500), read: false, at: serverTimestamp() });
-      $("directMsgInput").value = ""; alert("Đã gửi tin nhắn riêng!");
-    };
+    window.__lockUser = async (uid) => { if (!isAdmin) return; const map = { "15m": 9e5, "1h": 36e5, "24h": 864e5, "7d": 6048e5 }, val = $("lockDurationSelect").value; await update(ref(db, `users/${uid}`), { lockedUntil: map[val] ? Date.now() + map[val] : -1 }); showToast("Đã khóa TK"); };
+    window.__unlockUser = async (uid) => { if (isAdmin) { await update(ref(db, `users/${uid}`), { lockedUntil: 0 }); showToast("Đã mở khóa"); } };
+    window.__sendDirectMsg = async (uid) => { if (!isAdmin) return; const msg = sanitizeText($("directMsgInput").value, 500); if (!msg) return showToast("Nhập nội dung trước"); await set(push(ref(db, `mailboxes/${uid}`)), { from: ADMIN_EMAIL, message: msg, read: false, at: serverTimestamp() }); $("directMsgInput").value = ""; showToast("Đã gửi tin nhắn riêng"); };
 
-    $("googleLoginBtn").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { alert("Đăng nhập lỗi: " + e.message); } };
+    $("googleLoginBtn").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { playSfx("warn"); showToast("Đăng nhập lỗi: " + e.message); } };
     $("logoutBtn").onclick = async () => { if (currentUser) await update(ref(db, `users/${currentUser.uid}`), { online: false, lastSeen: serverTimestamp() }).catch(() => {}); signOut(auth); };
 
     $("randomBtn").onclick = async () => {
-      if (!currentUser || isRolling) return;
+      if (!currentUser) return;
       if (!isAdmin && (isCurrentlyLocked(myLockUntil) || todayClaimed)) return;
       const keys = Object.keys(stockMap); if (!keys.length) return;
 
-      isRolling = true; updateRandomButton(); playSfx("click");
-      $("diceBox").classList.add("rolling");
-      $("statusText").textContent = "Đang quay CSPRNG...";
-      const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
-      const timer = setInterval(() => { $("diceBox").textContent = faces[cryptoRandInt(faces.length)]; playSfx("tick"); }, 105);
-      await new Promise(r => setTimeout(r, 1250));
-      clearInterval(timer); $("diceBox").classList.remove("rolling");
+      await rollGuard(async () => {
+        $("randomBtn").disabled = true; playSfx("click");
+        $("diceBox").classList.add("rolling"); $("statusText").textContent = "Đang quay CSPRNG v8...";
+        const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+        const timer = setInterval(() => { $("diceBox").textContent = faces[cryptoRandInt(faces.length)]; playSfx("tick"); }, 100);
+        await new Promise(r => setTimeout(r, 1200));
+        clearInterval(timer); $("diceBox").classList.remove("rolling");
 
-      const pickedKey = keys[cryptoRandInt(keys.length)];
-      let pickedAcc = null;
-      const tx = await runTransaction(ref(db, `stock/${pickedKey}`), (cur) => { if (!cur) return; pickedAcc = cur; return null; });
-      isRolling = false;
+        const pickedKey = keys[cryptoRandInt(keys.length)];
+        let pickedAcc = null;
+        const tx = await runTransaction(ref(db, `stock/${pickedKey}`), (cur) => { if (!cur) return; pickedAcc = cur; return null; });
+        if (!tx.committed || !pickedAcc) { playSfx("warn"); $("statusText").textContent = "ACC vừa có người lấy, thử lại nhé!"; updateRandomButton(); return; }
 
-      if (!tx.committed || !pickedAcc) { $("statusText").textContent = "ACC vừa có người lấy, thử lại nhé!"; updateRandomButton(); return; }
-      if (!isAdmin) { await set(ref(db, `claims/${todayKey()}/${currentUser.uid}`), { email: currentUser.email, tk: pickedAcc.tk, at: serverTimestamp() }); todayClaimed = true; }
-      await set(push(ref(db, `history/${currentUser.uid}`)), { tk: pickedAcc.tk, mk: pickedAcc.mk, note: pickedAcc.note || "", at: serverTimestamp() });
+        const drawId = await sha256Short(`${currentUser.uid}-${Date.now()}-${pickedAcc.tk}`);
+        if (!isAdmin) { await set(ref(db, `claims/${todayKey()}/${currentUser.uid}`), { email: currentUser.email, tk: pickedAcc.tk, drawId, at: serverTimestamp() }); todayClaimed = true; }
+        await set(push(ref(db, `history/${currentUser.uid}`)), { tk: pickedAcc.tk, mk: pickedAcc.mk, note: pickedAcc.note || "", drawId, at: serverTimestamp() });
 
-      playSfx("win");
-      $("diceBox").textContent = "👑";
-      $("resTk").textContent = pickedAcc.tk; $("resMk").textContent = pickedAcc.mk; $("resNote").textContent = pickedAcc.note || "";
-      $("resultBox").classList.remove("hidden");
-      $("mainCard").classList.remove("jackpot"); void $("mainCard").offsetWidth; $("mainCard").classList.add("jackpot");
-      $("statusText").textContent = "Chúc mừng! Bạn đã nhận được ACC.";
-      updateRandomButton();
+        playSfx("win");
+        $("diceBox").textContent = "👑";
+        $("resTk").textContent = pickedAcc.tk; $("resMk").textContent = pickedAcc.mk;
+        $("resMeta").textContent = `Mã lượt: #${drawId}`; $("resNote").textContent = pickedAcc.note || "";
+        $("resultBox").classList.remove("hidden");
+        $("mainCard").classList.remove("jackpot"); void $("mainCard").offsetWidth; $("mainCard").classList.add("jackpot");
+        $("statusText").textContent = "Chúc mừng! Bạn đã nhận được ACC.";
+        updateRandomButton();
+      });
     };
 
     $("copyTkBtn").onclick = () => copySafe($("resTk").textContent);
@@ -683,9 +695,9 @@
     $("closeMailBtn").onclick = () => $("mailModal").classList.add("hidden");
     $("openAdminBtn").onclick = () => { if (isAdmin) $("adminModal").classList.remove("hidden"); };
     $("closeAdminBtn").onclick = () => $("adminModal").classList.add("hidden");
-    $("saveNoticeBtn").onclick = async () => { if (isAdmin) { await set(ref(db, "settings/siteNotice"), $("noticeInput").value.trim().slice(0, 240)); alert("Đã lưu thông báo!"); } };
+    $("saveNoticeBtn").onclick = async () => { if (isAdmin) { await set(ref(db, "settings/siteNotice"), sanitizeText($("noticeInput").value, 240)); showToast("Đã lưu thông báo"); } };
 
-    // OCR
+    // OCR v8
     let tesseractPromise = null;
     const loadTesseract = () => window.Tesseract ? Promise.resolve(window.Tesseract) : (tesseractPromise ||= new Promise((res, rej) => {
       const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
@@ -710,6 +722,14 @@
         };
         img.onerror = () => { URL.revokeObjectURL(url); resolve(file); }; img.src = url;
       });
+    }
+    function scorePair(tk, mk) {
+      let s = 0;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tk)) s += 4;
+      if (/[a-zA-Z]/.test(tk) && /\d/.test(tk)) s += 2;
+      if (/[a-zA-Z]/.test(mk) && /\d/.test(mk)) s += 2;
+      if (mk.length >= 6 && mk.length <= 24) s += 2;
+      return s;
     }
     function parseAccountsFromText(rawText) {
       const text = String(rawText || "").replace(/\r\n?/g, "\n").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
@@ -747,27 +767,26 @@
         if (!tk.includes("@") && mk.includes("@")) { [tk, mk] = [mk, tk]; note = "OCR ảnh (swap)"; }
         if (!isGood(tk, false) || !isGood(mk, true) || tk.toLowerCase() === mk.toLowerCase() || !/[\d@._\-!#$%&*]/.test(tk + mk)) continue;
         const key = tk.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
-        let score = (tk.includes("@") ? 4 : 0) + (/[a-zA-Z]/.test(tk) && /\d/.test(tk) ? 2 : 0) + (/[a-zA-Z]/.test(mk) && /\d/.test(mk) ? 2 : 0) + (mk.length >= 6 && mk.length <= 24 ? 2 : 0);
-        out.push(`${tk}|${mk}|${note}${score < 3 ? " [CHECK]" : ""}`);
+        out.push(`${tk}|${mk}|${note}${scorePair(tk, mk) < 3 ? " [CHECK]" : ""}`);
       }
       return out;
     }
     $("ocrScanBtn").onclick = async () => {
-      const file = $("ocrFileInput").files?.[0]; if (!file) return alert("Hãy chọn ảnh chụp màn hình.");
+      const file = $("ocrFileInput").files?.[0]; if (!file) return showToast("Hãy chọn ảnh chụp màn hình");
       try {
-        $("ocrStatus").textContent = "Đang tiền xử lý Canvas & OCR...";
+        $("ocrStatus").textContent = "Đang tiền xử lý Canvas & OCR v8...";
         const Tesseract = await loadTesseract(), processed = await preprocessImage(file);
         let data; try { ({ data } = await Tesseract.recognize(processed, "vie+eng")); } catch { ({ data } = await Tesseract.recognize(processed, "eng")); }
         const parsed = parseAccountsFromText(data.text);
         $("ocrPreview").value = parsed.join("\n");
-        $("ocrStatus").textContent = parsed.length ? `Tách được ${parsed.length} ACC. Kiểm tra [CHECK] rồi nạp.` : "Không tách được cặp TK|MK rõ ràng.";
-      } catch (e) { $("ocrStatus").textContent = "Lỗi OCR: " + e.message; }
+        $("ocrStatus").textContent = parsed.length ? `Tách được ${parsed.length} ACC (${parsed.filter(x => x.includes("[CHECK]")).length} dòng [CHECK]).` : "Không tách được cặp TK|MK rõ ràng.";
+      } catch (e) { playSfx("warn"); $("ocrStatus").textContent = "Lỗi OCR: " + e.message; }
     };
     $("ocrCleanCheckBtn").onclick = () => { const lines = $("ocrPreview").value.split(/\r?\n/).filter(l => l.trim() && !l.includes("[CHECK]")); $("ocrPreview").value = lines.join("\n"); $("ocrStatus").textContent = `Còn ${lines.length} dòng sạch.`; };
-    $("ocrSwapAllBtn").onclick = () => { $("ocrPreview").value = $("ocrPreview").value.split(/\r?\n/).map(l => { const [tk, mk, ...r] = l.split("|").map(s => s.trim()); return (!tk || !mk) ? l : [mk, tk, ...r].join("|"); }).join("\n"); $("ocrStatus").textContent = "Đã đảo TK ↔ MK."; };
+    $("ocrSwapAllBtn").onclick = () => { $("ocrPreview").value = $("ocrPreview").value.split(/\r?\n/).map(l => { const [tk, mk, ...r] = l.split("|").map(s => s.trim()); return (!tk || !mk) ? l : [mk, tk, ...r].join("|"); }).join("\n"); showToast("Đã đảo TK ↔ MK"); };
     $("ocrImportBtn").onclick = async () => {
       if (!isAdmin) return;
-      const lines = $("ocrPreview").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean); if (!lines.length) return alert("Chưa có ACC để nạp.");
+      const lines = $("ocrPreview").value.split(/\r?\n/).map(l => sanitizeText(l, 160)).filter(Boolean); if (!lines.length) return showToast("Chưa có ACC để nạp");
       const snap = await get(ref(db, "stock")), existing = new Set(Object.values(snap.val() || {}).map(x => String(x.tk || "").trim().toLowerCase()));
       let added = 0, skipped = 0;
       for (const line of lines) {
@@ -777,48 +796,55 @@
         existing.add(tk.toLowerCase()); added++;
       }
       $("ocrStatus").textContent = `Đã nạp ${added} ACC mới, bỏ qua ${skipped} dòng.`; if (added > 0) $("ocrPreview").value = "";
+      playSfx("win"); showToast(`Đã nạp ${added} ACC`);
     };
 
-    // AI v6 (intent scoring + bộ nhớ ngữ cảnh)
+    // AI v8 (proxy tùy chọn + bộ nhớ cục bộ)
     const elPanel = $("aiPanel"), elBody = $("aiMessages");
-    let aiMemory = (() => { try { const r = JSON.parse(localStorage.getItem(AI_MEM_KEY) || "null"); if (r && Array.isArray(r.turns)) return r; } catch {} return { userName: "", turns: [], lastTopic: "", msgCount: 0 }; })();
-    const saveAiMemory = () => { try { localStorage.setItem(AI_MEM_KEY, JSON.stringify(aiMemory)); } catch {} };
     function addAiMsg(text, who = "bot", persist = true) {
       const div = document.createElement("div"); div.className = `ai-msg ${who}`; div.textContent = text;
       elBody.appendChild(div); elBody.scrollTop = elBody.scrollHeight;
-      if (persist) { aiMemory.turns.push({ who, text, at: Date.now() }); if (aiMemory.turns.length > 32) aiMemory.turns = aiMemory.turns.slice(-32); saveAiMemory(); }
+      if (persist) aiMem.pushTurn(who, text);
     }
-    function composeReplyV6(text, lower) {
-      aiMemory.msgCount = (aiMemory.msgCount || 0) + 1;
+    async function tryProxyAi(text) {
+      if (!AI_PROXY_URL) return null;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6500);
+      try {
+        const res = await fetch(AI_PROXY_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+          body: JSON.stringify({ message: text, context: { stockCount: Object.keys(stockMap).length, userName: aiMem.get().userName, history: aiMem.get().turns.slice(-6) } })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return sanitizeText(data?.reply || "", 600) || null;
+      } catch { return null; }
+      finally { clearTimeout(timer); }
+    }
+    function composeReplyV8(text, lower) {
+      const mem = aiMem.get();
+      mem.msgCount = (mem.msgCount || 0) + 1; aiMem.setSlot("msgCount", mem.msgCount);
       const nm = text.match(/(?:mình là|tên mình là|gọi mình là|tớ là|em tên)\s+([a-zA-ZÀ-ỹ0-9_ ]{2,24})/i);
-      if (nm) { aiMemory.userName = nm[1].trim(); saveAiMemory(); return `Ghi nhớ rồi nhé ${aiMemory.userName}!`; }
-      const who = aiMemory.userName || currentUser?.displayName?.split(" ").pop() || "bạn";
+      if (nm) { aiMem.setSlot("userName", sanitizeText(nm[1], 24)); return `Ghi nhớ rồi nhé ${aiMem.get().userName}!`; }
+      const goal = text.match(/(?:mục tiêu|đang tìm|muốn lấy)\s+([a-zA-ZÀ-ỹ0-9_ ,-]{3,40})/i);
+      if (goal) { aiMem.setSlot("goal", sanitizeText(goal[1], 40)); return `Đã lưu mục tiêu "${aiMem.get().goal}".`; }
+
+      const who = mem.userName || currentUser?.displayName?.split(" ").pop() || "bạn";
       const stockCount = Object.keys(stockMap).length;
       const delta = aiLastStockCount !== null && aiLastStockCount !== stockCount ? ` (vừa đổi ${aiLastStockCount} → ${stockCount})` : "";
       aiLastStockCount = stockCount;
 
-      const scores = {
-        memory: /(tên mình|tên tớ|nhớ mình|vừa nói|nãy hỏi|bao nhiêu câu)/i.test(lower) ? 3 : 0,
-        security: /(bảo mật|an toàn|hack|lộ|cspring|csprng|random)/i.test(lower) ? 3 : 0,
-        stock: /(tóm tắt|biến động|kho|còn bao nhiêu|số acc)/i.test(lower) ? 3 : 0,
-        music: /(nhạc|mp4|âm thanh|sfx|tiếng)/i.test(lower) ? 3 : 0,
-        lock: /(khóa|lượt quay|mở khóa)/i.test(lower) ? 3 : 0,
-        greet: /^(chào|hi|hello|alo|ê)\b/i.test(lower) ? 2 : 0
-      };
-      const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
-      if (best && best[1] > 0) {
-        if (best[0] === "memory") {
-          const prev = aiMemory.turns.filter(t => t.who === "me").slice(-4, -1).map(t => `"${t.text}"`);
-          return `${aiMemory.userName ? `Bạn là ${aiMemory.userName}. ` : ""}Đã trao đổi ${aiMemory.msgCount} lượt. ${prev.length ? `Gần nhất: ${prev.join(", ")}.` : ""}`;
-        }
-        if (best[0] === "security") return `Random dùng CSPRNG (crypto.getRandomValues) + transaction chống nhận trùng; chat thường lưu cục bộ ở máy bạn.`;
-        if (best[0] === "stock") { aiMemory.lastTopic = "stock"; saveAiMemory(); return `Kho hiện có ${stockCount} ACC${delta}. ${isAdmin ? "Admin quay vĩnh viễn." : "Mỗi nick Google 1 lượt/ngày."}`; }
-        if (best[0] === "music") { aiMemory.lastTopic = "music"; saveAiMemory(); return serverMusicUrl ? `Đang phát ${$("musicTitle").textContent} (chỉ nhận .mp4), SFX ${sfxEnabled ? "bật" : "tắt"}.` : "Server chưa có nhạc .mp4 nào."; }
-        if (best[0] === "lock") return isAdmin ? "Admin không bị khóa." : isCurrentlyLocked(myLockUntil) ? `Nick đang khóa (${formatLockText(myLockUntil)}).` : todayClaimed ? "Hôm nay bạn đã hết lượt." : "Nick bình thường, còn lượt hôm nay.";
-        if (best[0] === "greet") return `Chào ${who}! Kho có ${stockCount} ACC${delta}. Cần link nhóm gõ 'link nhom', cần hỗ trợ thì báo rõ.`;
+      if (/(tên mình|tên tớ|nhớ mình|vừa nói|nãy hỏi|bao nhiêu câu|mục tiêu)/i.test(lower)) {
+        const prev = mem.turns.filter(t => t.who === "me").slice(-4, -1).map(t => `"${t.text}"`);
+        return `${mem.userName ? `Bạn là ${mem.userName}. ` : ""}${mem.goal ? `Mục tiêu: ${mem.goal}. ` : ""}Đã trao đổi ${mem.msgCount} lượt. ${prev.length ? `Gần nhất: ${prev.join(", ")}.` : ""}`;
       }
+      if (/(bảo mật|an toàn|hack|lộ|csprng|random|mã lượt)/i.test(lower)) return `Quay dùng CSPRNG + transaction chống nhận trùng, mỗi lượt có mã đối soát; chat vui lưu cục bộ ở máy bạn.`;
+      if (/(tóm tắt|biến động|kho|còn bao nhiêu|số acc)/i.test(lower)) { aiMem.setSlot("lastTopic", "stock"); return `Kho hiện có ${stockCount} ACC${delta}. ${stockCount > 0 ? "Bấm RANDOM để thử vận." : "Vào nhóm Zalo hóng đợt nạp mới."}`; }
+      if (/(nhạc|mp4|âm thanh|sfx|tiếng)/i.test(lower)) { aiMem.setSlot("lastTopic", "music"); return serverMusicUrl ? `Đang phát ${$("musicTitle").textContent} (.mp4), SFX ${sfxEnabled ? "bật" : "tắt"}.` : "Server chưa có nhạc .mp4 nào."; }
+      if (/(khóa|lượt quay|mở khóa)/i.test(lower)) return isAdmin ? "Admin quay vĩnh viễn, không bị khóa." : isCurrentlyLocked(myLockUntil) ? `Nick đang khóa (${formatLockText(myLockUntil)}).` : todayClaimed ? "Hôm nay bạn đã hết lượt." : "Nick bình thường, còn lượt hôm nay.";
+      if (/^(chào|hi|hello|alo|ê)\b/i.test(lower)) return `Chào ${who}! Kho có ${stockCount} ACC${delta}. Cần link nhóm gõ 'link nhom', cần hỗ trợ thì báo rõ.`;
       if (/(cảm ơn|thanks|ok|oke)/i.test(lower)) return `Không có gì đâu ${who}!`;
-      if (aiMemory.lastTopic === "stock" && text.length <= 28) return `Kho hiện ${stockCount} ACC${delta}. Bạn muốn kiểm tra thêm gì không?`;
+      if (mem.lastTopic === "stock" && text.length <= 28) return `Kho hiện ${stockCount} ACC${delta}. Bạn muốn kiểm tra thêm gì không?`;
       return `Mình nắm ý của ${who}: "${text}" (không lưu server). Xin link nhóm: 'link nhom'; lỗi/sửa web: báo rõ để gửi riêng cho admin.`;
     }
 
@@ -828,7 +854,7 @@
       $("aiQuickActions").querySelectorAll("button").forEach(b => { b.onclick = () => { $("aiInput").value = b.dataset.cmd; if (!b.dataset.cmd.endsWith(": ")) handleAiSend(); else $("aiInput").focus(); }; });
     }
     async function handleAiSend() {
-      const text = $("aiInput").value.trim(); if (!text) return;
+      const text = sanitizeText($("aiInput").value, 600); if (!text) return;
       $("aiInput").value = ""; addAiMsg(text, "me"); playSfx("click");
       const lower = text.toLowerCase();
       if (lower.includes("link nhom") || lower.includes("link nhóm") || lower === "nhom") return addAiMsg(`Link nhóm đây nhé 👉 ${GROUP_LINK}`, "bot");
@@ -844,23 +870,25 @@
         if (Date.now() - lastReportAt < 8000) return addAiMsg("Vui lòng đợi vài giây trước khi gửi báo lỗi tiếp.", "bot");
         lastReportAt = Date.now();
         const high = /(sập|crash|mất dữ liệu|không đăng nhập|hack|lỗi nặng)/i.test(lower);
-        await set(push(ref(db, "adminInbox")), { kind: "bug", priority: high ? "high" : "normal", fromName: currentUser?.displayName || currentUser?.email || "Khách", fromEmail: currentUser?.email || "unknown", site: "tr-acc-lq", message: text.slice(0, 800), read: false, at: serverTimestamp() });
+        await set(push(ref(db, "adminInbox")), { kind: "bug", priority: high ? "high" : "normal", fromName: currentUser?.displayName || currentUser?.email || "Khách", fromEmail: currentUser?.email || "unknown", site: "tr-acc-lq", message: text, read: false, at: serverTimestamp() });
         return addAiMsg(`Đã gửi riêng vào adminInbox (${high ? "ưu tiên cao" : "bình thường"})!`, "bot");
       }
-      addAiMsg(composeReplyV6(text, lower), "bot");
+      const remoteReply = await tryProxyAi(text);
+      addAiMsg(remoteReply || composeReplyV8(text, lower), "bot");
     }
 
     $("aiFab").onclick = () => elPanel.classList.toggle("open");
     $("aiCloseBtn").onclick = () => elPanel.classList.remove("open");
-    $("aiResetMemBtn").onclick = () => { aiMemory = { userName: "", turns: [], lastTopic: "", msgCount: 0 }; saveAiMemory(); elBody.innerHTML = ""; addAiMsg("Đã xóa trí nhớ cục bộ.", "bot", false); };
+    $("aiResetMemBtn").onclick = () => { aiMem.reset(); elBody.innerHTML = ""; addAiMsg("Đã xóa trí nhớ cục bộ.", "bot", false); };
     $("aiSendBtn").onclick = handleAiSend;
     $("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") handleAiSend(); });
-    if (aiMemory.turns.length) aiMemory.turns.forEach(t => addAiMsg(t.text, t.who, false));
-    else addAiMsg("Chào bạn! AI @TR v6 đã sẵn sàng (CSPRNG + SFX + nhớ ngữ cảnh cục bộ).", "bot", false);
+    const initTurns = aiMem.get().turns;
+    if (initTurns.length) initTurns.forEach(t => addAiMsg(t.text, t.who, false));
+    else addAiMsg("Chào bạn! AI @TR v8 đã sẵn sàng (bộ nhớ cục bộ + guard ổn định).", "bot", false);
 
     onValue(ref(db, "settings/bgMusic"), snap => {
       const m = snap.val();
-      if (m && isStrictMp4Url(m.url)) { serverMusicUrl = m.url; bgVideo.src = m.url; $("musicTitle").textContent = m.name || "Server MP4"; $("musicMp4Url").value = m.url; tryPlayServerMusic(); }
+      if (m && isStrictHttpsMp4(m.url)) { serverMusicUrl = m.url; bgVideo.src = m.url; $("musicTitle").textContent = m.name || "Server MP4"; $("musicMp4Url").value = m.url; tryPlayServerMusic(); }
       else { serverMusicUrl = ""; bgVideo.pause(); bgVideo.removeAttribute("src"); $("musicTitle").textContent = "Chưa có nhạc MP4"; $("toggleMusicBtn").textContent = "▶ Nhạc"; }
     });
 
@@ -885,7 +913,7 @@
       unsubs.push(onValue(ref(db, `claims/${todayKey()}/${user.uid}`), snap => { todayClaimed = !!snap.val(); updateRandomButton(); }));
       unsubs.push(onValue(ref(db, `history/${user.uid}`), snap => {
         const items = Object.values(snap.val() || {}).reverse().slice(0, 40);
-        $("historyList").innerHTML = items.map(h => `<div class="history-item"><strong>${escapeHtml(h.tk)}</strong> / <code>${escapeHtml(h.mk)}</code>${h.note ? ` — ${escapeHtml(h.note)}` : ""}</div>`).join("") || `<div class="sub">Chưa có lịch sử.</div>`;
+        $("historyList").innerHTML = items.map(h => `<div class="history-item"><strong>${escapeHtml(h.tk)}</strong> / <code>${escapeHtml(h.mk)}</code>${h.drawId ? ` <span style="color:var(--cyan);font-size:11px;">#${escapeHtml(h.drawId)}</span>` : ""}${h.note ? ` — ${escapeHtml(h.note)}` : ""}</div>`).join("") || `<div class="sub">Chưa có lịch sử.</div>`;
       }));
       unsubs.push(onValue(ref(db, `mailboxes/${user.uid}`), snap => {
         const items = Object.values(snap.val() || {}).reverse().slice(0, 40);
@@ -903,7 +931,7 @@
         }));
       }
     });
-    window.__delInbox = async (id) => { if (isAdmin) await remove(ref(db, `adminInbox/${id}`)); };
+    window.__delInbox = async (id) => { if (isAdmin) { await remove(ref(db, `adminInbox/${id}`)); showToast("Đã xóa báo lỗi"); } };
   </script>
 </body>
 </html>
