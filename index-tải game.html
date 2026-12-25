@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Game &amp; Trang Mod - Hoàng Xanh Vàng Kim</title>
+  <style>
+    :root {
+      --royal-blue: #0b2545;
+      --royal-blue-2: #134074;
+      --royal-deep: #061529;
+      --gold: #ffd166;
+      --gold-bright: #ffe699;
+      --gold-dark: #c98a00;
+      --panel: rgba(10, 31, 61, 0.94);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 14%, rgba(255, 209, 102, 0.24), transparent 46%),
+        linear-gradient(180deg, var(--royal-blue-2) 0%, var(--royal-blue) 52%, var(--royal-deep) 100%);
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+
+    /* Gate đăng nhập Google */
+    .gate {
+      position: fixed; inset: 0; z-index: 60;
+      display: grid; place-items: center; padding: 18px;
+      background: rgba(4, 14, 28, 0.95); backdrop-filter: blur(8px);
+    }
+    .gate-card {
+      width: 100%; max-width: 420px; text-align: center;
+      background: var(--panel); border: 2px solid var(--gold);
+      border-radius: 22px; padding: 26px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.6);
+    }
+    .gate-card h2 { margin: 8px 0; color: var(--gold); }
+    .gate-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(6, 21, 41, 0.94);
+      border-bottom: 2px solid var(--gold);
+      backdrop-filter: blur(8px);
+      gap: 8px;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
+    .brand { font-weight: 900; color: var(--gold); font-size: 15px; letter-spacing: .4px; }
+    .nick-pill {
+      font-size: 12px; font-weight: 700; color: var(--gold-bright);
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      padding: 5px 10px; border-radius: 999px;
+      max-width: 145px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 14px;
+      font-weight: 800; cursor: pointer; font-size: 14px; transition: .15s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark)); color: var(--royal-deep); }
+    .btn-navy { background: var(--royal-blue-2); color: var(--gold-bright); border: 1px solid rgba(255, 209, 102, 0.5); }
+    .btn-danger { background: #991b1b; color: #fff; border: 1px solid #f87171; }
+    .btn-google { width: 100%; background: #fff; color: #0f172a; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 48px; }
+    .card {
+      background: var(--panel); border: 2px solid var(--gold);
+      border-radius: 20px; padding: 18px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.42);
+    }
+    .hub-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+    }
+    .hub-tile {
+      background: linear-gradient(145deg, rgba(19, 64, 116, 0.85), rgba(6, 21, 41, 0.92));
+      border: 2px solid var(--gold); border-radius: 20px; padding: 22px 18px;
+      text-align: center; cursor: pointer; transition: .18s;
+    }
+    .hub-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(255, 209, 102, 0.25); }
+    .hub-icon { font-size: 42px; margin-bottom: 8px; }
+    .hub-tile h3 { margin: 4px 0 6px; color: var(--gold-bright); }
+    .hub-tile p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    /* Filters & Games */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      background: var(--royal-deep); color: var(--text); font-size: 14px;
+    }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      border: 1px solid rgba(255, 209, 102, 0.45); background: rgba(255,255,255,.06);
+      color: var(--muted); cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: var(--royal-deep); }
+
+    .game-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
+    }
+    .game-card {
+      background: rgba(6, 21, 41, 0.85); border: 1.5px solid rgba(255, 209, 102, 0.45);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(255, 209, 102, 0.16); border: 1px solid var(--gold); color: var(--gold-bright);
+    }
+    .badge-mod { background: rgba(239, 68, 68, 0.2); border-color: #f87171; color: #fecaca; }
+    .game-title { margin: 8px 0 4px; font-size: 16px; color: #fff; }
+    .game-note { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .empty-msg { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed rgba(255,209,102,.35); border-radius: 14px; }
+  </style>
+</head>
+<body>
+  <!-- BẮT ĐĂNG NHẬP GOOGLE -->
+  <div class="gate" id="loginGate">
+    <div class="gate-card">
+      <div style="font-size:48px;">🎮👑</div>
+      <h2>ĐĂNG NHẬP GOOGLE</h2>
+      <p>Vui lòng đăng nhập bằng tài khoản Google để mở Shop và truy cập kho link tải game.</p>
+      <button class="btn btn-google" id="googleLoginBtn">
+        <strong>G</strong> Đăng nhập bằng Google
+      </button>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="top-left">
+      <span class="brand">👑 SHOP GAME</span>
+      <button class="btn btn-gold btn-sm hidden" id="navModBtn">Trang Mod</button>
+    </div>
+    <div class="top-right">
+      <span class="nick-pill" id="nickDisplay">Nick: ...</span>
+      <button class="btn btn-navy btn-sm" id="logoutBtn">Thoát</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TRANG CHÍNH SHOP -->
+    <section id="view-home">
+      <div class="hub-grid">
+        <div class="hub-tile" id="openGamesTile">
+          <div class="hub-icon">📥</div>
+          <h3>Tải Game</h3>
+          <p>Tập hợp link game hot, phổ biến, không phổ biến và bản Mod.</p>
+        </div>
+
+        <div class="hub-tile hidden" id="openModTile">
+          <div class="hub-icon">🛠️</div>
+          <h3>Trang Mod (Đặc biệt)</h3>
+          <p>Thêm, sửa hoặc xóa tên game và link tải vào kho chung.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ô TẢI GAME -->
+    <section id="view-games" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 style="margin:0;color:var(--gold);">📥 Kho Link Tải Game</h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-gold btn-sm hidden" id="goModFromGames">+ Thêm trong Mod</button>
+            <button class="btn btn-navy btn-sm" id="backHomeFromGames">← Về Shop</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input id="searchInput" placeholder="Tìm tên game..." style="flex:1;min-width:180px;" />
+        </div>
+
+        <div class="chips" id="catChips">
+          <button class="chip active" data-cat="all">Tất cả</button>
+          <button class="chip" data-cat="hot">🔥 Game Hot</button>
+          <button class="chip" data-cat="popular">⭐ Phổ biến</button>
+          <button class="chip" data-cat="uncommon">💎 Không phổ biến</button>
+          <button class="chip" data-cat="mod">🛠️ Game Mod</button>
+        </div>
+
+        <div class="game-grid" id="gamesGrid"></div>
+      </div>
+    </section>
+
+    <!-- TRANG ĐẶC BIỆT: TRANG MOD -->
+    <section id="view-mod" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;color:var(--gold);">🛠️ Trang Mod - Quản Lý Link Game</h2>
+          <button class="btn btn-navy btn-sm" id="backHomeFromMod">← Về Shop</button>
+        </div>
+
+        <div style="display:grid;gap:10px;margin-bottom:18px;">
+          <input id="gameName" placeholder="Tên game (VD: Liên Quân Mod Skin)" />
+          <select id="gameCat">
+            <option value="mod">🛠️ Game Mod</option>
+            <option value="hot">🔥 Game Hot</option>
+            <option value="popular">⭐ Phổ biến</option>
+            <option value="uncommon">💎 Không phổ biến</option>
+          </select>
+          <input id="gameLink" type="url" placeholder="Link tải game (bắt đầu bằng https://...)" />
+          <textarea id="gameNote" rows="2" placeholder="Mô tả ngắn (không bắt buộc)"></textarea>
+          <button class="btn btn-gold" id="addGameBtn">+ Thêm Game Vào Kho</button>
+        </div>
+
+        <h3 style="color:var(--gold-bright);margin:14px 0 8px;">Danh sách game đã thêm</h3>
+        <div class="game-grid" id="modGamesList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase, ref, set, push, remove, onValue, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const MOD_ADMIN_EMAIL = "emcu123.com@gmail.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
+      authDomain: "shop-acc-lq-free.firebaseapp.com",
+      databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "shop-acc-lq-free",
+      storageBucket: "shop-acc-lq-free.firebasestorage.app",
+      messagingSenderId: "845399137918",
+      appId: "1:845399137918:web:571944b08f77aa8c9fc22f",
+      measurementId: "G-2G2H7RTQXS"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const CAT_LABELS = {
+      hot: "🔥 Game Hot",
+      popular: "⭐ Phổ biến",
+      uncommon: "💎 Không phổ biến",
+      mod: "🛠️ Game Mod"
+    };
+
+    let currentUser = null;
+    let isModAdmin = false;
+    let activeCat = "all";
+    let games = [];
+    let unsubGames = null;
+
+    function showView(view) {
+      if (view === "mod" && !isModAdmin) return alert("Chỉ tài khoản quản trị mới vào được Trang Mod.");
+      ["home", "games", "mod"].forEach(v => $("view-" + v).classList.toggle("hidden", v !== view));
+    }
+
+    $("openGamesTile").onclick = () => showView("games");
+    $("openModTile").onclick = () => showView("mod");
+    $("navModBtn").onclick = () => showView("mod");
+    $("goModFromGames").onclick = () => showView("mod");
+    $("backHomeFromGames").onclick = () => showView("home");
+    $("backHomeFromMod").onclick = () => showView("home");
+
+    $("googleLoginBtn").onclick = async () => {
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) { alert("Đăng nhập Google thất bại: " + e.message); }
+    };
+    $("logoutBtn").onclick = () => signOut(auth);
+
+    document.querySelectorAll("#catChips .chip").forEach(btn => {
+      btn.onclick = () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll("#catChips .chip").forEach(b => b.classList.toggle("active", b === btn));
+        renderGames();
+      };
+    });
+    $("searchInput").oninput = renderGames;
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function renderGames() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const filtered = games.filter(g =>
+        (activeCat === "all" || g.category === activeCat) &&
+        (!q || (g.name || "").toLowerCase().includes(q) || (g.note || "").toLowerCase().includes(q))
+      );
+
+      $("gamesGrid").innerHTML = filtered.map(g => {
+        const isMod = g.category === "mod";
+        return `
+          <div class="game-card">
+            <div>
+              <span class="badge ${isMod ? "badge-mod" : ""}">${CAT_LABELS[g.category] || "Game"}</span>
+              <h4 class="game-title">${escapeHtml(g.name)}</h4>
+              ${g.note ? `<p class="game-note">${escapeHtml(g.note)}</p>` : ""}
+            </div>
+            <a class="btn btn-gold btn-sm" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none;">
+              Tải Ngay ↗
+            </a>
+          </div>`;
+      }).join("") || `<div class="empty-msg">Chưa có game nào trong mục này.</div>`;
+
+      if (isModAdmin) {
+        $("modGamesList").innerHTML = games.map(g => `
+          <div class="game-card">
+            <div>
+              <span class="badge ${g.category === "mod" ? "badge-mod" : ""}">${CAT_LABELS[g.category] || "Game"}</span>
+              <h4 class="game-title">${escapeHtml(g.name)}</h4>
+              <p class="game-note" style="word-break:break-all;">${escapeHtml(g.url)}</p>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="window.__deleteGame('${g.id}')">Xóa game</button>
+          </div>`).join("") || `<div class="empty-msg">Chưa có game nào. Hãy thêm ở phía trên.</div>`;
+      }
+    }
+
+    window.__deleteGame = async (id) => {
+      if (!isModAdmin) return;
+      if (!confirm("Xóa game này khỏi kho?")) return;
+      await remove(ref(db, `games/${id}`));
+    };
+
+    $("addGameBtn").onclick = async () => {
+      if (!isModAdmin) return;
+      const name = $("gameName").value.trim();
+      const category = $("gameCat").value;
+      const url = $("gameLink").value.trim();
+      const note = $("gameNote").value.trim();
+      if (!name || !url) return alert("Hãy nhập đủ tên game và link tải.");
+      if (!/^https?:\/\//i.test(url)) return alert("Link tải phải bắt đầu bằng https:// hoặc http://");
+
+      await set(push(ref(db, "games")), { name, category, url, note, createdAt: serverTimestamp() });
+      $("gameName").value = "";
+      $("gameLink").value = "";
+      $("gameNote").value = "";
+      alert("Đã thêm game thành công!");
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubGames) { unsubGames(); unsubGames = null; }
+      currentUser = user;
+
+      if (!user) {
+        isModAdmin = false;
+        $("loginGate").classList.remove("hidden");
+        $("navModBtn").classList.add("hidden");
+        $("openModTile").classList.add("hidden");
+        $("goModFromGames").classList.add("hidden");
+        $("nickDisplay").textContent = "Nick: ...";
+        showView("home");
+        return;
+      }
+
+      $("loginGate").classList.add("hidden");
+      $("nickDisplay").textContent = "Nick: " + (user.displayName || user.email.split("@")[0]);
+      isModAdmin = (user.email || "").toLowerCase() === MOD_ADMIN_EMAIL;
+      $("navModBtn").classList.toggle("hidden", !isModAdmin);
+      $("openModTile").classList.toggle("hidden", !isModAdmin);
+      $("goModFromGames").classList.toggle("hidden", !isModAdmin);
+
+      unsubGames = onValue(ref(db, "games"), (snap) => {
+        const val = snap.val() || {};
+        games = Object.entries(val).map(([id, d]) => ({ id, ...d })).reverse();
+        renderGames();
+      });
+    });
+  </script>
+</body>
+</html>
