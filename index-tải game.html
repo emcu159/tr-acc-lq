@@ -473,161 +473,6 @@
       });
     });
   </script>
-  <!-- ===== WIDGET AI HỖ TRỢ (SHOP + WEB GAME) ===== -->
-<style>
-  .ai-fab {
-    position: fixed;
-    right: 16px;
-    bottom: 78px;
-    z-index: 90;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    border: 2px solid #ffd166;
-    background: linear-gradient(135deg, #134074, #061529);
-    color: #ffe699;
-    font-size: 26px;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    display: grid;
-    place-items: center;
-  }
-  .ai-panel {
-    position: fixed;
-    right: 16px;
-    bottom: 142px;
-    z-index: 95;
-    width: min(360px, calc(100vw - 32px));
-    height: 460px;
-    max-height: calc(100vh - 170px);
-    background: rgba(10, 31, 61, 0.98);
-    border: 2px solid #ffd166;
-    border-radius: 18px;
-    display: none;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
-    color: #f8fafc;
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-  .ai-panel.open { display: flex; }
-  .ai-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    background: linear-gradient(90deg, #061529, #134074);
-    border-bottom: 1.5px solid #ffd166;
-  }
-  .ai-head strong { color: #ffe699; font-size: 14px; }
-  .ai-role {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-left: 6px;
-  }
-  .ai-role.user { background: rgba(148,163,184,.25); color: #e2e8f0; }
-  .ai-role.admin { background: #ffd166; color: #061529; }
-  .ai-close {
-    background: none;
-    border: 0;
-    color: #ffe699;
-    font-size: 18px;
-    cursor: pointer;
-  }
-  .ai-body {
-    flex: 1;
-    padding: 12px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    font-size: 13px;
-    line-height: 1.45;
-  }
-  .ai-msg {
-    padding: 9px 11px;
-    border-radius: 12px;
-    max-width: 90%;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .ai-msg.bot {
-    align-self: flex-start;
-    background: rgba(255, 209, 102, 0.12);
-    border: 1px solid rgba(255, 209, 102, 0.35);
-    color: #f8fafc;
-  }
-  .ai-msg.me {
-    align-self: flex-end;
-    background: #ffd166;
-    color: #061529;
-    font-weight: 600;
-  }
-  .ai-quick {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    padding: 6px 10px;
-    border-top: 1px solid rgba(255, 209, 102, 0.25);
-    background: rgba(6, 21, 41, 0.7);
-  }
-  .ai-quick button {
-    font-size: 11px;
-    padding: 4px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 209, 102, 0.45);
-    background: transparent;
-    color: #ffe699;
-    cursor: pointer;
-  }
-  .ai-foot {
-    display: flex;
-    gap: 6px;
-    padding: 8px;
-    border-top: 1.5px solid #ffd166;
-    background: #061529;
-  }
-  .ai-foot input {
-    flex: 1;
-    margin: 0;
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 209, 102, 0.5);
-    background: #0b2545;
-    color: #f8fafc;
-    font-size: 13px;
-  }
-  .ai-foot button {
-    padding: 8px 12px;
-    border-radius: 10px;
-    border: 0;
-    background: linear-gradient(135deg, #ffe699, #c98a00);
-    color: #061529;
-    font-weight: 900;
-    cursor: pointer;
-  }
-</style>
-
-<button class="ai-fab" id="aiFab" title="Trợ lý AI">🤖</button>
-
-<div class="ai-panel" id="aiPanel">
-  <div class="ai-head">
-    <div>
-      <strong>🤖 AI Hỗ Trợ Web</strong>
-      <span class="ai-role user" id="aiRoleBadge">Người dùng</span>
-    </div>
-    <button class="ai-close" id="aiCloseBtn">✕</button>
-  </div>
-  <div class="ai-body" id="aiMessages"></div>
-  <div class="ai-quick" id="aiQuickActions"></div>
-  <div class="ai-foot">
-    <input id="aiInput" placeholder="Nhập câu hỏi, báo lỗi hoặc lệnh sửa..." />
-    <button id="aiSendBtn">Gửi</button>
-  </div>
-</div>
-
 <script type="module">
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -636,6 +481,7 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const AI_ADMIN_EMAIL = "emcu123.com@gmail.com";
+  const GROUP_LINK = "https://zalo.me/g/8iezazhp6fa862neidwh";
 
   const aiFirebaseConfig = {
     apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
@@ -665,9 +511,15 @@
   let aiIsAdmin = false;
 
   const SITE_KNOWLEDGE = {
-    shop: "Web Shop (Tề Thiên Random ACC): Thông báo vào nhóm -> Bắt đăng nhập Google -> Tên Nick lấy theo Google -> Nút RANDOM lắc xúc xắc 1-3 giây ra TK|MK -> Mỗi tài khoản random 1 lần/ngày -> Hết kho không random được -> Góc trái có Quản trị (chỉ emcu123.com@gmail.com) -> Góc phải có Hộp thư nhận tin nhắn (đã ẩn email quản trị).",
-    game: "Web Game (Kho Game & Trang Mod): Bắt đăng nhập Google -> Ô Tải Game chứa 30 game mặc định (Free Fire, Liên Quân, PUBG Mobile, v.v.) có avatar riêng -> Lọc theo Hot / Phổ biến / Không phổ biến / Mod -> Trang Mod đặc biệt (chỉ emcu123.com@gmail.com) để thêm/xóa game."
+    shop: "Web Shop (Tề Thiên Random ACC): Vào nhóm -> Đăng nhập Google -> Nick theo Google -> RANDOM lắc xúc xắc 1-3s (1 lần/ngày) -> Quản trị (chỉ emcu123.com@gmail.com) -> Hộp thư.",
+    game: "Web Game: Đăng nhập Google -> Ô Tải Game (30 game mặc định + avatar, lọc Hot/Phổ biến/Không phổ biến/Mod) -> Trang Mod (chỉ emcu123.com@gmail.com)."
   };
+
+  const BANTER_REPLIES = [
+    "Haha nghe hợp lý phết 😆 Mình đang trực ca ở đây, cần link nhóm hay báo lỗi gì cứ hú!",
+    "Đang uống trà đá chờ khách quay ACC đây 😎 Bạn cần hỏi gì nào?",
+    "Câu này hơi xoắn não nhưng mình vẫn giữ vững phong độ ✨ Có cần mình hỗ trợ gì không?"
+  ];
 
   function addAiMsg(text, who = "bot") {
     const div = document.createElement("div");
@@ -679,8 +531,8 @@
 
   function renderQuickButtons() {
     const cmds = aiIsAdmin
-      ? ["kiem tra he thong", "xem bao loi", "huong dan lenh"]
-      : ["cau truc web shop", "cau truc web game", "bao loi: "];
+      ? ["kiem tra he thong", "xem bao loi", "link nhom", "huong dan lenh"]
+      : ["link nhom", "cau truc web shop", "bao loi: "];
     elQuick.innerHTML = cmds.map(c => `<button data-cmd="${c}">${c}</button>`).join("");
     elQuick.querySelectorAll("button").forEach(btn => {
       btn.onclick = () => {
@@ -691,10 +543,11 @@
     });
   }
 
-  async function saveBugReport(text) {
+  async function saveSupportOrBug(kind, text) {
     const reporter = aiUser ? (aiUser.displayName || aiUser.email) : "Khách chưa đăng nhập";
     const email = aiUser ? aiUser.email : "unknown";
     await set(push(ref(aiDb, "adminInbox")), {
+      kind, // "bug" | "support" | "edit_request"
       fromName: reporter,
       fromEmail: email,
       site: location.pathname || location.href,
@@ -702,6 +555,45 @@
       read: false,
       at: serverTimestamp()
     });
+  }
+
+  function classifyIntent(lower) {
+    if (
+      lower.includes("link nhom") || lower.includes("link nhóm") ||
+      lower.includes("vao nhom") || lower.includes("vào nhóm") ||
+      lower.includes("nhom zalo") || lower.includes("nhóm zalo") ||
+      lower === "nhom" || lower === "nhóm"
+    ) return "group_link";
+
+    if (
+      lower.startsWith("them game:") || lower.startsWith("xoa game:") ||
+      lower.startsWith("them acc:") || lower.startsWith("thong bao:") ||
+      lower.includes("sua web") || lower.includes("sửa web") ||
+      lower.includes("yeu cau sua") || lower.includes("yêu cầu sửa") ||
+      lower.includes("doi mau") || lower.includes("đổi màu")
+    ) return "edit_request";
+
+    if (
+      lower.startsWith("bao loi:") || lower.startsWith("báo lỗi:") ||
+      lower.includes("loi ") || lower.includes("lỗi ") ||
+      lower.includes("bi loi") || lower.includes("bị lỗi") ||
+      lower.includes("khong vao duoc") || lower.includes("không vào được") ||
+      lower.includes("khong random") || lower.includes("không random") ||
+      lower.includes("vo anh") || lower.includes("vỡ ảnh") ||
+      lower.includes("sap web") || lower.includes("sập web")
+    ) return "bug";
+
+    if (
+      lower.startsWith("ho tro:") || lower.startsWith("hỗ trợ:") ||
+      lower.includes("can ho tro") || lower.includes("cần hỗ trợ") ||
+      lower.includes("nap the") || lower.includes("nạp thẻ") ||
+      lower.includes("lien he admin") || lower.includes("liên hệ admin")
+    ) return "support";
+
+    if (lower.includes("cau truc web shop") || lower.includes("shop hoat dong")) return "info_shop";
+    if (lower.includes("cau truc web game") || lower.includes("game hoat dong")) return "info_game";
+
+    return "chat";
   }
 
   async function handleAdminCommand(raw) {
@@ -715,10 +607,9 @@
         "• them game: Tên | mod/hot/popular/uncommon | https://link | mô tả",
         "• xoa game: Tên game",
         "• them acc: tk|mk|ghi chú",
-        "• thong bao: Nội dung thông báo mới"
+        "• thong bao: Nội dung"
       ].join("\n");
     }
-
     if (lower.includes("kiem tra he thong")) {
       const [stockSnap, gamesSnap, usersSnap, inboxSnap] = await Promise.all([
         get(ref(aiDb, "stock")),
@@ -726,60 +617,49 @@
         get(ref(aiDb, "users")),
         get(ref(aiDb, "adminInbox"))
       ]);
-      const stockCount = Object.keys(stockSnap.val() || {}).length;
-      const gamesCount = Object.keys(gamesSnap.val() || {}).length;
-      const usersCount = Object.keys(usersSnap.val() || {}).length;
-      const inboxCount = Object.keys(inboxSnap.val() || {}).length;
-      return `Trạng thái 2 web:\n• Kho ACC (Shop): ${stockCount} ACC\n• Game tự thêm (Web Game): ${gamesCount} game\n• Tổng Nick đã đăng nhập: ${usersCount}\n• Báo lỗi trong thư shop: ${inboxCount} thư`;
+      return [
+        "Trạng thái hệ thống:",
+        `• Kho ACC: ${Object.keys(stockSnap.val() || {}).length}`,
+        `• Game tự thêm: ${Object.keys(gamesSnap.val() || {}).length}`,
+        `• User: ${Object.keys(usersSnap.val() || {}).length}`,
+        `• Báo lỗi/hỗ trợ: ${Object.keys(inboxSnap.val() || {}).length}`
+      ].join("\n");
     }
-
     if (lower.includes("xem bao loi")) {
       const snap = await get(ref(aiDb, "adminInbox"));
       const items = Object.values(snap.val() || {}).reverse().slice(0, 8);
-      if (!items.length) return "Hộp thư báo lỗi hiện đang trống.";
-      return "8 báo lỗi/góp ý gần nhất:\n" + items.map((m, i) =>
-        `${i + 1}. [${m.fromName}] ${m.message}`
+      if (!items.length) return "Hộp thư báo lỗi/hỗ trợ đang trống.";
+      return "8 mục mới nhất:\n" + items.map((m, i) =>
+        `${i + 1}. [${m.kind || "msg"}] ${m.fromName}: ${m.message}`
       ).join("\n");
     }
-
     if (lower.startsWith("them game:")) {
-      const payload = raw.slice(10).trim();
-      const [name = "", category = "mod", url = "", note = ""] = payload.split("|").map(s => s.trim());
-      if (!name || !/^https?:\/\//i.test(url)) {
-        return "Sai cú pháp. Dùng:\nthem game: Tên Game | mod | https://link... | mô tả";
-      }
-      await set(push(ref(aiDb, "games")), {
-        name, category, url, note, avatar: "", createdAt: serverTimestamp()
-      });
-      return `✅ Đã thêm "${name}" vào Web Game (mục ${category}).`;
+      const [name = "", category = "mod", url = "", note = ""] = raw.slice(10).split("|").map(s => s.trim());
+      if (!name || !/^https?:\/\//i.test(url)) return "Cú pháp: them game: Tên | mod | https://link | mô tả";
+      await set(push(ref(aiDb, "games")), { name, category, url, note, avatar: "", createdAt: serverTimestamp() });
+      return `✅ Đã thêm "${name}" vào Web Game.`;
     }
-
     if (lower.startsWith("xoa game:")) {
       const target = raw.slice(9).trim().toLowerCase();
-      if (!target) return "Nhập tên game cần xóa. VD: xoa game: Liên Quân Mod";
       const snap = await get(ref(aiDb, "games"));
       const data = snap.val() || {};
       const match = Object.entries(data).find(([, g]) => (g.name || "").toLowerCase().includes(target));
-      if (!match) return `Không tìm thấy game nào khớp với "${target}".`;
+      if (!match) return `Không tìm thấy "${target}".`;
       await remove(ref(aiDb, `games/${match[0]}`));
-      return `🗑️ Đã xóa game "${match[1].name}" khỏi Web Game.`;
+      return `🗑️ Đã xóa "${match[1].name}".`;
     }
-
     if (lower.startsWith("them acc:")) {
-      const payload = raw.slice(9).trim();
-      const [tk = "", mk = "", note = ""] = payload.split("|").map(s => s.trim());
-      if (!tk || !mk) return "Sai cú pháp. Dùng:\nthem acc: taikhoan|matkhau|ghi chu";
+      const [tk = "", mk = "", note = ""] = raw.slice(9).split("|").map(s => s.trim());
+      if (!tk || !mk) return "Cú pháp: them acc: tk|mk|ghi chú";
       await set(push(ref(aiDb, "stock")), { tk, mk, note, createdAt: serverTimestamp() });
-      return `✅ Đã thêm ACC "${tk}" vào kho Web Shop.`;
+      return `✅ Đã thêm ACC "${tk}".`;
     }
-
     if (lower.startsWith("thong bao:")) {
       const msg = raw.slice(10).trim();
-      if (!msg) return "Hãy nhập nội dung thông báo sau dấu hai chấm.";
+      if (!msg) return "Nhập nội dung sau thong bao:";
       await set(ref(aiDb, "settings/siteNotice"), msg);
-      return `✅ Đã cập nhật thông báo hệ thống: "${msg}"`;
+      return `✅ Đã cập nhật thông báo: "${msg}"`;
     }
-
     return null;
   }
 
@@ -790,48 +670,56 @@
     addAiMsg(text, "me");
 
     const lower = text.toLowerCase();
+    const intent = classifyIntent(lower);
+
+    if (intent === "group_link") {
+      addAiMsg(`Link nhóm của shop đây nhé, vào chém gió cho vui 👉 ${GROUP_LINK}`, "bot");
+      return;
+    }
+
+    if (intent === "info_shop") {
+      addAiMsg(SITE_KNOWLEDGE.shop, "bot");
+      return;
+    }
+    if (intent === "info_game") {
+      addAiMsg(SITE_KNOWLEDGE.game, "bot");
+      return;
+    }
 
     if (aiIsAdmin) {
       try {
         const res = await handleAdminCommand(text);
         if (res) { addAiMsg(res, "bot"); return; }
       } catch (e) {
-        addAiMsg("Lỗi khi thực thi lệnh: " + e.message, "bot");
+        addAiMsg("Lỗi thực thi: " + e.message, "bot");
         return;
       }
-    } else if (
-      lower.startsWith("them game:") ||
-      lower.startsWith("xoa game:") ||
-      lower.startsWith("them acc:") ||
-      lower.startsWith("thong bao:") ||
-      lower.includes("sua web") ||
-      lower.includes("sửa web")
-    ) {
-      await saveBugReport(text);
-      addAiMsg("Chỉ tài khoản quản trị (emcu123.com@gmail.com) mới có quyền sửa trực tiếp web.\nMình đã gửi yêu cầu của bạn vào hộp thư của shop rồi nhé!", "bot");
+    }
+
+    if (intent === "bug" || intent === "support" || intent === "edit_request") {
+      try {
+        await saveSupportOrBug(intent, text);
+        if (intent === "edit_request" && !aiIsAdmin) {
+          addAiMsg("Yêu cầu sửa web của bạn đã được gửi riêng cho quản trị viên (chỉ admin mới có quyền sửa). Mình không tự sửa bừa đâu 🫡", "bot");
+        } else {
+          addAiMsg("Đã ghi nhận và gửi riêng cho quản trị viên xử lý rồi nhé! (Người khác không đọc được mục này).", "bot");
+        }
+      } catch (e) {
+        addAiMsg("Không gửi được báo lỗi lên server (kiểm tra đăng nhập/Rules): " + e.message, "bot");
+      }
       return;
     }
 
-    if (lower.includes("cau truc web shop") || lower.includes("shop hoat dong")) {
-      addAiMsg(SITE_KNOWLEDGE.shop, "bot");
+    // Trò chuyện bình thường: KHÔNG gửi lên server
+    if (lower.includes("chao") || lower.includes("chào") || lower.includes("hi") || lower.includes("hello")) {
+      addAiMsg("Chào bạn! Hôm nay vận đỏ tới chưa hay lại tới mức 'còn cái nịt'? 😄", "bot");
       return;
     }
-    if (lower.includes("cau truc web game") || lower.includes("game hoat dong")) {
-      addAiMsg(SITE_KNOWLEDGE.game, "bot");
+    if (lower.includes("buon") || lower.includes("buồn") || lower.includes("chan") || lower.includes("chán")) {
+      addAiMsg("Đừng buồn, quay ACC hên xui biết đâu mai nổ VIP 🥳 Cần link nhóm vào tám không?", "bot");
       return;
     }
-    if (lower.includes("loi") || lower.includes("lỗi") || lower.includes("khong dep") || lower.includes("không đẹp") || lower.includes("thieu") || lower.includes("thiếu") || lower.includes("chua them") || lower.includes("chưa thêm")) {
-      await saveBugReport(text);
-      addAiMsg("Cảm ơn bạn! Mình đã ghi nhận lỗi/góp ý này và gửi thẳng vào hộp thư của quản trị shop để kiểm tra sửa lại.", "bot");
-      return;
-    }
-
-    if (text.length >= 12) {
-      await saveBugReport(text);
-      addAiMsg("Mình đã chuyển lời nhắn của bạn vào hộp thư của shop. Bạn có thể hỏi 'cau truc web shop' hoặc 'cau truc web game' để xem cách hoạt động.", "bot");
-    } else {
-      addAiMsg("Chào bạn! Mình hiểu cả Web Shop và Web Game. Bạn có thể hỏi cách hoạt động hoặc gõ lỗi/góp ý để mình gửi về hộp thư shop.", "bot");
-    }
+    addAiMsg(BANTER_REPLIES[Math.floor(Math.random() * BANTER_REPLIES.length)], "bot");
   }
 
   elFab.onclick = () => elPanel.classList.toggle("open");
@@ -847,10 +735,8 @@
     renderQuickButtons();
   });
 
-  addAiMsg("Xin chào! Mình là AI hỗ trợ cho cả Web Shop và Web Game. Nếu thấy lỗi hoặc muốn góp ý, hãy nhắn cho mình nhé!", "bot");
+  addAiMsg("Chào bạn! Tán gẫu thoải mái (không lưu server). Cần link nhóm thì gõ 'link nhom', còn lỗi/hỗ trợ/yêu cầu sửa mới gửi cho admin nhé!", "bot");
   renderQuickButtons();
-</script>
-<!-- ===== HẾT WIDGET AI ===== -->
-
+</script>      
 </body>
 </html>
