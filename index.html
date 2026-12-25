@@ -5,427 +5,274 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>@TR • Tề Thiên Random ACC Liên Quân</title>
+  <title>@TR • Bento Random ACC Liên Quân</title>
   <style>
     :root {
-      --bg-0: #030612;
-      --bg-1: #09132e;
-      --panel: rgba(9, 19, 46, 0.84);
-      --gold: #ffd166;
-      --gold-bright: #fff1b8;
-      --cyan: #22d3ee;
-      --pink: #fb7185;
-      --violet: #a855f7;
-      --lime: #4ade80;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --led-speed: 4.2s;
+      --bg: #070b10;
+      --surface: #0e1621;
+      --surface-2: #142030;
+      --line: rgba(52, 211, 153, 0.24);
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --sky: #38bdf8;
+      --text: #eef6f3;
+      --muted: #9fb3c8;
     }
-    * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: "Space Grotesk", "Inter", system-ui, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
+      margin: 0; min-height: 100vh; color: var(--text);
       background:
-        radial-gradient(ellipse 78% 58% at 14% 10%, rgba(34, 211, 238, 0.25), transparent 62%),
-        radial-gradient(ellipse 74% 58% at 88% 18%, rgba(168, 85, 247, 0.28), transparent 64%),
-        radial-gradient(ellipse 84% 62% at 50% 96%, rgba(251, 113, 133, 0.18), transparent 66%),
-        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+        radial-gradient(circle at 8% 0%, rgba(52, 211, 153, 0.16), transparent 42%),
+        radial-gradient(circle at 95% 15%, rgba(56, 189, 248, 0.14), transparent 45%),
+        var(--bg);
       overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
     }
-    #fxCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.78; }
+    #fxCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.55; }
     .hidden { display: none !important; }
 
-    @keyframes ledShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes jackpotPulse {
-      0%, 100% { box-shadow: 0 0 26px rgba(34, 211, 238, 0.5), 0 0 54px rgba(255, 209, 102, 0.35); }
-      50% { box-shadow: 0 0 46px rgba(251, 113, 133, 0.85), 0 0 88px rgba(255, 209, 102, 0.75); }
-    }
-    .led-frame {
-      position: relative;
-      border-radius: 24px;
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      border: 2px solid transparent;
-      background-clip: padding-box;
-      box-shadow: 0 0 28px rgba(34, 211, 238, 0.18), 0 20px 48px rgba(0, 0, 0, 0.68);
-      transform: translateZ(0);
-    }
-    .led-frame::before {
-      content: "";
-      position: absolute;
-      inset: -2px;
-      border-radius: 26px;
-      z-index: -1;
-      background: linear-gradient(120deg, var(--cyan), var(--violet), var(--pink), var(--gold), var(--lime), var(--cyan));
-      background-size: 320% 320%;
-      animation: ledShift var(--led-speed) linear infinite;
-      will-change: background-position;
-    }
-    .jackpot { animation: jackpotPulse 0.62s ease-in-out 3; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .led-frame::before, .dice.rolling, .jackpot { animation: none !important; }
-      #fxCanvas { display: none; }
-    }
-
-    .net-banner {
-      background: rgba(239, 68, 68, 0.94); color: #fff; text-align: center;
-      padding: 7px 12px; font-size: 12.5px; font-weight: 800; position: sticky; top: 0; z-index: 70;
-    }
+    .net-banner { position: sticky; top: 0; z-index: 70; background: #e11d48; color: #fff; text-align: center; padding: 7px 12px; font-size: 12.5px; font-weight: 700; }
     .toast {
-      position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 80;
-      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
-      background: rgba(9, 19, 46, 0.96); color: var(--gold-bright);
-      border: 1.5px solid var(--cyan); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-      pointer-events: none;
+      position: fixed; left: 50%; top: 68px; transform: translateX(-50%); z-index: 80;
+      background: var(--surface-2); color: var(--emerald); border: 1px solid var(--emerald);
+      padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; pointer-events: none;
     }
-
-    .gate {
-      position: fixed; inset: 0; z-index: 60;
-      display: grid; place-items: center; padding: 18px;
-      background: rgba(3, 6, 18, 0.94); backdrop-filter: blur(10px);
-    }
-    .gate-card { width: 100%; max-width: 420px; text-align: center; padding: 28px 20px; }
-    .gate-card h2 { margin: 8px 0; color: var(--gold-bright); text-shadow: 0 0 14px rgba(255, 209, 102, 0.55); }
-    .gate-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
     .topbar {
       position: sticky; top: 0; z-index: 25;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px;
-      background: rgba(4, 8, 22, 0.88);
-      border-bottom: 1.5px solid rgba(34, 211, 238, 0.55);
-      box-shadow: 0 6px 26px rgba(168, 85, 247, 0.25);
-      backdrop-filter: blur(12px); gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 12px 18px; background: rgba(7, 11, 16, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
-    .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
-    .brand {
-      font-weight: 950; font-size: 15px; letter-spacing: 0.5px;
-      background: linear-gradient(90deg, var(--cyan), var(--gold-bright), var(--pink), var(--violet));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .nick-pill {
-      font-size: 12px; font-weight: 700; color: var(--gold-bright);
-      background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.5);
-      padding: 5px 10px; border-radius: 999px;
-      max-width: 135px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .icon-btn {
-      position: relative; width: 38px; height: 38px; border-radius: 12px;
-      border: 1.5px solid var(--cyan); background: rgba(15, 29, 68, 0.92);
-      color: var(--gold-bright); font-size: 17px; cursor: pointer;
-    }
-    .badge-dot {
-      position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
-      border-radius: 999px; background: var(--pink); color: #fff;
-      font-size: 11px; font-weight: 900; display: grid; place-items: center; padding: 0 4px;
-    }
+    .brand { font-weight: 900; font-size: 15px; color: var(--emerald); letter-spacing: 0.4px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip { font-size: 12px; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+    .chip strong { color: var(--text); }
 
-    .btn {
-      border: 0; border-radius: 12px; padding: 10px 14px;
-      font-weight: 800; cursor: pointer; font-size: 14px; transition: transform 0.12s, filter 0.15s;
+    .bento {
+      position: relative; z-index: 1; max-width: 1040px; margin: 18px auto 110px; padding: 0 14px;
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px;
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-neon { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #fff; box-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
-    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), #d97706); color: #070b19; box-shadow: 0 0 18px rgba(255, 209, 102, 0.38); }
-    .btn-navy { background: rgba(17, 34, 77, 0.92); color: var(--gold-bright); border: 1px solid rgba(34, 211, 238, 0.45); }
-    .btn-green { background: #22c55e; color: #05111a; }
-    .btn-red { background: #ef4444; color: #fff; }
-    .btn-google { width: 100%; background: #fff; color: #0f172a; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .panel {
+      background: rgba(14, 22, 33, 0.9); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    .span-12 { grid-column: span 12; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    @media (max-width: 820px) { .span-7, .span-5 { grid-column: span 12; } }
 
-    .wrap { position: relative; z-index: 1; max-width: 840px; margin: 0 auto; padding: 18px 14px 124px; }
-    .notice {
-      padding: 11px 14px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      font-size: 13px; color: var(--gold-bright);
-    }
-    .notice a { color: var(--cyan); font-weight: 800; text-decoration: none; }
+    .btn { border: 1px solid transparent; border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-em { background: var(--emerald); color: #052016; }
+    .btn-am { background: var(--amber); color: #1f1400; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--line); }
+    .btn-danger { background: #be123c; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
 
-    .card { padding: 24px 18px; text-align: center; }
-    .title {
-      margin: 0; font-size: 26px; letter-spacing: 0.6px;
-      background: linear-gradient(90deg, var(--gold-bright), var(--cyan), var(--violet), var(--pink));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .dice-box {
+      width: 96px; height: 96px; margin: 14px auto; border-radius: 22px;
+      display: grid; place-items: center; font-size: 44px;
+      background: linear-gradient(145deg, var(--surface-2), #091018);
+      border: 1.5px solid var(--emerald);
     }
-    .sub { margin: 6px 0 14px; color: var(--muted); font-size: 13px; }
-    .pill-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
-    .stock-pill {
-      display: inline-block; padding: 6px 14px; border-radius: 999px;
-      background: rgba(4, 7, 20, 0.85); border: 1px solid rgba(34, 211, 238, 0.6);
-      color: var(--cyan); font-weight: 800; font-size: 13px;
-    }
+    .rolling { animation: spin 0.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .dice-stage { display: grid; place-items: center; margin: 8px auto 16px; height: 122px; }
-    .dice {
-      width: 102px; height: 102px; border-radius: 26px;
-      background: linear-gradient(145deg, #fffdf5, var(--gold-bright) 55%, #f59e0b);
-      border: 3px solid var(--cyan); color: #060b1d;
-      display: grid; place-items: center; font-size: 46px; font-weight: 900;
-      box-shadow: 0 0 28px rgba(34, 211, 238, 0.55); will-change: transform;
-    }
-    .dice.rolling { animation: roll 0.18s infinite linear; }
-    @keyframes roll {
-      0% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(180deg) scale(1.1); }
-      100% { transform: rotate(360deg) scale(1); }
-    }
+    .result-box { margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--sky); }
+    .cred { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; }
+    .list-item { padding: 10px 12px; border-radius: 10px; margin-top: 8px; background: var(--bg); border: 1px solid rgba(159, 179, 200, 0.16); font-size: 13px; }
 
-    .random-btn { width: 100%; max-width: 420px; padding: 15px; font-size: 18px; border-radius: 16px; letter-spacing: 1px; }
-    .random-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status-text { margin-top: 12px; min-height: 22px; font-size: 14px; color: var(--gold-bright); font-weight: 700; }
-
-    .result-box {
-      margin-top: 14px; padding: 14px; border-radius: 16px;
-      background: rgba(4, 7, 20, 0.9); border: 1.5px solid var(--cyan); text-align: left;
-    }
-    .cred-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
-    .cred-line code { color: var(--gold-bright); font-size: 15px; word-break: break-all; }
-
-    .history-card { margin-top: 16px; text-align: left; content-visibility: auto; }
-    .history-item {
-      padding: 10px 12px; border-radius: 12px; margin-top: 8px;
-      background: rgba(4, 7, 20, 0.8); border: 1px solid rgba(34, 211, 238, 0.35); font-size: 13px;
-    }
-
-    .music-bar {
-      position: fixed; left: 16px; bottom: 18px; z-index: 44;
-      display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
-      background: rgba(9, 18, 43, 0.94); border: 1.5px solid var(--violet);
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); font-size: 12px; color: var(--gold-bright);
-      max-width: calc(100vw - 105px); backdrop-filter: blur(10px);
-    }
-    .music-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
-    .music-bar input[type="range"] { width: 60px; margin: 0; accent-color: var(--cyan); }
-
-    .modal {
-      position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 14px;
-      background: rgba(2, 5, 16, 0.85); backdrop-filter: blur(6px);
-    }
-    .modal-box { width: 100%; max-width: 660px; max-height: 88vh; overflow-y: auto; padding: 18px; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-head h3 { margin: 0; color: var(--gold-bright); }
+    .gate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(7, 11, 16, 0.94); }
+    .modal { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 14px; background: rgba(4, 7, 12, 0.82); }
+    .modal-box { width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; }
     input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid rgba(34, 211, 238, 0.45); background: rgba(4, 7, 20, 0.95);
-      color: var(--text); font-size: 14px; margin-bottom: 8px;
+      width: 100%; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px;
+      background: var(--bg); color: var(--text); border: 1px solid var(--line); font-size: 13.5px;
     }
-    .admin-sec {
-      margin-top: 12px; padding: 12px; border-radius: 14px;
-      border: 1.5px solid rgba(34, 211, 238, 0.45); background: rgba(4, 7, 20, 0.88); content-visibility: auto;
-    }
-    .user-row {
-      padding: 10px 12px; border-radius: 12px; margin-top: 8px;
-      background: rgba(15, 29, 68, 0.85); border: 1px solid rgba(168, 85, 247, 0.4); font-size: 12.5px;
-    }
-    .pill-on { color: #4ade80; font-weight: 800; }
-    .pill-off { color: #94a3b8; font-weight: 800; }
-    .pill-lock { color: #f87171; font-weight: 800; }
 
-    .ai-fab {
-      position: fixed; right: 16px; bottom: 18px; z-index: 45; width: 56px; height: 56px; border-radius: 50%;
-      border: 2px solid var(--cyan); background: linear-gradient(135deg, var(--violet), var(--bg-1));
-      color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 0 22px rgba(34, 211, 238, 0.5); display: grid; place-items: center;
+    .dock {
+      position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      max-width: 1012px; margin: 0 auto; padding: 10px 14px; border-radius: 16px;
+      background: rgba(14, 22, 33, 0.94); border: 1px solid var(--line); backdrop-filter: blur(10px);
     }
     .ai-panel {
-      position: fixed; right: 16px; bottom: 84px; z-index: 48;
-      width: min(378px, calc(100vw - 32px)); height: 476px; max-height: calc(100vh - 110px);
+      position: fixed; right: 14px; bottom: 78px; z-index: 48; width: min(370px, calc(100vw - 28px)); height: 430px;
       display: none; flex-direction: column; overflow: hidden;
     }
     .ai-panel.open { display: flex; }
-    .ai-head {
-      display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
-      background: rgba(4, 7, 20, 0.95); border-bottom: 1.5px solid rgba(34, 211, 238, 0.45);
-    }
-    .ai-role { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
-    .ai-role.user { background: rgba(148,163,184,.25); color: #e2e8f0; }
-    .ai-role.admin { background: var(--gold); color: #060b1d; }
-    .ai-body { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; }
-    .ai-msg { padding: 9px 11px; border-radius: 12px; max-width: 90%; white-space: pre-wrap; word-break: break-word; }
-    .ai-msg.bot { align-self: flex-start; background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.35); }
-    .ai-msg.me { align-self: flex-end; background: var(--gold); color: #060b1d; font-weight: 700; }
-    .ai-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 10px; border-top: 1px solid rgba(34, 211, 238, 0.25); background: rgba(4, 7, 20, 0.75); }
-    .ai-quick button { font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.5); background: transparent; color: var(--cyan); cursor: pointer; }
-    .ai-foot { display: flex; gap: 6px; padding: 8px; border-top: 1.5px solid rgba(34, 211, 238, 0.45); background: rgba(4, 7, 20, 0.95); }
-    .ai-foot input { margin: 0; padding: 8px 10px; font-size: 13px; }
+    .ai-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; font-size: 13px; }
+    .bubble { padding: 8px 11px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; word-break: break-word; }
+    .bubble.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); }
+    .bubble.me { align-self: flex-end; background: var(--emerald); color: #052016; font-weight: 700; }
+
+    @media (prefers-reduced-motion: reduce) { #fxCanvas, .rolling { display: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
   <canvas id="fxCanvas"></canvas>
-  <div class="net-banner hidden" id="netBanner">⚠️ Mất kết nối mạng — đang đợi đồng bộ lại...</div>
+  <div class="net-banner hidden" id="netBanner">Mất kết nối mạng — đang chờ đồng bộ</div>
   <div class="toast hidden" id="toastBox"></div>
   <video id="serverBgVideo" loop playsinline preload="none" crossorigin="anonymous" style="display:none;"></video>
 
   <div class="gate" id="loginGate">
-    <div class="gate-card led-frame">
-      <div style="font-size:48px;">⚡👑🎲</div>
-      <h2>@TR • ĐĂNG NHẬP GOOGLE</h2>
-      <p>Đăng nhập Google để vào trang tặng ACC Liên Quân LED @TR, nghe nhạc MP4 server và nhận ACC.</p>
-      <button class="btn btn-google" id="googleLoginBtn"><strong>G</strong> Đăng nhập bằng Google</button>
+    <div class="panel" style="max-width:400px;width:100%;text-align:center;">
+      <h2 style="margin:0 0 8px;color:var(--emerald);">@TR • BENTO ACC LQ</h2>
+      <p style="color:var(--muted);font-size:13.5px;">Đăng nhập Google để nhận ACC, nghe nhạc MP4 server và kiểm tra hộp thư.</p>
+      <button class="btn btn-em" id="googleLoginBtn" style="width:100%;">Đăng nhập bằng Google</button>
     </div>
   </div>
 
   <header class="topbar">
-    <div class="top-left">
-      <span class="brand">⚡ @TR ACC LQ</span>
-      <button class="btn btn-neon btn-sm hidden" id="openAdminBtn">Quản trị</button>
+    <div class="row">
+      <span class="brand">◆ @TR BENTO</span>
+      <span class="chip" id="nickDisplay">Nick: ...</span>
+      <button class="btn btn-ghost btn-sm hidden" id="openAdminBtn">Quản trị</button>
     </div>
-    <div class="top-right">
-      <span class="nick-pill" id="nickDisplay">Nick: ...</span>
-      <button class="icon-btn" id="openMailBtn" title="Hộp thư">✉️<span class="badge-dot hidden" id="mailBadge">0</span></button>
-      <button class="btn btn-navy btn-sm" id="logoutBtn">Thoát</button>
+    <div class="row">
+      <button class="btn btn-ghost btn-sm" id="openMailBtn">Hộp thư <strong id="mailBadge">0</strong></button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Thoát</button>
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="notice led-frame">
-      <span id="siteNoticeText">Chào mừng bạn đến với @TR Tặng ACC Liên Quân!</span>
-      <a href="https://zalo.me/g/8iezazhp6fa862neidwh" target="_blank" rel="noopener noreferrer">Vào nhóm Zalo ↗</a>
-    </div>
+  <main class="bento">
+    <section class="panel span-12 row" style="justify-content:space-between;">
+      <span id="siteNoticeText" style="font-size:13.5px;color:var(--amber);">Chào mừng đến với @TR Tặng ACC Liên Quân!</span>
+      <a href="https://zalo.me/g/8iezazhp6fa862neidwh" target="_blank" rel="noopener noreferrer" style="color:var(--emerald);font-weight:700;font-size:13px;text-decoration:none;">Nhóm Zalo ↗</a>
+    </section>
 
-    <section class="card led-frame" id="mainCard">
-      <h1 class="title">TẶNG ACC LIÊN QUÂN • @TR LED</h1>
-      <p class="sub" id="quotaSub">Mỗi tài khoản Google được random 1 lần / ngày.</p>
-      <div class="pill-row">
-        <div class="stock-pill" id="stockCountText">ACC còn lại trong kho: ...</div>
-        <div class="stock-pill" id="rngModeText" style="border-color:rgba(255,209,102,.65);color:var(--gold-bright);">CSPRNG v8</div>
+    <section class="panel span-7" id="mainCard" style="text-align:center;">
+      <div class="row" style="justify-content:center;margin-bottom:6px;">
+        <span class="chip" id="stockCountText">Kho: ...</span>
+        <span class="chip">CSPRNG + Fan-out Mail</span>
       </div>
-
-      <div class="dice-stage"><div class="dice" id="diceBox">🎲</div></div>
-
-      <button class="btn btn-gold random-btn" id="randomBtn" disabled>RANDOM</button>
-      <div class="status-text" id="statusText">Đang kiểm tra trạng thái...</div>
+      <h1 style="margin:4px 0;font-size:24px;">Random ACC Liên Quân</h1>
+      <p id="quotaSub" style="margin:0;color:var(--muted);font-size:13px;">Mỗi tài khoản Google 1 lần / ngày.</p>
+      <div class="dice-box" id="diceBox">🎲</div>
+      <button class="btn btn-em" id="randomBtn" style="width:100%;max-width:360px;padding:13px;font-size:16px;" disabled>RANDOM NGAY</button>
+      <div id="statusText" style="margin-top:10px;font-size:13.5px;color:var(--amber);font-weight:700;">Đang kiểm tra...</div>
 
       <div class="result-box hidden" id="resultBox">
-        <div class="cred-line"><span>Tài khoản:</span><code id="resTk"></code><button class="btn btn-navy btn-sm" id="copyTkBtn">Copy</button></div>
-        <div class="cred-line"><span>Mật khẩu:</span><code id="resMk"></code><button class="btn btn-navy btn-sm" id="copyMkBtn">Copy</button></div>
-        <div class="sub" id="resMeta" style="margin:6px 0 0;font-size:12px;color:var(--cyan);"></div>
-        <div class="sub" id="resNote" style="margin:4px 0 0;"></div>
-      </div>
-
-      <div class="history-card">
-        <h3 style="margin:0;color:var(--cyan);">📜 Lịch sử random của bạn</h3>
-        <div id="historyList"></div>
+        <div class="cred"><span>TK</span><code id="resTk"></code><button class="btn btn-ghost btn-sm" id="copyTkBtn">Copy</button></div>
+        <div class="cred"><span>MK</span><code id="resMk"></code><button class="btn btn-ghost btn-sm" id="copyMkBtn">Copy</button></div>
+        <div id="resMeta" style="font-size:12px;color:var(--sky);margin-top:4px;"></div>
+        <div id="resNote" style="font-size:12.5px;color:var(--muted);"></div>
       </div>
     </section>
+
+    <aside class="panel span-5">
+      <h3 style="margin:0 0 8px;color:var(--emerald);">Lịch sử nhận ACC</h3>
+      <div id="historyList"></div>
+    </aside>
   </main>
 
-  <div class="music-bar" id="musicBar">
-    <button class="btn btn-neon btn-sm" id="toggleMusicBtn" type="button">▶ Nhạc</button>
-    <button class="btn btn-navy btn-sm" id="toggleSfxBtn" type="button" title="Âm thanh hiệu ứng">🔊 SFX</button>
-    <span id="musicTitle">Chưa có nhạc MP4</span>
-    <input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.5" title="Âm lượng" />
+  <div class="dock">
+    <div class="row">
+      <button class="btn btn-ghost btn-sm" id="toggleMusicBtn" type="button">▶ Nhạc</button>
+      <button class="btn btn-ghost btn-sm" id="toggleSfxBtn" type="button">🔊 SFX</button>
+      <span class="chip" id="musicTitle">Chưa có MP4</span>
+      <input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.5" style="width:72px;margin:0;" />
+    </div>
+    <button class="btn btn-am btn-sm" id="aiFab" type="button">AI @TR</button>
+  </div>
+
+  <div class="panel ai-panel" id="aiPanel">
+    <div class="row" style="justify-content:space-between;">
+      <strong style="color:var(--emerald);">Trợ lý AI @TR</strong>
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" id="aiResetMemBtn">↺</button>
+        <button class="btn btn-ghost btn-sm" id="aiCloseBtn">✕</button>
+      </div>
+    </div>
+    <div class="ai-body" id="aiMessages"></div>
+    <div class="row" style="gap:6px;">
+      <input id="aiInput" placeholder="Hỏi kho, link nhóm, báo lỗi..." style="margin:0;flex:1;" />
+      <button class="btn btn-em btn-sm" id="aiSendBtn">Gửi</button>
+    </div>
   </div>
 
   <div class="modal hidden" id="mailModal">
-    <div class="modal-box led-frame">
-      <div class="modal-head"><h3>✉️ Hộp Thư</h3><button class="btn btn-navy btn-sm" id="closeMailBtn">Đóng</button></div>
+    <div class="panel modal-box">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--emerald);">Hộp thư</h3>
+        <button class="btn btn-ghost btn-sm" id="closeMailBtn">Đóng</button>
+      </div>
       <div id="mailList"></div>
     </div>
   </div>
 
   <div class="modal hidden" id="adminModal">
-    <div class="modal-box led-frame">
-      <div class="modal-head"><h3>🛠️ Quản Trị @TR</h3><button class="btn btn-navy btn-sm" id="closeAdminBtn">Đóng</button></div>
+    <div class="panel modal-box">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0;color:var(--amber);">Quản trị @TR</h3>
+        <button class="btn btn-ghost btn-sm" id="closeAdminBtn">Đóng</button>
+      </div>
 
-      <div class="admin-sec">
-        <label style="font-size:12px;color:var(--gold-bright);">Thông báo hệ thống</label>
-        <div style="display:flex;gap:8px;">
-          <input id="noticeInput" placeholder="Nhập thông báo..." style="margin:0;" />
-          <button class="btn btn-gold btn-sm" id="saveNoticeBtn">Lưu</button>
+      <div class="list-item">
+        <strong style="color:var(--emerald);display:block;margin-bottom:6px;">📣 Gửi tin nhắn tới TOÀN BỘ tài khoản</strong>
+        <input id="broadcastTitleInput" placeholder="Tiêu đề thông báo (VD: Phát quà Noel)" />
+        <textarea id="broadcastMsgInput" rows="3" placeholder="Nội dung gửi vào hộp thư của mọi tài khoản đã đăng ký..."></textarea>
+        <div class="row" style="justify-content:space-between;">
+          <span class="chip" id="broadcastTargetCount">Đích: 0 tài khoản</span>
+          <button class="btn btn-am btn-sm" id="sendBroadcastBtn" type="button">Gửi toàn bộ TK</button>
         </div>
       </div>
 
-      <div class="admin-sec">
-        <h4 style="margin:0 0 8px;color:var(--cyan);">🎵 Nhạc Nền Server (CHỈ CHẤP NHẬN .MP4)</h4>
+      <div class="list-item">
+        <strong style="color:var(--sky);display:block;margin-bottom:6px;">Thông báo đầu trang</strong>
+        <div class="row">
+          <input id="noticeInput" placeholder="Thông báo hệ thống..." style="margin:0;flex:1;" />
+          <button class="btn btn-em btn-sm" id="saveNoticeBtn">Lưu</button>
+        </div>
+      </div>
+
+      <div class="list-item">
+        <strong style="color:var(--emerald);display:block;margin-bottom:6px;">Nhạc nền server (chỉ .mp4)</strong>
         <input id="musicMp4File" type="file" accept=".mp4,video/mp4" />
-        <input id="musicMp4Url" placeholder="Link trực tiếp file .mp4 (https://.../nhac.mp4)" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-neon btn-sm" id="saveMusicBtn" type="button">Lưu nhạc .mp4 lên server</button>
-          <button class="btn btn-red btn-sm" id="clearMusicBtn" type="button">Xóa nhạc</button>
+        <input id="musicMp4Url" placeholder="https://.../nhac.mp4" />
+        <div class="row">
+          <button class="btn btn-em btn-sm" id="saveMusicBtn" type="button">Lưu .mp4</button>
+          <button class="btn btn-danger btn-sm" id="clearMusicBtn" type="button">Xóa</button>
         </div>
-        <div id="musicAdminStatus" style="font-size:12px;color:var(--muted);margin-top:6px;">Chỉ chấp nhận định dạng .mp4 (video/mp4).</div>
       </div>
 
-      <div class="admin-sec">
-        <h4 style="margin:0 0 8px;color:var(--gold-bright);">🖼️ Ảnh Chụp Màn Hình Danh Sách ACC (OCR v8)</h4>
-        <input id="ocrFileInput" type="file" accept="image/*" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <button class="btn btn-gold btn-sm" id="ocrScanBtn" type="button">Đọc ảnh</button>
-          <button class="btn btn-navy btn-sm" id="ocrCleanCheckBtn" type="button">Bỏ [CHECK]</button>
-          <button class="btn btn-navy btn-sm" id="ocrSwapAllBtn" type="button">Đảo TK↔MK</button>
-          <button class="btn btn-green btn-sm" id="ocrImportBtn" type="button">Nạp vào kho (stock)</button>
+      <div class="list-item">
+        <strong style="color:var(--amber);display:block;margin-bottom:6px;">Kho ACC & Xuất .txt</strong>
+        <div class="row">
+          <input id="stockSearchInput" placeholder="Tìm TK..." style="margin:0;flex:1;" />
+          <button class="btn btn-ghost btn-sm" id="exportStockBtn" type="button">Xuất .txt</button>
         </div>
-        <div id="ocrStatus" style="font-size:12px;color:var(--muted);margin-bottom:6px;">Chưa chọn ảnh chụp màn hình.</div>
-        <textarea id="ocrPreview" rows="6" placeholder="Kết quả tách TK|MK|OCR ảnh..."></textarea>
+        <div id="adminStockList" style="max-height:170px;overflow-y:auto;"></div>
       </div>
 
-      <div class="admin-sec">
-        <h4 style="margin:0 0 8px;color:var(--cyan);">📦 Kho ACC (Tìm, Xuất .txt & Xóa Nhanh)</h4>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input id="stockSearchInput" placeholder="Tìm theo tài khoản (tk)..." style="flex:1;min-width:180px;margin:0 0 8px;" />
-          <button class="btn btn-navy btn-sm" id="exportStockBtn" type="button" style="height:38px;">Xuất .txt</button>
-        </div>
-        <div id="adminStockList" style="max-height:180px;overflow-y:auto;"></div>
-      </div>
-
-      <div class="admin-sec">
-        <h4 style="margin:0 0 8px;color:var(--gold-bright);">👥 Quản Lý Người Dùng</h4>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <select id="lockDurationSelect" style="flex:1;min-width:180px;margin:0;">
-            <option value="15m">Khóa 15 phút</option>
-            <option value="1h">Khóa 1 giờ</option>
-            <option value="24h">Khóa 24 giờ (1 ngày)</option>
-            <option value="7d">Khóa 7 ngày</option>
-            <option value="forever">Khóa vĩnh viễn</option>
+      <div class="list-item">
+        <strong style="color:var(--emerald);display:block;margin-bottom:6px;">Người dùng & Khóa TK</strong>
+        <div class="row" style="margin-bottom:6px;">
+          <select id="lockDurationSelect" style="margin:0;max-width:190px;">
+            <option value="15m">15 phút</option><option value="1h">1 giờ</option>
+            <option value="24h">24 giờ</option><option value="7d">7 ngày</option><option value="forever">Vĩnh viễn</option>
           </select>
-          <input id="directMsgInput" placeholder="Nội dung tin nhắn riêng cho người dùng..." style="flex:2;min-width:220px;margin:0;" />
+          <input id="directMsgInput" placeholder="Tin nhắn riêng cho 1 user..." style="margin:0;flex:1;" />
         </div>
         <div id="adminUsersList"></div>
       </div>
 
-      <div class="admin-sec">
-        <h4 style="margin:0 0 6px;color:var(--gold-bright);">📥 Báo lỗi / Hỗ trợ (adminInbox)</h4>
+      <div class="list-item">
+        <strong style="color:var(--rose);display:block;margin-bottom:6px;">Báo lỗi (adminInbox)</strong>
         <div id="adminInboxList"></div>
       </div>
-    </div>
-  </div>
-
-  <button class="ai-fab" id="aiFab" title="Trợ lý AI">🤖</button>
-  <div class="ai-panel led-frame" id="aiPanel">
-    <div class="ai-head">
-      <div><strong style="color:var(--gold-bright);font-size:14px;">🤖 AI @TR</strong><span class="ai-role user" id="aiRoleBadge">Người dùng</span></div>
-      <div style="display:flex;gap:4px;">
-        <button class="btn btn-navy btn-sm" id="aiResetMemBtn" title="Xóa trí nhớ">↺</button>
-        <button class="btn btn-navy btn-sm" id="aiCloseBtn">✕</button>
-      </div>
-    </div>
-    <div class="ai-body" id="aiMessages"></div>
-    <div class="ai-quick" id="aiQuickActions"></div>
-    <div class="ai-foot">
-      <input id="aiInput" placeholder="Trò chuyện, xin link nhóm hoặc báo lỗi..." />
-      <button class="btn btn-gold btn-sm" id="aiSendBtn">Gửi</button>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getDatabase, ref, onValue, set, update, push, remove, runTransaction, get, serverTimestamp, onDisconnect
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, update, push, remove, runTransaction, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const ADMIN_EMAIL = "emcu123.com@gmail.com";
     const GROUP_LINK = "https://zalo.me/g/8iezazhp6fa862neidwh";
-    const AI_MEM_KEY = "tr_ai_memory_v8";
-    // Tùy chọn: gắn URL proxy backend (không nhúng API key trực tiếp ở client)
-    const AI_PROXY_URL = "";
+    const AI_MEM_KEY = "tr_ai_memory_bento_v1";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
@@ -443,495 +290,296 @@
     const db = getDatabase(app);
     const $ = (id) => document.getElementById(id);
 
-    // Core utilities
-    const sanitizeText = (input, maxLen = 500) => String(input ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+    const sanitizeText = (v, max = 500) => String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
     const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const debounce = (fn, wait = 150) => { let t = 0; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); }; };
+    const debounce = (fn, w = 140) => { let t = 0; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), w); }; };
+    const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 
-    function createActionGuard(cooldownMs = 800) {
+    function createActionGuard(cooldownMs = 1200) {
       let busy = false, lastAt = 0;
-      return async function run(fn) {
+      return async (fn) => {
         const now = Date.now();
-        if (busy || now - lastAt < cooldownMs) return { skipped: true };
+        if (busy || now - lastAt < cooldownMs) return;
         busy = true; lastAt = now;
-        try { return { ok: true, value: await fn() }; }
-        finally { busy = false; }
+        try { return await fn(); } finally { busy = false; }
       };
     }
 
     function cryptoRandInt(max) {
       if (max <= 1) return 0;
-      const buf = new Uint32Array(1), limit = Math.floor(0x100000000 / max) * max;
-      let x = 0; do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
-      return x % max;
+      const arr = new Uint32Array(1), limit = Math.floor(0x100000000 / max) * max;
+      let v = 0; do { crypto.getRandomValues(arr); v = arr[0]; } while (v >= limit);
+      return v % max;
     }
 
     async function sha256Short(s) {
       try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).slice(0, 6).map(x => x.toString(16).padStart(2, "0")).join(""); }
-      catch { return String(s).toLowerCase(); }
+      catch { return "id"; }
     }
 
-    function bindVisibilityLoop(drawFn) {
-      let rafId = 0;
-      const loop = () => { if (document.hidden) { rafId = 0; return; } drawFn(); rafId = requestAnimationFrame(loop); };
-      document.addEventListener("visibilitychange", () => { if (!document.hidden && !rafId) rafId = requestAnimationFrame(loop); });
-      rafId = requestAnimationFrame(loop);
-    }
-
-    function createMemoryEngine(storageKey, maxTurns = 36) {
-      let state = { userName: "", goal: "", lastTopic: "", msgCount: 0, turns: [] };
-      try { const r = JSON.parse(localStorage.getItem(storageKey) || "null"); if (r && Array.isArray(r.turns)) state = { ...state, ...r }; } catch {}
-      const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {} };
+    function createMemoryEngine(key, maxTurns = 30) {
+      let st = { userName: "", lastTopic: "", turns: [] };
+      try { const r = JSON.parse(localStorage.getItem(key) || "null"); if (r?.turns) st = { ...st, ...r }; } catch {}
+      const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch {} };
       return {
-        get: () => state,
-        pushTurn(who, text) { state.turns.push({ who, text, at: Date.now() }); if (state.turns.length > maxTurns) state.turns = state.turns.slice(-maxTurns); save(); },
-        setSlot(k, v) { state[k] = v; save(); },
-        reset() { state = { userName: "", goal: "", lastTopic: "", msgCount: 0, turns: [] }; save(); }
+        get: () => st,
+        pushTurn(who, text) { st.turns.push({ who, text, at: Date.now() }); if (st.turns.length > maxTurns) st.turns = st.turns.slice(-maxTurns); save(); },
+        setSlot(k, v) { st[k] = v; save(); },
+        reset() { st = { userName: "", lastTopic: "", turns: [] }; save(); }
       };
     }
 
-    let currentUser = null, isAdmin = false, stockMap = {}, todayClaimed = false, myLockUntil = 0;
-    let usersMap = {}, claimsTodayMap = {}, unsubs = [], serverMusicUrl = "", localBlobUrl = "";
-    let lastReportAt = 0, aiLastStockCount = null, sfxEnabled = true, toastTimer = 0;
+    let currentUser = null, isAdmin = false, stockMap = {}, usersMap = {}, claimsTodayMap = {}, unsubs = [];
+    let todayClaimed = false, myLockUntil = 0, serverMusicUrl = "", localBlobUrl = "", sfxEnabled = true, toastTimer = 0, lastReportAt = 0;
     const rollGuard = createActionGuard(1400);
-    const aiMem = createMemoryEngine(AI_MEM_KEY, 36);
+    const broadcastGuard = createActionGuard(5000);
+    const aiMem = createMemoryEngine(AI_MEM_KEY);
 
-    function showToast(msg) {
-      const box = $("toastBox"); box.textContent = msg; box.classList.remove("hidden");
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.add("hidden"), 2200);
-    }
-    async function copySafe(t) {
-      if (!t) return; playSfx("click");
-      try { await navigator.clipboard?.writeText(t); }
-      catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-      showToast("Đã sao chép!");
-    }
+    const showToast = (msg) => { const el = $("toastBox"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("hidden"), 2200); };
+    const isStrictMp4File = (f) => f && /\.mp4$/i.test(f.name || "") && ["video/mp4", ""].includes((f.type || "").toLowerCase());
+    const isStrictHttpsMp4 = (u) => { try { const x = new URL(String(u||"").trim()); return x.protocol === "https:" && /\.mp4($|\?)/i.test(x.pathname + x.search); } catch { return false; } };
+    const isLocked = (u) => !u ? false : u === -1 ? true : Date.now() < u;
+    const fmtLock = (u) => !u ? "OK" : u === -1 ? "Vĩnh viễn" : Date.now() >= u ? "Hết khóa" : new Date(u).toLocaleString("vi-VN");
 
-    // Hình nền hạt + lưới kết nối
+    // Canvas nền lưới nhẹ + pause khi ẩn tab
     (() => {
       const c = $("fxCanvas"), ctx = c.getContext("2d");
       if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      let w = 0, h = 0, particles = [];
-      const resize = () => {
-        w = c.width = innerWidth; h = c.height = innerHeight;
-        particles = Array.from({ length: Math.min(44, Math.floor((w * h) / 38000)) }, () => ({
-          x: Math.random() * w, y: Math.random() * h, r: 1.2 + Math.random() * 2,
-          vx: (Math.random() - 0.5) * 0.34, vy: -0.18 - Math.random() * 0.32,
-          hue: [188, 270, 345, 42][Math.floor(Math.random() * 4)]
-        }));
-      };
+      let w = 0, h = 0, pts = [], raf = 0;
+      const resize = () => { w = c.width = innerWidth; h = c.height = innerHeight; pts = Array.from({ length: 32 }, () => ({ x: Math.random()*w, y: Math.random()*h, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3 })); };
       resize(); addEventListener("resize", resize, { passive: true });
-      bindVisibilityLoop(() => {
+      const loop = () => {
+        if (document.hidden) { raf = 0; return; }
         ctx.clearRect(0, 0, w, h);
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx; p.y += p.vy;
-          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-          if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `hsla(${p.hue}, 95%, 68%, 0.68)`; ctx.fill();
-          for (let j = i + 1; j < particles.length; j++) {
-            const q = particles[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
-            if (d2 < 9200) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.strokeStyle = `rgba(34,211,238,${(1 - d2 / 9200) * 0.14})`; ctx.lineWidth = 0.8; ctx.stroke(); }
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i]; p.x = (p.x + p.vx + w) % w; p.y = (p.y + p.vy + h) % h;
+          ctx.fillStyle = "rgba(52,211,153,0.55)"; ctx.fillRect(p.x, p.y, 2, 2);
+          for (let j = i+1; j < pts.length; j++) {
+            const q = pts[j], d2 = (p.x-q.x)**2 + (p.y-q.y)**2;
+            if (d2 < 8500) { ctx.strokeStyle = `rgba(56,189,248,${(1-d2/8500)*0.12})`; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); }
           }
         }
-      });
+        raf = requestAnimationFrame(loop);
+      };
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && !raf) raf = requestAnimationFrame(loop); });
+      raf = requestAnimationFrame(loop);
     })();
 
     // Web Audio SFX
-    let sfxCtx = null;
+    let actx = null;
     function playSfx(type) {
       if (!sfxEnabled) return;
       try {
-        const AC = AudioContext || webkitAudioContext;
-        if (!sfxCtx) sfxCtx = new AC();
-        if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
-        const now = sfxCtx.currentTime, vol = Math.max(0.02, Number($("musicVol").value || 0.5) * 0.14);
-        if (type === "win") {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-            const o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
-            o.type = "sine"; o.frequency.setValueAtTime(f, now + idx * 0.08);
-            g.gain.setValueAtTime(vol, now + idx * 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
-            o.connect(g); g.connect(sfxCtx.destination); o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.25);
-          });
-          return;
-        }
-        const osc = sfxCtx.createOscillator(), gain = sfxCtx.createGain();
-        osc.connect(gain); gain.connect(sfxCtx.destination);
-        if (type === "tick") { osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); gain.gain.setValueAtTime(vol * 0.5, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045); osc.start(now); osc.stop(now + 0.05); }
-        else if (type === "warn") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(220, now); gain.gain.setValueAtTime(vol * 0.45, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16); osc.start(now); osc.stop(now + 0.17); }
-        else { osc.type = "sine"; osc.frequency.setValueAtTime(740, now); gain.gain.setValueAtTime(vol * 0.4, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06); osc.start(now); osc.stop(now + 0.065); }
+        const AC = AudioContext || webkitAudioContext; actx ||= new AC();
+        if (actx.state === "suspended") actx.resume().catch(() => {});
+        const now = actx.currentTime, vol = Math.max(0.02, Number($("musicVol").value || 0.5) * 0.12);
+        const notes = type === "win" ? [523,659,784,1046] : type === "warn" ? [210] : type === "tick" ? [520] : [740];
+        notes.forEach((f, i) => {
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type === "warn" ? "sawtooth" : "triangle";
+          o.frequency.setValueAtTime(f, now + i * 0.07);
+          g.gain.setValueAtTime(vol, now + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.18);
+          o.connect(g); g.connect(actx.destination); o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.2);
+        });
       } catch {}
     }
-    $("toggleSfxBtn").onclick = () => { sfxEnabled = !sfxEnabled; $("toggleSfxBtn").textContent = sfxEnabled ? "🔊 SFX" : "🔇 SFX"; showToast(sfxEnabled ? "Đã bật SFX" : "Đã tắt SFX"); };
+    $("toggleSfxBtn").onclick = () => { sfxEnabled = !sfxEnabled; $("toggleSfxBtn").textContent = sfxEnabled ? "🔊 SFX" : "🔇 SFX"; };
 
-    const syncNetBanner = () => $("netBanner").classList.toggle("hidden", navigator.onLine);
-    addEventListener("online", syncNetBanner); addEventListener("offline", syncNetBanner); syncNetBanner();
+    const syncNet = () => $("netBanner").classList.toggle("hidden", navigator.onLine);
+    addEventListener("online", syncNet); addEventListener("offline", syncNet); syncNet();
     addEventListener("keydown", (e) => { if (e.key === "Escape") { $("mailModal").classList.add("hidden"); $("adminModal").classList.add("hidden"); $("aiPanel").classList.remove("open"); } });
-
-    const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-    const isStrictMp4File = (f) => f && /\.mp4$/i.test(f.name || "") && ["video/mp4", ""].includes((f.type || "").toLowerCase());
-    const isStrictHttpsMp4 = (u) => { try { const x = new URL(String(u || "").trim()); return x.protocol === "https:" && /\.mp4($|\?)/i.test(x.pathname + x.search); } catch { return false; } };
 
     // Nhạc MP4 server
     const bgVideo = $("serverBgVideo");
     bgVideo.volume = Number($("musicVol").value || 0.5);
     $("musicVol").oninput = () => { bgVideo.volume = Number($("musicVol").value || 0.5); };
-    async function tryPlayServerMusic() { if (!bgVideo.src) return; try { await bgVideo.play(); $("toggleMusicBtn").textContent = "❚❚ Nhạc"; } catch { $("toggleMusicBtn").textContent = "▶ Nhạc"; } }
-    $("toggleMusicBtn").onclick = () => { if (!serverMusicUrl && !bgVideo.src) return showToast("Server chưa có nhạc .mp4"); if (bgVideo.paused) tryPlayServerMusic(); else { bgVideo.pause(); $("toggleMusicBtn").textContent = "▶ Nhạc"; } };
+    async function tryPlayMusic() { if (!bgVideo.src) return; try { await bgVideo.play(); $("toggleMusicBtn").textContent = "❚❚ Nhạc"; } catch { $("toggleMusicBtn").textContent = "▶ Nhạc"; } }
+    $("toggleMusicBtn").onclick = () => { if (!serverMusicUrl && !bgVideo.src) return showToast("Chưa có MP4"); if (bgVideo.paused) tryPlayMusic(); else { bgVideo.pause(); $("toggleMusicBtn").textContent = "▶ Nhạc"; } };
     $("musicMp4File").onchange = () => {
       const f = $("musicMp4File").files?.[0]; if (!f) return;
-      if (!isStrictMp4File(f)) { $("musicMp4File").value = ""; playSfx("warn"); return showToast("Chỉ chấp nhận file .mp4!"); }
+      if (!isStrictMp4File(f)) { $("musicMp4File").value = ""; return showToast("Chỉ chấp nhận .mp4"); }
       if (localBlobUrl) URL.revokeObjectURL(localBlobUrl);
-      localBlobUrl = URL.createObjectURL(f); bgVideo.src = localBlobUrl;
-      $("musicTitle").textContent = "Thử: " + f.name; $("musicAdminStatus").textContent = "✅ Đã duyệt .mp4. Dán link .mp4 trực tiếp để lưu server."; tryPlayServerMusic();
+      localBlobUrl = URL.createObjectURL(f); bgVideo.src = localBlobUrl; $("musicTitle").textContent = f.name; tryPlayMusic();
     };
     $("saveMusicBtn").onclick = async () => {
       if (!isAdmin) return;
-      const url = sanitizeText($("musicMp4Url").value, 400), file = $("musicMp4File").files?.[0];
-      if (file && !isStrictMp4File(file)) { playSfx("warn"); return showToast("Chỉ chấp nhận .mp4!"); }
-      if (!isStrictHttpsMp4(url)) { playSfx("warn"); return showToast("Cần link HTTPS .mp4"); }
-      await set(ref(db, "settings/bgMusic"), { url, name: sanitizeText(file?.name || url.split("/").pop()?.split("?")[0] || "bg.mp4", 120), format: "video/mp4", updatedAt: serverTimestamp() });
-      $("musicAdminStatus").textContent = "✅ Đã lưu nhạc .mp4 lên server!"; showToast("Đã lưu nhạc MP4");
+      const url = sanitizeText($("musicMp4Url").value, 400);
+      if (!isStrictHttpsMp4(url)) return showToast("Cần link HTTPS .mp4");
+      await set(ref(db, "settings/bgMusic"), { url, name: url.split("/").pop()?.split("?")[0] || "bg.mp4", format: "video/mp4", updatedAt: serverTimestamp() });
+      showToast("Đã lưu nhạc MP4");
     };
-    $("clearMusicBtn").onclick = async () => { if (isAdmin) { await remove(ref(db, "settings/bgMusic")); $("musicMp4Url").value = ""; $("musicAdminStatus").textContent = "Đã xóa nhạc nền server."; showToast("Đã xóa nhạc"); } };
+    $("clearMusicBtn").onclick = async () => { if (isAdmin) { await remove(ref(db, "settings/bgMusic")); showToast("Đã xóa nhạc"); } };
 
-    // Khóa & quay
-    const formatLockText = (u) => !u ? "Không bị khóa" : u === -1 ? "Khóa vĩnh viễn" : Date.now() >= u ? "Hết hạn khóa" : "Khóa đến " + new Date(u).toLocaleString("vi-VN");
-    const isCurrentlyLocked = (u) => !u ? false : u === -1 ? true : Date.now() < u;
-    function updateRandomButton() {
+    // Gửi tin nhắn tới TOÀN BỘ tài khoản (fan-out update)
+    $("sendBroadcastBtn").onclick = async () => {
+      if (!isAdmin) return;
+      const title = sanitizeText($("broadcastTitleInput").value, 80) || "Thông báo từ @TR";
+      const message = sanitizeText($("broadcastMsgInput").value, 500);
+      if (!message) return showToast("Nhập nội dung tin nhắn trước");
+      const uids = Object.keys(usersMap);
+      if (!uids.length) return showToast("Chưa có tài khoản nào trong danh sách");
+      if (!confirm(`Gửi tin nhắn này tới toàn bộ ${uids.length} tài khoản?`)) return;
+
+      await broadcastGuard(async () => {
+        const updates = {};
+        const batchId = `bc_${Date.now()}`;
+        for (const uid of uids) {
+          const msgKey = push(ref(db, `mailboxes/${uid}`)).key;
+          updates[`mailboxes/${uid}/${msgKey}`] = { from: ADMIN_EMAIL, broadcast: true, title, message, read: false, at: serverTimestamp() };
+        }
+        updates[`broadcasts/${batchId}`] = { title, message, recipientCount: uids.length, at: serverTimestamp() };
+        await update(ref(db), updates);
+        $("broadcastTitleInput").value = ""; $("broadcastMsgInput").value = "";
+        playSfx("win"); showToast(`Đã gửi tới ${uids.length} tài khoản`);
+      });
+    };
+
+    function updateRandomUI() {
       const count = Object.keys(stockMap).length;
-      $("stockCountText").textContent = `ACC còn lại trong kho: ${count}`;
-      $("quotaSub").textContent = isAdmin ? "Admin (@TR): Quay vĩnh viễn, không giới hạn số lần/ngày." : "Mỗi tài khoản Google được random 1 lần / ngày.";
-      if (!currentUser) { $("randomBtn").disabled = true; $("statusText").textContent = "Vui lòng đăng nhập Google."; return; }
-      if (!isAdmin && isCurrentlyLocked(myLockUntil)) { $("randomBtn").disabled = true; $("statusText").textContent = `Tài khoản bị khóa (${formatLockText(myLockUntil)}).`; return; }
-      if (!isAdmin && todayClaimed) { $("randomBtn").disabled = true; $("statusText").textContent = "Hôm nay bạn đã random 1 lần rồi."; }
-      else if (!count) { $("randomBtn").disabled = true; $("statusText").textContent = "Kho ACC hiện đã hết."; }
-      else { $("randomBtn").disabled = false; $("statusText").textContent = isAdmin ? "Sẵn sàng! Admin quay liên tục." : "Sẵn sàng! Bấm RANDOM."; }
+      $("stockCountText").textContent = `Kho: ${count}`;
+      $("quotaSub").textContent = isAdmin ? "Admin: quay không giới hạn." : "Mỗi tài khoản Google 1 lần / ngày.";
+      if (!currentUser) { $("randomBtn").disabled = true; $("statusText").textContent = "Hãy đăng nhập Google."; return; }
+      if (!isAdmin && isLocked(myLockUntil)) { $("randomBtn").disabled = true; $("statusText").textContent = `Bị khóa (${fmtLock(myLockUntil)})`; return; }
+      if (!isAdmin && todayClaimed) { $("randomBtn").disabled = true; $("statusText").textContent = "Hôm nay bạn đã nhận ACC."; }
+      else if (!count) { $("randomBtn").disabled = true; $("statusText").textContent = "Kho đã hết ACC."; }
+      else { $("randomBtn").disabled = false; $("statusText").textContent = "Sẵn sàng bấm RANDOM."; }
     }
 
-    // Kho stock & users
     function renderAdminStock() {
       if (!isAdmin) return;
-      const q = sanitizeText($("stockSearchInput").value, 80).toLowerCase();
-      const entries = Object.entries(stockMap).filter(([, v]) => !q || String(v.tk || "").toLowerCase().includes(q)).slice(0, 30);
-      $("adminStockList").innerHTML = entries.length ? entries.map(([id, v]) => `
-        <div class="user-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div style="overflow:hidden;text-overflow:ellipsis;"><strong>${escapeHtml(v.tk)}</strong> / <code>${escapeHtml(v.mk)}</code></div>
-          <button class="btn btn-red btn-sm" onclick="window.__delStock('${id}')">Xóa</button>
-        </div>`).join("") : `<div class="sub">Không có ACC khớp.</div>`;
+      const q = sanitizeText($("stockSearchInput").value, 60).toLowerCase();
+      const rows = Object.entries(stockMap).filter(([, v]) => !q || String(v.tk||"").toLowerCase().includes(q)).slice(0, 30);
+      $("adminStockList").innerHTML = rows.map(([id, v]) => `<div class="list-item row" style="justify-content:space-between;"><span><strong>${escapeHtml(v.tk)}</strong> / <code>${escapeHtml(v.mk)}</code></span><button class="btn btn-danger btn-sm" onclick="window.__delStock('${id}')">Xóa</button></div>`).join("") || `<div class="chip">Trống</div>`;
     }
     $("stockSearchInput").oninput = debounce(renderAdminStock, 140);
     $("exportStockBtn").onclick = () => {
       if (!isAdmin) return;
-      const blob = new Blob([Object.values(stockMap).map(v => `${v.tk}|${v.mk}|${v.note || ""}`).join("\n")], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = `stock-tr-${todayKey()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Đã xuất file .txt");
+      const blob = new Blob([Object.values(stockMap).map(v => `${v.tk}|${v.mk}|${v.note||""}`).join("\n")], { type: "text/plain;charset=utf-8" });
+      const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = `stock-${todayKey()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 900);
     };
-    window.__delStock = async (id) => { if (isAdmin) { await remove(ref(db, `stock/${id}`)); showToast("Đã xóa ACC"); } };
+    window.__delStock = async (id) => { if (isAdmin) { await remove(ref(db, `stock/${id}`)); showToast("Đã xóa"); } };
 
     function renderAdminUsers() {
       if (!isAdmin) return;
       const entries = Object.entries(usersMap);
-      $("adminUsersList").innerHTML = entries.length ? entries.map(([uid, u]) => {
-        const locked = isCurrentlyLocked(u.lockedUntil);
-        return `<div class="user-row">
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
-            <div><strong>${escapeHtml(u.name || u.email || uid)}</strong><div style="color:var(--muted);">${escapeHtml(u.email || "")}</div></div>
-            <div><span class="${u.online ? "pill-on" : "pill-off"}">${u.online ? "● ON" : "○ OFF"}</span> · <span>${claimsTodayMap[uid] ? "Đã quay hôm nay" : "Chưa quay"}</span> · <span class="${locked ? "pill-lock" : ""}">${escapeHtml(formatLockText(u.lockedUntil))}</span></div>
+      $("broadcastTargetCount").textContent = `Đích: ${entries.length} tài khoản`;
+      $("adminUsersList").innerHTML = entries.map(([uid, u]) => `
+        <div class="list-item">
+          <div class="row" style="justify-content:space-between;">
+            <div><strong>${escapeHtml(u.name || u.email || uid)}</strong> <span style="color:var(--muted);">${escapeHtml(u.email || "")}</span></div>
+            <span class="chip">${u.online ? "● ON" : "○ OFF"} · ${claimsTodayMap[uid] ? "Đã quay" : "Chưa"} · ${fmtLock(u.lockedUntil)}</span>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            <button class="btn btn-red btn-sm" onclick="window.__lockUser('${uid}')">Khóa TK</button>
-            <button class="btn btn-green btn-sm" onclick="window.__unlockUser('${uid}')">Mở khóa</button>
-            <button class="btn btn-gold btn-sm" onclick="window.__sendDirectMsg('${uid}')">Gửi tin nhắn riêng</button>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn btn-danger btn-sm" onclick="window.__lock('${uid}')">Khóa</button>
+            <button class="btn btn-em btn-sm" onclick="window.__unlock('${uid}')">Mở</button>
+            <button class="btn btn-am btn-sm" onclick="window.__dm('${uid}')">Nhắn riêng</button>
           </div>
-        </div>`;
-      }).join("") : `<div class="sub">Chưa có người dùng.</div>`;
+        </div>`).join("") || `<div class="chip">Chưa có user</div>`;
     }
-    window.__lockUser = async (uid) => { if (!isAdmin) return; const map = { "15m": 9e5, "1h": 36e5, "24h": 864e5, "7d": 6048e5 }, val = $("lockDurationSelect").value; await update(ref(db, `users/${uid}`), { lockedUntil: map[val] ? Date.now() + map[val] : -1 }); showToast("Đã khóa TK"); };
-    window.__unlockUser = async (uid) => { if (isAdmin) { await update(ref(db, `users/${uid}`), { lockedUntil: 0 }); showToast("Đã mở khóa"); } };
-    window.__sendDirectMsg = async (uid) => { if (!isAdmin) return; const msg = sanitizeText($("directMsgInput").value, 500); if (!msg) return showToast("Nhập nội dung trước"); await set(push(ref(db, `mailboxes/${uid}`)), { from: ADMIN_EMAIL, message: msg, read: false, at: serverTimestamp() }); $("directMsgInput").value = ""; showToast("Đã gửi tin nhắn riêng"); };
-
-    $("googleLoginBtn").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { playSfx("warn"); showToast("Đăng nhập lỗi: " + e.message); } };
-    $("logoutBtn").onclick = async () => { if (currentUser) await update(ref(db, `users/${currentUser.uid}`), { online: false, lastSeen: serverTimestamp() }).catch(() => {}); signOut(auth); };
+    window.__lock = async (uid) => { if (!isAdmin) return; const m = { "15m":9e5, "1h":36e5, "24h":864e5, "7d":6048e5 }, v = $("lockDurationSelect").value; await update(ref(db, `users/${uid}`), { lockedUntil: m[v] ? Date.now()+m[v] : -1 }); showToast("Đã khóa"); };
+    window.__unlock = async (uid) => { if (isAdmin) { await update(ref(db, `users/${uid}`), { lockedUntil: 0 }); showToast("Đã mở"); } };
+    window.__dm = async (uid) => { if (!isAdmin) return; const msg = sanitizeText($("directMsgInput").value, 400); if (!msg) return showToast("Nhập tin nhắn riêng"); await set(push(ref(db, `mailboxes/${uid}`)), { from: ADMIN_EMAIL, title: "Tin nhắn riêng", message: msg, read: false, at: serverTimestamp() }); $("directMsgInput").value = ""; showToast("Đã gửi"); };
 
     $("randomBtn").onclick = async () => {
-      if (!currentUser) return;
-      if (!isAdmin && (isCurrentlyLocked(myLockUntil) || todayClaimed)) return;
-      const keys = Object.keys(stockMap); if (!keys.length) return;
-
+      const keys = Object.keys(stockMap); if (!currentUser || !keys.length) return;
       await rollGuard(async () => {
-        $("randomBtn").disabled = true; playSfx("click");
-        $("diceBox").classList.add("rolling"); $("statusText").textContent = "Đang quay CSPRNG v8...";
-        const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
-        const timer = setInterval(() => { $("diceBox").textContent = faces[cryptoRandInt(faces.length)]; playSfx("tick"); }, 100);
-        await new Promise(r => setTimeout(r, 1200));
-        clearInterval(timer); $("diceBox").classList.remove("rolling");
-
-        const pickedKey = keys[cryptoRandInt(keys.length)];
-        let pickedAcc = null;
-        const tx = await runTransaction(ref(db, `stock/${pickedKey}`), (cur) => { if (!cur) return; pickedAcc = cur; return null; });
-        if (!tx.committed || !pickedAcc) { playSfx("warn"); $("statusText").textContent = "ACC vừa có người lấy, thử lại nhé!"; updateRandomButton(); return; }
-
-        const drawId = await sha256Short(`${currentUser.uid}-${Date.now()}-${pickedAcc.tk}`);
-        if (!isAdmin) { await set(ref(db, `claims/${todayKey()}/${currentUser.uid}`), { email: currentUser.email, tk: pickedAcc.tk, drawId, at: serverTimestamp() }); todayClaimed = true; }
-        await set(push(ref(db, `history/${currentUser.uid}`)), { tk: pickedAcc.tk, mk: pickedAcc.mk, note: pickedAcc.note || "", drawId, at: serverTimestamp() });
-
-        playSfx("win");
-        $("diceBox").textContent = "👑";
-        $("resTk").textContent = pickedAcc.tk; $("resMk").textContent = pickedAcc.mk;
-        $("resMeta").textContent = `Mã lượt: #${drawId}`; $("resNote").textContent = pickedAcc.note || "";
-        $("resultBox").classList.remove("hidden");
-        $("mainCard").classList.remove("jackpot"); void $("mainCard").offsetWidth; $("mainCard").classList.add("jackpot");
-        $("statusText").textContent = "Chúc mừng! Bạn đã nhận được ACC.";
-        updateRandomButton();
+        $("randomBtn").disabled = true; $("diceBox").classList.add("rolling");
+        const faces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+        const t = setInterval(() => { $("diceBox").textContent = faces[cryptoRandInt(6)]; playSfx("tick"); }, 100);
+        await new Promise(r => setTimeout(r, 1100)); clearInterval(t); $("diceBox").classList.remove("rolling");
+        const k = keys[cryptoRandInt(keys.length)]; let acc = null;
+        const tx = await runTransaction(ref(db, `stock/${k}`), (cur) => { if (!cur) return; acc = cur; return null; });
+        if (!tx.committed || !acc) { playSfx("warn"); $("statusText").textContent = "ACC vừa có người lấy."; updateRandomUI(); return; }
+        const drawId = await sha256Short(`${currentUser.uid}-${Date.now()}-${acc.tk}`);
+        if (!isAdmin) { await set(ref(db, `claims/${todayKey()}/${currentUser.uid}`), { email: currentUser.email, tk: acc.tk, drawId, at: serverTimestamp() }); todayClaimed = true; }
+        await set(push(ref(db, `history/${currentUser.uid}`)), { tk: acc.tk, mk: acc.mk, note: acc.note || "", drawId, at: serverTimestamp() });
+        playSfx("win"); $("diceBox").textContent = "👑";
+        $("resTk").textContent = acc.tk; $("resMk").textContent = acc.mk; $("resMeta").textContent = `Mã lượt: #${drawId}`; $("resNote").textContent = acc.note || "";
+        $("resultBox").classList.remove("hidden"); updateRandomUI();
       });
     };
 
-    $("copyTkBtn").onclick = () => copySafe($("resTk").textContent);
-    $("copyMkBtn").onclick = () => copySafe($("resMk").textContent);
+    const copyTxt = async (v) => { if (!v) return; try { await navigator.clipboard?.writeText(v); } catch {} showToast("Đã copy"); };
+    $("copyTkBtn").onclick = () => copyTxt($("resTk").textContent);
+    $("copyMkBtn").onclick = () => copyTxt($("resMk").textContent);
+    $("googleLoginBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => showToast(e.message));
+    $("logoutBtn").onclick = async () => { if (currentUser) await update(ref(db, `users/${currentUser.uid}`), { online: false, lastSeen: serverTimestamp() }).catch(() => {}); signOut(auth); };
     $("openMailBtn").onclick = () => $("mailModal").classList.remove("hidden");
     $("closeMailBtn").onclick = () => $("mailModal").classList.add("hidden");
     $("openAdminBtn").onclick = () => { if (isAdmin) $("adminModal").classList.remove("hidden"); };
     $("closeAdminBtn").onclick = () => $("adminModal").classList.add("hidden");
-    $("saveNoticeBtn").onclick = async () => { if (isAdmin) { await set(ref(db, "settings/siteNotice"), sanitizeText($("noticeInput").value, 240)); showToast("Đã lưu thông báo"); } };
+    $("saveNoticeBtn").onclick = async () => { if (isAdmin) { await set(ref(db, "settings/siteNotice"), sanitizeText($("noticeInput").value, 240)); showToast("Đã lưu"); } };
 
-    // OCR v8
-    let tesseractPromise = null;
-    const loadTesseract = () => window.Tesseract ? Promise.resolve(window.Tesseract) : (tesseractPromise ||= new Promise((res, rej) => {
-      const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-      s.onload = () => res(window.Tesseract); s.onerror = () => rej(new Error("Không tải được Tesseract OCR")); document.head.appendChild(s);
-    }));
-    function preprocessImage(file) {
-      return new Promise((resolve) => {
-        const url = URL.createObjectURL(file), img = new Image();
-        img.onload = () => {
-          const scale = img.width < 950 ? 1.85 : 1.0, canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height), d = imgData.data;
-          let sum = 0; for (let i = 0; i < d.length; i += 16) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const invert = (sum / (d.length / 16)) < 95;
-          for (let i = 0; i < d.length; i += 4) {
-            let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; if (invert) g = 255 - g;
-            const b = g > 158 ? 255 : Math.max(0, (g - 38) * 1.4); d[i] = d[i + 1] = d[i + 2] = b;
-          }
-          ctx.putImageData(imgData, 0, 0);
-          canvas.toBlob((blob) => { URL.revokeObjectURL(url); resolve(blob || file); }, "image/png");
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); }; img.src = url;
-      });
-    }
-    function scorePair(tk, mk) {
-      let s = 0;
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tk)) s += 4;
-      if (/[a-zA-Z]/.test(tk) && /\d/.test(tk)) s += 2;
-      if (/[a-zA-Z]/.test(mk) && /\d/.test(mk)) s += 2;
-      if (mk.length >= 6 && mk.length <= 24) s += 2;
-      return s;
-    }
-    function parseAccountsFromText(rawText) {
-      const text = String(rawText || "").replace(/\r\n?/g, "\n").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
-        .replace(/m[ậaầâă]t\s*kh[aẩăâu]+/gi, " mật khẩu ").replace(/\b(?:p[a@]ss(?:w[o0]rd)?|m\.?k\.?)\b/gi, " mật khẩu ")
-        .replace(/\s*(?:={1,2}>|-{1,2}>|→|»|>>|={2,}|—{2,}|_{3,}|[\[\]])\s*/g, " | ").replace(/\s*[;]\s*/g, "\n").replace(/\t+/g, " | ");
-      const lines = text.split("\n").map(l => l.replace(/^[\s•●▪◦\-*.,;]+/, "").trim()).filter(Boolean);
-      const NOISE_LINE = /^(?:shop|nick|acc\s*game|t[aă]ng\s*acc|nh[oó]m|zalo|facebook|tiktok|youtube|gi[aá]\s*r[eẻ]|c[oó]\s*r[aấ]t\s*nhi[eề]u|h[uư][oớ]ng\s*d[aẫ]n|l[uư]u\s*[yý]|xem\s*th[eê]m|b[iì]nh\s*lu[aậ]n|li[eê]n\s*h[eệ]|inbox)/i;
-      const JUNK = new Set(["id","tk","mk","pass","password","user","acc","nick","shop","free","vip","0đ","0d","mật","khẩu","mat","khau","nhom","nhóm","zalo","link"]);
-      const merged = [];
-      for (const line of lines) {
-        const prev = merged[merged.length - 1] || "";
-        const prevEnds = /(?:mật khẩu|\||:)\s*$/i.test(prev), shortTok = /^[a-zA-Z0-9@._\-!#$%&*]{3,32}$/.test(line);
-        const startsNew = /^(?:id|tk)\s*[:|]/i.test(line) || (line.includes("mật khẩu") && line.split(/\s+/).length >= 3);
-        if (prev && ((prevEnds && !startsNew) || (shortTok && prev.includes("mật khẩu") && !/mật khẩu\s*[:|]?\s*\S{3,}/i.test(prev)))) merged[merged.length - 1] = `${prev} ${line}`.replace(/\s+/g, " ").trim();
-        else merged.push(line);
-      }
-      const cleanTok = (t) => String(t || "").replace(/^[|,:;'"`()]+|[|,:;'"`()]+$/g, "").trim();
-      const isGood = (t, isPass = false) => t && t.length >= 3 && t.length <= 48 && !JUNK.has(t.toLowerCase()) && !/^[\W_]+$/.test(t) && !/^https?:\/\//i.test(t) && !/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]/i.test(t) && (isPass ? /[a-zA-Z0-9]/.test(t) : /^[a-zA-Z0-9@._\-+]+$/.test(t));
-      const out = [], seen = new Set();
-      for (const line of merged) {
-        if (NOISE_LINE.test(line) && !/mật khẩu/i.test(line) && !line.includes("@")) continue;
-        let tk = "", mk = "", note = "OCR ảnh";
-        const pIdx = line.search(/mật khẩu/i);
-        if (pIdx !== -1) {
-          const lt = line.slice(0, pIdx).replace(/^(?:id|tk|user|acc)\s*[:|]?\s*/i, "").split(/[\s|:/]+/).map(cleanTok).filter(t => isGood(t, false));
-          const rt = line.slice(pIdx).replace(/^mật khẩu\s*[:|]?\s*/i, "").split(/[\s|]+/).map(cleanTok).filter(t => isGood(t, true));
-          tk = lt.find(t => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) || lt[lt.length - 1] || ""; mk = rt[0] || "";
-        } else {
-          const toks = line.split(/[\s|:/]+/).map(cleanTok).filter(Boolean);
-          const eIdx = toks.findIndex(t => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t));
-          if (eIdx !== -1) { tk = toks[eIdx]; mk = toks.slice(eIdx + 1).find(t => isGood(t, true)) || ""; }
-          else { const valid = toks.filter(t => isGood(t, false)); for (let i = 0; i < valid.length - 1; i++) if (/\d/.test(valid[i] + valid[i + 1])) { tk = valid[i]; mk = valid[i + 1]; break; } }
-        }
-        if (tk.includes("@")) tk = tk.replace(/\s+/g, "").replace(/,@/g, "@");
-        if (!tk.includes("@") && mk.includes("@")) { [tk, mk] = [mk, tk]; note = "OCR ảnh (swap)"; }
-        if (!isGood(tk, false) || !isGood(mk, true) || tk.toLowerCase() === mk.toLowerCase() || !/[\d@._\-!#$%&*]/.test(tk + mk)) continue;
-        const key = tk.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
-        out.push(`${tk}|${mk}|${note}${scorePair(tk, mk) < 3 ? " [CHECK]" : ""}`);
-      }
-      return out;
-    }
-    $("ocrScanBtn").onclick = async () => {
-      const file = $("ocrFileInput").files?.[0]; if (!file) return showToast("Hãy chọn ảnh chụp màn hình");
-      try {
-        $("ocrStatus").textContent = "Đang tiền xử lý Canvas & OCR v8...";
-        const Tesseract = await loadTesseract(), processed = await preprocessImage(file);
-        let data; try { ({ data } = await Tesseract.recognize(processed, "vie+eng")); } catch { ({ data } = await Tesseract.recognize(processed, "eng")); }
-        const parsed = parseAccountsFromText(data.text);
-        $("ocrPreview").value = parsed.join("\n");
-        $("ocrStatus").textContent = parsed.length ? `Tách được ${parsed.length} ACC (${parsed.filter(x => x.includes("[CHECK]")).length} dòng [CHECK]).` : "Không tách được cặp TK|MK rõ ràng.";
-      } catch (e) { playSfx("warn"); $("ocrStatus").textContent = "Lỗi OCR: " + e.message; }
-    };
-    $("ocrCleanCheckBtn").onclick = () => { const lines = $("ocrPreview").value.split(/\r?\n/).filter(l => l.trim() && !l.includes("[CHECK]")); $("ocrPreview").value = lines.join("\n"); $("ocrStatus").textContent = `Còn ${lines.length} dòng sạch.`; };
-    $("ocrSwapAllBtn").onclick = () => { $("ocrPreview").value = $("ocrPreview").value.split(/\r?\n/).map(l => { const [tk, mk, ...r] = l.split("|").map(s => s.trim()); return (!tk || !mk) ? l : [mk, tk, ...r].join("|"); }).join("\n"); showToast("Đã đảo TK ↔ MK"); };
-    $("ocrImportBtn").onclick = async () => {
-      if (!isAdmin) return;
-      const lines = $("ocrPreview").value.split(/\r?\n/).map(l => sanitizeText(l, 160)).filter(Boolean); if (!lines.length) return showToast("Chưa có ACC để nạp");
-      const snap = await get(ref(db, "stock")), existing = new Set(Object.values(snap.val() || {}).map(x => String(x.tk || "").trim().toLowerCase()));
-      let added = 0, skipped = 0;
-      for (const line of lines) {
-        const [tk = "", mk = "", note = "OCR ảnh"] = line.split("|").map(s => s.trim());
-        if (!tk || !mk || tk.length > 64 || mk.length > 64 || existing.has(tk.toLowerCase())) { skipped++; continue; }
-        await set(push(ref(db, "stock")), { tk, mk, sig: await sha256Short(`${tk.toLowerCase()}|${mk}`), note: note.replace(/\s*\[CHECK\]/g, ""), createdAt: serverTimestamp() });
-        existing.add(tk.toLowerCase()); added++;
-      }
-      $("ocrStatus").textContent = `Đã nạp ${added} ACC mới, bỏ qua ${skipped} dòng.`; if (added > 0) $("ocrPreview").value = "";
-      playSfx("win"); showToast(`Đã nạp ${added} ACC`);
-    };
-
-    // AI v8 (proxy tùy chọn + bộ nhớ cục bộ)
-    const elPanel = $("aiPanel"), elBody = $("aiMessages");
-    function addAiMsg(text, who = "bot", persist = true) {
-      const div = document.createElement("div"); div.className = `ai-msg ${who}`; div.textContent = text;
-      elBody.appendChild(div); elBody.scrollTop = elBody.scrollHeight;
+    // AI cục bộ + báo lỗi riêng
+    const addBubble = (text, who, persist = true) => {
+      const d = document.createElement("div"); d.className = `bubble ${who}`; d.textContent = text;
+      $("aiMessages").appendChild(d); $("aiMessages").scrollTop = $("aiMessages").scrollHeight;
       if (persist) aiMem.pushTurn(who, text);
-    }
-    async function tryProxyAi(text) {
-      if (!AI_PROXY_URL) return null;
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6500);
-      try {
-        const res = await fetch(AI_PROXY_URL, {
-          method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
-          body: JSON.stringify({ message: text, context: { stockCount: Object.keys(stockMap).length, userName: aiMem.get().userName, history: aiMem.get().turns.slice(-6) } })
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        return sanitizeText(data?.reply || "", 600) || null;
-      } catch { return null; }
-      finally { clearTimeout(timer); }
-    }
-    function composeReplyV8(text, lower) {
-      const mem = aiMem.get();
-      mem.msgCount = (mem.msgCount || 0) + 1; aiMem.setSlot("msgCount", mem.msgCount);
-      const nm = text.match(/(?:mình là|tên mình là|gọi mình là|tớ là|em tên)\s+([a-zA-ZÀ-ỹ0-9_ ]{2,24})/i);
-      if (nm) { aiMem.setSlot("userName", sanitizeText(nm[1], 24)); return `Ghi nhớ rồi nhé ${aiMem.get().userName}!`; }
-      const goal = text.match(/(?:mục tiêu|đang tìm|muốn lấy)\s+([a-zA-ZÀ-ỹ0-9_ ,-]{3,40})/i);
-      if (goal) { aiMem.setSlot("goal", sanitizeText(goal[1], 40)); return `Đã lưu mục tiêu "${aiMem.get().goal}".`; }
-
-      const who = mem.userName || currentUser?.displayName?.split(" ").pop() || "bạn";
-      const stockCount = Object.keys(stockMap).length;
-      const delta = aiLastStockCount !== null && aiLastStockCount !== stockCount ? ` (vừa đổi ${aiLastStockCount} → ${stockCount})` : "";
-      aiLastStockCount = stockCount;
-
-      if (/(tên mình|tên tớ|nhớ mình|vừa nói|nãy hỏi|bao nhiêu câu|mục tiêu)/i.test(lower)) {
-        const prev = mem.turns.filter(t => t.who === "me").slice(-4, -1).map(t => `"${t.text}"`);
-        return `${mem.userName ? `Bạn là ${mem.userName}. ` : ""}${mem.goal ? `Mục tiêu: ${mem.goal}. ` : ""}Đã trao đổi ${mem.msgCount} lượt. ${prev.length ? `Gần nhất: ${prev.join(", ")}.` : ""}`;
-      }
-      if (/(bảo mật|an toàn|hack|lộ|csprng|random|mã lượt)/i.test(lower)) return `Quay dùng CSPRNG + transaction chống nhận trùng, mỗi lượt có mã đối soát; chat vui lưu cục bộ ở máy bạn.`;
-      if (/(tóm tắt|biến động|kho|còn bao nhiêu|số acc)/i.test(lower)) { aiMem.setSlot("lastTopic", "stock"); return `Kho hiện có ${stockCount} ACC${delta}. ${stockCount > 0 ? "Bấm RANDOM để thử vận." : "Vào nhóm Zalo hóng đợt nạp mới."}`; }
-      if (/(nhạc|mp4|âm thanh|sfx|tiếng)/i.test(lower)) { aiMem.setSlot("lastTopic", "music"); return serverMusicUrl ? `Đang phát ${$("musicTitle").textContent} (.mp4), SFX ${sfxEnabled ? "bật" : "tắt"}.` : "Server chưa có nhạc .mp4 nào."; }
-      if (/(khóa|lượt quay|mở khóa)/i.test(lower)) return isAdmin ? "Admin quay vĩnh viễn, không bị khóa." : isCurrentlyLocked(myLockUntil) ? `Nick đang khóa (${formatLockText(myLockUntil)}).` : todayClaimed ? "Hôm nay bạn đã hết lượt." : "Nick bình thường, còn lượt hôm nay.";
-      if (/^(chào|hi|hello|alo|ê)\b/i.test(lower)) return `Chào ${who}! Kho có ${stockCount} ACC${delta}. Cần link nhóm gõ 'link nhom', cần hỗ trợ thì báo rõ.`;
-      if (/(cảm ơn|thanks|ok|oke)/i.test(lower)) return `Không có gì đâu ${who}!`;
-      if (mem.lastTopic === "stock" && text.length <= 28) return `Kho hiện ${stockCount} ACC${delta}. Bạn muốn kiểm tra thêm gì không?`;
-      return `Mình nắm ý của ${who}: "${text}" (không lưu server). Xin link nhóm: 'link nhom'; lỗi/sửa web: báo rõ để gửi riêng cho admin.`;
-    }
-
-    function renderAiQuick() {
-      const cmds = isAdmin ? ["kiem tra he thong", "xem bao loi", "link nhom"] : ["link nhom", "bao loi: "];
-      $("aiQuickActions").innerHTML = cmds.map(c => `<button data-cmd="${c}">${c}</button>`).join("");
-      $("aiQuickActions").querySelectorAll("button").forEach(b => { b.onclick = () => { $("aiInput").value = b.dataset.cmd; if (!b.dataset.cmd.endsWith(": ")) handleAiSend(); else $("aiInput").focus(); }; });
-    }
-    async function handleAiSend() {
-      const text = sanitizeText($("aiInput").value, 600); if (!text) return;
-      $("aiInput").value = ""; addAiMsg(text, "me"); playSfx("click");
-      const lower = text.toLowerCase();
-      if (lower.includes("link nhom") || lower.includes("link nhóm") || lower === "nhom") return addAiMsg(`Link nhóm đây nhé 👉 ${GROUP_LINK}`, "bot");
-      if (isAdmin && lower.includes("kiem tra he thong")) {
-        const [s, i, u] = await Promise.all([get(ref(db, "stock")), get(ref(db, "adminInbox")), get(ref(db, "users"))]);
-        return addAiMsg(`Kho: ${Object.keys(s.val() || {}).length} | Users: ${Object.keys(u.val() || {}).length} | Lỗi: ${Object.keys(i.val() || {}).length}`, "bot");
-      }
-      if (isAdmin && lower.includes("xem bao loi")) {
-        const snap = await get(ref(db, "adminInbox")), items = Object.values(snap.val() || {}).reverse().slice(0, 8);
-        return addAiMsg(items.length ? items.map((m, i) => `${i + 1}. [${m.priority || "normal"}] ${m.fromName}: ${m.message}`).join("\n") : "Chưa có báo lỗi.", "bot");
-      }
-      if (/(^|\b)(bao loi|báo lỗi|ho tro|hỗ trợ|sua web|sửa web|loi he thong|lỗi hệ thống)\b/i.test(lower)) {
-        if (Date.now() - lastReportAt < 8000) return addAiMsg("Vui lòng đợi vài giây trước khi gửi báo lỗi tiếp.", "bot");
+    };
+    async function sendAi() {
+      const text = sanitizeText($("aiInput").value, 500); if (!text) return;
+      $("aiInput").value = ""; addBubble(text, "me");
+      const low = text.toLowerCase();
+      if (low.includes("link nhom") || low.includes("link nhóm")) return addBubble(`Nhóm Zalo: ${GROUP_LINK}`, "bot");
+      if (/(bao loi|báo lỗi|hỗ trợ|ho tro|sửa web|sua web)/i.test(low)) {
+        if (Date.now() - lastReportAt < 8000) return addBubble("Đợi vài giây rồi gửi báo lỗi tiếp nhé.", "bot");
         lastReportAt = Date.now();
-        const high = /(sập|crash|mất dữ liệu|không đăng nhập|hack|lỗi nặng)/i.test(lower);
-        await set(push(ref(db, "adminInbox")), { kind: "bug", priority: high ? "high" : "normal", fromName: currentUser?.displayName || currentUser?.email || "Khách", fromEmail: currentUser?.email || "unknown", site: "tr-acc-lq", message: text, read: false, at: serverTimestamp() });
-        return addAiMsg(`Đã gửi riêng vào adminInbox (${high ? "ưu tiên cao" : "bình thường"})!`, "bot");
+        await set(push(ref(db, "adminInbox")), { fromName: currentUser?.displayName || currentUser?.email || "Khách", fromEmail: currentUser?.email || "unknown", message: text, at: serverTimestamp() });
+        return addBubble("Đã gửi riêng vào adminInbox.", "bot");
       }
-      const remoteReply = await tryProxyAi(text);
-      addAiMsg(remoteReply || composeReplyV8(text, lower), "bot");
+      addBubble(`Kho hiện có ${Object.keys(stockMap).length} ACC. Bạn cần hỗ trợ gì thêm?`, "bot");
     }
+    $("aiFab").onclick = () => $("aiPanel").classList.toggle("open");
+    $("aiCloseBtn").onclick = () => $("aiPanel").classList.remove("open");
+    $("aiResetMemBtn").onclick = () => { aiMem.reset(); $("aiMessages").innerHTML = ""; addBubble("Đã xóa bộ nhớ AI.", "bot", false); };
+    $("aiSendBtn").onclick = sendAi;
+    $("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") sendAi(); });
+    aiMem.get().turns.forEach(t => addBubble(t.text, t.who, false));
 
-    $("aiFab").onclick = () => elPanel.classList.toggle("open");
-    $("aiCloseBtn").onclick = () => elPanel.classList.remove("open");
-    $("aiResetMemBtn").onclick = () => { aiMem.reset(); elBody.innerHTML = ""; addAiMsg("Đã xóa trí nhớ cục bộ.", "bot", false); };
-    $("aiSendBtn").onclick = handleAiSend;
-    $("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") handleAiSend(); });
-    const initTurns = aiMem.get().turns;
-    if (initTurns.length) initTurns.forEach(t => addAiMsg(t.text, t.who, false));
-    else addAiMsg("Chào bạn! AI @TR v8 đã sẵn sàng (bộ nhớ cục bộ + guard ổn định).", "bot", false);
-
-    onValue(ref(db, "settings/bgMusic"), snap => {
-      const m = snap.val();
-      if (m && isStrictHttpsMp4(m.url)) { serverMusicUrl = m.url; bgVideo.src = m.url; $("musicTitle").textContent = m.name || "Server MP4"; $("musicMp4Url").value = m.url; tryPlayServerMusic(); }
-      else { serverMusicUrl = ""; bgVideo.pause(); bgVideo.removeAttribute("src"); $("musicTitle").textContent = "Chưa có nhạc MP4"; $("toggleMusicBtn").textContent = "▶ Nhạc"; }
+    onValue(ref(db, "settings/bgMusic"), s => {
+      const m = s.val();
+      if (m && isStrictHttpsMp4(m.url)) { serverMusicUrl = m.url; bgVideo.src = m.url; $("musicTitle").textContent = m.name || "MP4"; $("musicMp4Url").value = m.url; tryPlayMusic(); }
+      else { serverMusicUrl = ""; bgVideo.pause(); bgVideo.removeAttribute("src"); $("musicTitle").textContent = "Chưa có MP4"; }
     });
 
     onAuthStateChanged(auth, async (user) => {
       unsubs.forEach(fn => fn()); unsubs = []; currentUser = user;
-      if (!user) { isAdmin = false; myLockUntil = 0; $("loginGate").classList.remove("hidden"); $("openAdminBtn").classList.add("hidden"); $("nickDisplay").textContent = "Nick: ..."; renderAiQuick(); updateRandomButton(); return; }
+      if (!user) { isAdmin = false; $("loginGate").classList.remove("hidden"); $("openAdminBtn").classList.add("hidden"); updateRandomUI(); return; }
       $("loginGate").classList.add("hidden");
       $("nickDisplay").textContent = "Nick: " + (user.displayName || user.email.split("@")[0]);
       isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
       $("openAdminBtn").classList.toggle("hidden", !isAdmin);
-      $("aiRoleBadge").textContent = isAdmin ? "Quản trị" : "Người dùng";
-      $("aiRoleBadge").className = `ai-role ${isAdmin ? "admin" : "user"}`;
-      renderAiQuick();
 
-      const userRef = ref(db, `users/${user.uid}`);
-      onDisconnect(userRef).update({ online: false, lastSeen: serverTimestamp() }).catch(() => {});
-      await update(userRef, { email: user.email || "", name: user.displayName || user.email?.split("@")[0] || "User", online: true, lastSeen: serverTimestamp() }).catch(() => {});
+      const uRef = ref(db, `users/${user.uid}`);
+      onDisconnect(uRef).update({ online: false, lastSeen: serverTimestamp() }).catch(() => {});
+      await update(uRef, { email: user.email || "", name: user.displayName || user.email?.split("@")[0] || "User", online: true, lastSeen: serverTimestamp() }).catch(() => {});
 
-      unsubs.push(onValue(ref(db, `users/${user.uid}/lockedUntil`), snap => { myLockUntil = snap.val() || 0; updateRandomButton(); }));
-      unsubs.push(onValue(ref(db, "settings/siteNotice"), snap => { if (snap.val()) { $("siteNoticeText").textContent = snap.val(); $("noticeInput").value = snap.val(); } }));
-      unsubs.push(onValue(ref(db, "stock"), snap => { stockMap = snap.val() || {}; updateRandomButton(); if (isAdmin) renderAdminStock(); }));
-      unsubs.push(onValue(ref(db, `claims/${todayKey()}/${user.uid}`), snap => { todayClaimed = !!snap.val(); updateRandomButton(); }));
-      unsubs.push(onValue(ref(db, `history/${user.uid}`), snap => {
-        const items = Object.values(snap.val() || {}).reverse().slice(0, 40);
-        $("historyList").innerHTML = items.map(h => `<div class="history-item"><strong>${escapeHtml(h.tk)}</strong> / <code>${escapeHtml(h.mk)}</code>${h.drawId ? ` <span style="color:var(--cyan);font-size:11px;">#${escapeHtml(h.drawId)}</span>` : ""}${h.note ? ` — ${escapeHtml(h.note)}` : ""}</div>`).join("") || `<div class="sub">Chưa có lịch sử.</div>`;
+      unsubs.push(onValue(ref(db, `users/${user.uid}/lockedUntil`), s => { myLockUntil = s.val() || 0; updateRandomUI(); }));
+      unsubs.push(onValue(ref(db, "settings/siteNotice"), s => { if (s.val()) { $("siteNoticeText").textContent = s.val(); $("noticeInput").value = s.val(); } }));
+      unsubs.push(onValue(ref(db, "stock"), s => { stockMap = s.val() || {}; updateRandomUI(); if (isAdmin) renderAdminStock(); }));
+      unsubs.push(onValue(ref(db, `claims/${todayKey()}/${user.uid}`), s => { todayClaimed = !!s.val(); updateRandomUI(); }));
+      unsubs.push(onValue(ref(db, `history/${user.uid}`), s => {
+        const items = Object.values(s.val() || {}).reverse().slice(0, 30);
+        $("historyList").innerHTML = items.map(h => `<div class="list-item"><strong>${escapeHtml(h.tk)}</strong> / <code>${escapeHtml(h.mk)}</code>${h.drawId ? ` · #${escapeHtml(h.drawId)}` : ""}</div>`).join("") || `<div class="chip">Chưa có lịch sử</div>`;
       }));
-      unsubs.push(onValue(ref(db, `mailboxes/${user.uid}`), snap => {
-        const items = Object.values(snap.val() || {}).reverse().slice(0, 40);
+      unsubs.push(onValue(ref(db, `mailboxes/${user.uid}`), s => {
+        const items = Object.values(s.val() || {}).reverse().slice(0, 40);
         const unread = items.filter(m => !m.read).length;
-        $("mailBadge").textContent = unread; $("mailBadge").classList.toggle("hidden", unread === 0);
-        $("mailList").innerHTML = items.map(m => `<div class="history-item">${escapeHtml(m.message || m.text || "")}</div>`).join("") || `<div class="sub">Hộp thư trống.</div>`;
+        $("mailBadge").textContent = unread;
+        $("mailList").innerHTML = items.map(m => `<div class="list-item"><strong>${escapeHtml(m.title || (m.broadcast ? "Thông báo toàn hệ thống" : "Tin nhắn"))}</strong><div style="margin-top:4px;">${escapeHtml(m.message || m.text || "")}</div></div>`).join("") || `<div class="chip">Hộp thư trống</div>`;
       }));
       if (isAdmin) {
         renderAdminStock();
-        unsubs.push(onValue(ref(db, "users"), snap => { usersMap = snap.val() || {}; renderAdminUsers(); }));
-        unsubs.push(onValue(ref(db, `claims/${todayKey()}`), snap => { claimsTodayMap = snap.val() || {}; renderAdminUsers(); }));
-        unsubs.push(onValue(ref(db, "adminInbox"), snap => {
-          const items = Object.entries(snap.val() || {}).reverse().slice(0, 40);
-          $("adminInboxList").innerHTML = items.map(([id, m]) => `<div class="history-item"><div><strong>${escapeHtml(m.fromName || m.fromEmail || "User")}</strong> [${escapeHtml(m.priority || "normal")}]</div><div style="margin:4px 0;">${escapeHtml(m.message || "")}</div><button class="btn btn-navy btn-sm" onclick="window.__delInbox('${id}')">Xóa</button></div>`).join("") || `<div class="sub">Chưa có báo lỗi.</div>`;
+        unsubs.push(onValue(ref(db, "users"), s => { usersMap = s.val() || {}; renderAdminUsers(); }));
+        unsubs.push(onValue(ref(db, `claims/${todayKey()}`), s => { claimsTodayMap = s.val() || {}; renderAdminUsers(); }));
+        unsubs.push(onValue(ref(db, "adminInbox"), s => {
+          const items = Object.entries(s.val() || {}).reverse().slice(0, 30);
+          $("adminInboxList").innerHTML = items.map(([id, m]) => `<div class="list-item"><strong>${escapeHtml(m.fromName || m.fromEmail)}</strong>: ${escapeHtml(m.message)} <button class="btn btn-ghost btn-sm" onclick="window.__delInbox('${id}')">Xóa</button></div>`).join("") || `<div class="chip">Không có lỗi</div>`;
         }));
       }
     });
-    window.__delInbox = async (id) => { if (isAdmin) { await remove(ref(db, `adminInbox/${id}`)); showToast("Đã xóa báo lỗi"); } };
+    window.__delInbox = async (id) => { if (isAdmin) { await remove(ref(db, `adminInbox/${id}`)); showToast("Đã xóa"); } };
   </script>
 </body>
 </html>
