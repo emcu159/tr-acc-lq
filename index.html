@@ -300,7 +300,7 @@
           <button class="btn btn-green btn-sm" id="ocrImportBtn" type="button">Nạp vào kho (stock)</button>
         </div>
         <div id="ocrStatus" style="font-size:12px;color:var(--muted);margin-bottom:6px;">Chưa chọn ảnh chụp màn hình.</div>
-        <textarea id="ocrPreview" rows="5" placeholder="Kết quả tách TK|MK|ghi chú (sửa lại nếu OCR đọc nhầm trước khi nạp)..."></textarea>
+        <textarea id="ocrPreview" rows="6" placeholder="Kết quả tách TK|MK|ghi chú (sửa lại nếu OCR đọc nhầm trước khi nạp)..."></textarea>
       </div>
 
       <div class="admin-sec">
@@ -584,7 +584,7 @@
       alert("Đã lưu thông báo!");
     };
 
-    // OCR ảnh chụp màn hình
+    // OCR ảnh chụp màn hình thông minh (hỗ trợ "- ID: ... => Mật khẩu: ..." & gộp dòng rớt MK)
     let tesseractPromise = null;
     function loadTesseract() {
       if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -601,10 +601,44 @@
     }
 
     function parseAccountsFromText(rawText) {
-      const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rawLines = String(rawText || "")
+        .split(/\r?\n/)
+        .map(l => l.replace(/^[\s•●▪◦|]+/, "").trim())
+        .filter(Boolean);
+
+      const merged = [];
+      for (const line of rawLines) {
+        if (/^(?:[-*]\s*)?ID\s*[:：]/i.test(line)) {
+          merged.push(line);
+        } else if (
+          merged.length &&
+          (/(=>|->|=>|m[ậa]t\s*kh[aẩ]u|mk|pass)\s*[:：]?\s*$/i.test(merged[merged.length - 1]) ||
+           !/m[ậa]t\s*kh[aẩ]u|mk|pass/i.test(merged[merged.length - 1])) &&
+          !/^(t[aă]ng\s*acc|c[oó]\s*r[aấ]t\s*nhi[eề]u\s*nh[oó]m|nh[oó]m\s*zalo)/i.test(line)
+        ) {
+          merged[merged.length - 1] += " " + line;
+        } else {
+          merged.push(line);
+        }
+      }
+
       const out = [];
-      for (const line of lines) {
-        const clean = line.replace(/^\d+[\.)\-:]\s*/, "");
+      for (const line of merged) {
+        const idPassMatch = line.match(
+          /(?:^|[\s\-*])ID\s*[:：]\s*(.+?)\s*(?:=|=>|->|→|»|>>)\s*(?:m[ậa]t\s*kh[aẩ]u|mk|pass(?:word)?)\s*[:：]\s*([^\s]+(?:\s+[^\s]+)?)/i
+        );
+        if (idPassMatch) {
+          const tk = idPassMatch[1].trim();
+          const mk = idPassMatch[2].trim().split(/\s+/)[0];
+          if (tk && mk) {
+            out.push(`${tk}|${mk}|OCR ảnh`);
+            continue;
+          }
+        }
+
+        const clean = line.replace(/^\d+[\.)\-:]\s*/, "").replace(/^[-*]\s*/, "");
+        if (/^(t[aă]ng\s*acc|c[oó]\s*r[aấ]t\s*nhi[eề]u)/i.test(clean)) continue;
+
         const parts = clean.split(/\s*(?:\||:|\/|\t| - )\s*/).filter(Boolean);
         let tk = "", mk = "", note = "OCR ảnh";
         if (parts.length >= 2) {
@@ -614,10 +648,11 @@
           const sp = clean.split(/\s+/);
           if (sp.length >= 2) { tk = sp[0]; mk = sp[1]; }
         }
-        tk = tk.replace(/^(tk|user|acc|tài khoản)[:=\s-]*/i, "").trim();
-        mk = mk.replace(/^(mk|pass|password|mật khẩu)[:=\s-]*/i, "").trim();
-        if (tk && mk) out.push(`${tk}|${mk}|${note}`);
+        tk = tk.replace(/^(id|tk|user|acc|tài khoản)[:=\s-]*/i, "").trim();
+        mk = mk.replace(/^(m[ậa]t\s*kh[aẩ]u|mk|pass|password)[:=\s-]*/i, "").trim();
+        if (tk && mk && !mk.includes("=>")) out.push(`${tk}|${mk}|${note}`);
       }
+
       return [...new Set(out)];
     }
 
@@ -627,7 +662,12 @@
       try {
         $("ocrStatus").textContent = "Đang đọc ảnh chụp màn hình...";
         const Tesseract = await loadTesseract();
-        const { data } = await Tesseract.recognize(file, "eng");
+        let data;
+        try {
+          ({ data } = await Tesseract.recognize(file, "vie+eng"));
+        } catch {
+          ({ data } = await Tesseract.recognize(file, "eng"));
+        }
         const parsed = parseAccountsFromText(data.text);
         $("ocrPreview").value = parsed.join("\n");
         $("ocrStatus").textContent = `Tách được ${parsed.length} ACC. Kiểm tra rồi bấm Nạp vào kho.`;
