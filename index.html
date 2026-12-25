@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop random acc ut</title>
+  <title>Tề Thiên Random ACC - Web Shop</title>
   <style>
     :root {
       --royal-blue: #0b2545;
@@ -82,6 +82,7 @@
     .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark)); color: var(--royal-deep); }
     .btn-navy { background: var(--royal-blue-2); color: var(--gold-bright); border: 1px solid rgba(255, 209, 102, 0.5); }
     .btn-green { background: #22c55e; color: #061529; }
+    .btn-red { background: #dc2626; color: #fff; }
     .btn-google { width: 100%; background: #fff; color: #0f172a; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
 
@@ -151,20 +152,28 @@
       background: rgba(3, 10, 22, 0.82); backdrop-filter: blur(5px);
     }
     .modal-box {
-      width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
       background: var(--panel); border: 2px solid var(--gold); border-radius: 20px; padding: 18px;
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h3 { margin: 0; color: var(--gold); }
-    input, textarea {
+    input, textarea, select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid rgba(255, 209, 102, 0.45);
       background: var(--royal-deep); color: var(--text); font-size: 14px; margin-bottom: 8px;
     }
-    .ocr-box {
+    .ocr-box, .admin-sec {
       margin-top: 12px; padding: 12px; border-radius: 14px;
       border: 1.5px solid var(--gold); background: rgba(6, 21, 41, 0.92);
     }
+    .user-row {
+      padding: 10px 12px; border-radius: 12px; margin-top: 8px;
+      background: rgba(11, 37, 69, 0.85); border: 1px solid rgba(255, 209, 102, 0.35);
+      font-size: 12.5px;
+    }
+    .pill-on { color: #4ade80; font-weight: 800; }
+    .pill-off { color: #94a3b8; font-weight: 800; }
+    .pill-lock { color: #f87171; font-weight: 800; }
 
     /* Widget AI */
     .ai-fab {
@@ -213,7 +222,7 @@
   <!-- TOPBAR -->
   <header class="topbar">
     <div class="top-left">
-      <span class="brand">👑 SHOP @TR</span>
+      <span class="brand">👑 TỀ THIÊN SHOP</span>
       <button class="btn btn-gold btn-sm hidden" id="openAdminBtn">Quản trị</button>
     </div>
     <div class="top-right">
@@ -227,13 +236,13 @@
 
   <main class="wrap">
     <div class="notice">
-      <span id="siteNoticeText">Chào mừng bạn đến với Shop @tr LQ Random ACC!</span>
+      <span id="siteNoticeText">Chào mừng bạn đến với Tề Thiên Random ACC!</span>
       <a href="https://zalo.me/g/8iezazhp6fa862neidwh" target="_blank" rel="noopener noreferrer">Vào nhóm Zalo ↗</a>
     </div>
 
     <section class="card">
       <h1 class="title">RANDOM ACC LIÊN QUÂN</h1>
-      <p class="sub">Mỗi tài khoản được nhận 1 lần / ngày.</p>
+      <p class="sub" id="quotaSub">Mỗi tài khoản Google được random 1 lần / ngày.</p>
       <div class="stock-pill" id="stockCountText">ACC còn lại trong kho: ...</div>
 
       <div class="dice-stage">
@@ -250,7 +259,7 @@
       </div>
 
       <div class="history-card">
-        <h3 style="margin:0;color:var(--gold-bright);">📜 Lịch sử nhận acc của bạn</h3>
+        <h3 style="margin:0;color:var(--gold-bright);">📜 Lịch sử random của bạn</h3>
         <div id="historyList"></div>
       </div>
     </section>
@@ -260,7 +269,7 @@
   <div class="modal hidden" id="mailModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>✉️ Thư quản trị</h3>
+        <h3>✉️ Hộp Thư</h3>
         <button class="btn btn-navy btn-sm" id="closeMailBtn">Đóng</button>
       </div>
       <div id="mailList"></div>
@@ -275,25 +284,44 @@
         <button class="btn btn-navy btn-sm" id="closeAdminBtn">Đóng</button>
       </div>
 
-      <label style="font-size:12px;color:var(--gold-bright);">Thông báo hệ thống</label>
-      <div style="display:flex;gap:8px;">
-        <input id="noticeInput" placeholder="Nhập thông báo..." style="margin:0;" />
-        <button class="btn btn-gold btn-sm" id="saveNoticeBtn">Lưu</button>
+      <div class="admin-sec">
+        <label style="font-size:12px;color:var(--gold-bright);">Thông báo hệ thống</label>
+        <div style="display:flex;gap:8px;">
+          <input id="noticeInput" placeholder="Nhập thông báo..." style="margin:0;" />
+          <button class="btn btn-gold btn-sm" id="saveNoticeBtn">Lưu</button>
+        </div>
       </div>
 
       <div class="ocr-box">
-        <h4 style="margin:0 0 8px;color:var(--gold-bright);">📷 Chụp / Chọn Ảnh Danh Sách ACC (OCR Nạp Kho)</h4>
-        <input id="ocrFileInput" type="file" accept="image/*" capture="environment" />
+        <h4 style="margin:0 0 8px;color:var(--gold-bright);">🖼️ Tải Ảnh Chụp Màn Hình Danh Sách ACC (OCR Nạp Kho)</h4>
+        <input id="ocrFileInput" type="file" accept="image/*" />
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <button class="btn btn-gold btn-sm" id="ocrScanBtn" type="button">Đọc ảnh</button>
           <button class="btn btn-green btn-sm" id="ocrImportBtn" type="button">Nạp vào kho (stock)</button>
         </div>
-        <div id="ocrStatus" style="font-size:12px;color:var(--muted);margin-bottom:6px;">Chưa chọn ảnh.</div>
+        <div id="ocrStatus" style="font-size:12px;color:var(--muted);margin-bottom:6px;">Chưa chọn ảnh chụp màn hình.</div>
         <textarea id="ocrPreview" rows="5" placeholder="Kết quả tách TK|MK|ghi chú (sửa lại nếu OCR đọc nhầm trước khi nạp)..."></textarea>
       </div>
 
-      <h4 style="margin:14px 0 6px;color:var(--gold-bright);">📥 Báo lỗi / Hỗ trợ từ người dùng (adminInbox)</h4>
-      <div id="adminInboxList"></div>
+      <div class="admin-sec">
+        <h4 style="margin:0 0 8px;color:var(--gold-bright);">👥 Quản Lý Người Dùng (On/Off, Khóa/Mở TK, Gửi Tin Nhắn Riêng)</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <select id="lockDurationSelect" style="flex:1;min-width:180px;margin:0;">
+            <option value="15m">Khóa 15 phút</option>
+            <option value="1h">Khóa 1 giờ</option>
+            <option value="24h">Khóa 24 giờ (1 ngày)</option>
+            <option value="7d">Khóa 7 ngày</option>
+            <option value="forever">Khóa vĩnh viễn</option>
+          </select>
+          <input id="directMsgInput" placeholder="Nội dung tin nhắn riêng cho người dùng..." style="flex:2;min-width:220px;margin:0;" />
+        </div>
+        <div id="adminUsersList"></div>
+      </div>
+
+      <div class="admin-sec">
+        <h4 style="margin:0 0 6px;color:var(--gold-bright);">📥 Báo lỗi / Hỗ trợ từ người dùng (adminInbox)</h4>
+        <div id="adminInboxList"></div>
+      </div>
     </div>
   </div>
 
@@ -319,7 +347,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getDatabase, ref, onValue, set, push, remove, runTransaction, get, serverTimestamp
+      getDatabase, ref, onValue, set, update, push, remove, runTransaction, get, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const ADMIN_EMAIL = "emcu123.com@gmail.com";
@@ -345,6 +373,9 @@
     let isAdmin = false;
     let stockMap = {};
     let todayClaimed = false;
+    let myLockUntil = 0;
+    let usersMap = {};
+    let claimsTodayMap = {};
     let unsubs = [];
 
     function todayKey() {
@@ -358,15 +389,37 @@
       }[s]));
     }
 
+    function formatLockText(until) {
+      if (!until) return "Không bị khóa";
+      if (until === -1) return "Khóa vĩnh viễn";
+      if (Date.now() >= until) return "Hết hạn khóa";
+      return "Khóa đến " + new Date(until).toLocaleString("vi-VN");
+    }
+
+    function isCurrentlyLocked(until) {
+      if (!until) return false;
+      if (until === -1) return true;
+      return Date.now() < until;
+    }
+
     function updateRandomButton() {
       const count = Object.keys(stockMap).length;
       $("stockCountText").textContent = `ACC còn lại trong kho: ${count}`;
+      $("quotaSub").textContent = isAdmin
+        ? "Tài khoản quản trị: Quay vĩnh viễn, không giới hạn số lần/ngày."
+        : "Mỗi tài khoản Google được random 1 lần / ngày.";
+
       if (!currentUser) {
         $("randomBtn").disabled = true;
         $("statusText").textContent = "Vui lòng đăng nhập Google.";
         return;
       }
-      if (todayClaimed) {
+      if (!isAdmin && isCurrentlyLocked(myLockUntil)) {
+        $("randomBtn").disabled = true;
+        $("statusText").textContent = `Tài khoản của bạn đang bị khóa (${formatLockText(myLockUntil)}).`;
+        return;
+      }
+      if (!isAdmin && todayClaimed) {
         $("randomBtn").disabled = true;
         $("statusText").textContent = "Hôm nay bạn đã random 1 lần rồi. Quay lại vào ngày mai!";
       } else if (count === 0) {
@@ -374,18 +427,94 @@
         $("statusText").textContent = "Kho ACC hiện đã hết.";
       } else {
         $("randomBtn").disabled = false;
-        $("statusText").textContent = "Sẵn sàng! Bấm RANDOM để lắc xúc xắc.";
+        $("statusText").textContent = isAdmin
+          ? "Sẵn sàng! Admin có thể quay liên tục."
+          : "Sẵn sàng! Bấm RANDOM để lắc xúc xắc.";
       }
     }
+
+    function renderAdminUsers() {
+      if (!isAdmin) return;
+      const entries = Object.entries(usersMap);
+      if (!entries.length) {
+        $("adminUsersList").innerHTML = `<div class="sub">Chưa có người dùng nào.</div>`;
+        return;
+      }
+      $("adminUsersList").innerHTML = entries.map(([uid, u]) => {
+        const isOnline = !!u.online;
+        const claimed = !!claimsTodayMap[uid];
+        const locked = isCurrentlyLocked(u.lockedUntil);
+        return `
+          <div class="user-row">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div>
+                <strong>${escapeHtml(u.name || u.email || uid)}</strong>
+                <div style="color:var(--muted);">${escapeHtml(u.email || "")}</div>
+              </div>
+              <div>
+                <span class="${isOnline ? "pill-on" : "pill-off"}">${isOnline ? "● ON" : "○ OFF"}</span>
+                · <span>${claimed ? "Đã quay hôm nay" : "Chưa quay"}</span>
+                · <span class="${locked ? "pill-lock" : ""}">${escapeHtml(formatLockText(u.lockedUntil))}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-red btn-sm" onclick="window.__lockUser('${uid}')">Khóa TK</button>
+              <button class="btn btn-green btn-sm" onclick="window.__unlockUser('${uid}')">Mở khóa</button>
+              <button class="btn btn-gold btn-sm" onclick="window.__sendDirectMsg('${uid}')">Gửi tin nhắn riêng</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.__lockUser = async (uid) => {
+      if (!isAdmin) return;
+      const val = $("lockDurationSelect").value;
+      const now = Date.now();
+      let until = -1;
+      if (val === "15m") until = now + 15 * 60 * 1000;
+      else if (val === "1h") until = now + 60 * 60 * 1000;
+      else if (val === "24h") until = now + 24 * 60 * 60 * 1000;
+      else if (val === "7d") until = now + 7 * 24 * 60 * 60 * 1000;
+      await update(ref(db, `users/${uid}`), { lockedUntil: until });
+      alert("Đã khóa tài khoản theo lựa chọn.");
+    };
+
+    window.__unlockUser = async (uid) => {
+      if (!isAdmin) return;
+      await update(ref(db, `users/${uid}`), { lockedUntil: 0 });
+      alert("Đã mở khóa tài khoản.");
+    };
+
+    window.__sendDirectMsg = async (uid) => {
+      if (!isAdmin) return;
+      const msg = $("directMsgInput").value.trim();
+      if (!msg) return alert("Nhập nội dung tin nhắn riêng ở ô phía trên trước.");
+      await set(push(ref(db, `mailboxes/${uid}`)), {
+        from: ADMIN_EMAIL,
+        message: msg,
+        read: false,
+        at: serverTimestamp()
+      });
+      $("directMsgInput").value = "";
+      alert("Đã gửi tin nhắn riêng!");
+    };
 
     $("googleLoginBtn").onclick = async () => {
       try { await signInWithPopup(auth, new GoogleAuthProvider()); }
       catch (e) { alert("Đăng nhập lỗi: " + e.message); }
     };
-    $("logoutBtn").onclick = () => signOut(auth);
+    $("logoutBtn").onclick = async () => {
+      if (currentUser) {
+        await update(ref(db, `users/${currentUser.uid}`), { online: false, lastSeen: serverTimestamp() }).catch(() => {});
+      }
+      signOut(auth);
+    };
 
     $("randomBtn").onclick = async () => {
-      if (!currentUser || todayClaimed) return;
+      if (!currentUser) return;
+      if (!isAdmin && isCurrentlyLocked(myLockUntil)) return;
+      if (!isAdmin && todayClaimed) return;
       const keys = Object.keys(stockMap);
       if (!keys.length) return;
 
@@ -398,15 +527,13 @@
         $("diceBox").textContent = faces[Math.floor(Math.random() * faces.length)];
       }, 110);
 
-      await new Promise(r => setTimeout(r, 1500));
+      await new Promise(r => setTimeout(r, 1400));
       clearInterval(timer);
       $("diceBox").classList.remove("rolling");
 
       const pickedKey = keys[Math.floor(Math.random() * keys.length)];
-      const stockRef = ref(db, `stock/${pickedKey}`);
       let pickedAcc = null;
-
-      const tx = await runTransaction(stockRef, (cur) => {
+      const tx = await runTransaction(ref(db, `stock/${pickedKey}`), (cur) => {
         if (!cur) return;
         pickedAcc = cur;
         return null;
@@ -419,11 +546,14 @@
       }
 
       const day = todayKey();
-      await set(ref(db, `claims/${day}/${currentUser.uid}`), {
-        email: currentUser.email,
-        tk: pickedAcc.tk,
-        at: serverTimestamp()
-      });
+      if (!isAdmin) {
+        await set(ref(db, `claims/${day}/${currentUser.uid}`), {
+          email: currentUser.email,
+          tk: pickedAcc.tk,
+          at: serverTimestamp()
+        });
+        todayClaimed = true;
+      }
       await set(push(ref(db, `history/${currentUser.uid}`)), {
         tk: pickedAcc.tk,
         mk: pickedAcc.mk,
@@ -437,18 +567,15 @@
       $("resNote").textContent = pickedAcc.note || "";
       $("resultBox").classList.remove("hidden");
       $("statusText").textContent = "Chúc mừng! Bạn đã nhận được ACC.";
-      todayClaimed = true;
       updateRandomButton();
     };
 
     $("copyTkBtn").onclick = () => navigator.clipboard?.writeText($("resTk").textContent);
     $("copyMkBtn").onclick = () => navigator.clipboard?.writeText($("resMk").textContent);
 
-    // Hộp thư cá nhân
     $("openMailBtn").onclick = () => $("mailModal").classList.remove("hidden");
     $("closeMailBtn").onclick = () => $("mailModal").classList.add("hidden");
 
-    // Quản trị
     $("openAdminBtn").onclick = () => { if (isAdmin) $("adminModal").classList.remove("hidden"); };
     $("closeAdminBtn").onclick = () => $("adminModal").classList.add("hidden");
     $("saveNoticeBtn").onclick = async () => {
@@ -457,7 +584,7 @@
       alert("Đã lưu thông báo!");
     };
 
-    // OCR ảnh danh sách ACC
+    // OCR ảnh chụp màn hình
     let tesseractPromise = null;
     function loadTesseract() {
       if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -496,9 +623,9 @@
 
     $("ocrScanBtn").onclick = async () => {
       const file = $("ocrFileInput").files?.[0];
-      if (!file) return alert("Hãy chọn hoặc chụp ảnh trước.");
+      if (!file) return alert("Hãy chọn ảnh chụp màn hình danh sách ACC.");
       try {
-        $("ocrStatus").textContent = "Đang quét ảnh...";
+        $("ocrStatus").textContent = "Đang đọc ảnh chụp màn hình...";
         const Tesseract = await loadTesseract();
         const { data } = await Tesseract.recognize(file, "eng");
         const parsed = parseAccountsFromText(data.text);
@@ -572,8 +699,8 @@
       }
       if (isAdmin) {
         if (lower.includes("kiem tra he thong")) {
-          const [s, g, i] = await Promise.all([get(ref(db, "stock")), get(ref(db, "games")), get(ref(db, "adminInbox"))]);
-          addAiMsg(`Kho ACC: ${Object.keys(s.val() || {}).length} | Games: ${Object.keys(g.val() || {}).length} | Báo lỗi: ${Object.keys(i.val() || {}).length}`, "bot");
+          const [s, g, i, u] = await Promise.all([get(ref(db, "stock")), get(ref(db, "games")), get(ref(db, "adminInbox")), get(ref(db, "users"))]);
+          addAiMsg(`Kho ACC: ${Object.keys(s.val() || {}).length} | Games: ${Object.keys(g.val() || {}).length} | Users: ${Object.keys(u.val() || {}).length} | Báo lỗi: ${Object.keys(i.val() || {}).length}`, "bot");
           return;
         }
         if (lower.includes("xem bao loi")) {
@@ -602,13 +729,14 @@
     $("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") handleAiSend(); });
     addAiMsg("Chào bạn! Chat vui không lưu server; xin link nhóm gõ 'link nhom'; lỗi/hỗ trợ mới gửi cho admin.", "bot");
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       unsubs.forEach(fn => fn());
       unsubs = [];
       currentUser = user;
 
       if (!user) {
         isAdmin = false;
+        myLockUntil = 0;
         $("loginGate").classList.remove("hidden");
         $("openAdminBtn").classList.add("hidden");
         $("nickDisplay").textContent = "Nick: ...";
@@ -624,6 +752,18 @@
       $("aiRoleBadge").textContent = isAdmin ? "Quản trị" : "Người dùng";
       $("aiRoleBadge").className = `ai-role ${isAdmin ? "admin" : "user"}`;
       renderAiQuick();
+
+      await update(ref(db, `users/${user.uid}`), {
+        email: user.email || "",
+        name: user.displayName || user.email?.split("@")[0] || "User",
+        online: true,
+        lastSeen: serverTimestamp()
+      }).catch(() => {});
+
+      unsubs.push(onValue(ref(db, `users/${user.uid}/lockedUntil`), snap => {
+        myLockUntil = snap.val() || 0;
+        updateRandomButton();
+      }));
 
       unsubs.push(onValue(ref(db, "settings/siteNotice"), snap => {
         const msg = snap.val();
@@ -661,6 +801,14 @@
       }));
 
       if (isAdmin) {
+        unsubs.push(onValue(ref(db, "users"), snap => {
+          usersMap = snap.val() || {};
+          renderAdminUsers();
+        }));
+        unsubs.push(onValue(ref(db, `claims/${todayKey()}`), snap => {
+          claimsTodayMap = snap.val() || {};
+          renderAdminUsers();
+        }));
         unsubs.push(onValue(ref(db, "adminInbox"), snap => {
           const items = Object.entries(snap.val() || {}).reverse();
           $("adminInboxList").innerHTML = items.map(([id, m]) => `
