@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tặng ACC Liên Quân | Kho ACC Miễn Phí</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Rajdhani (Gaming style) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gaming: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        aov: {
+                            dark: '#080b12',
+                            card: '#111827',
+                            border: '#1f293d',
+                            gold: '#f5b041',
+                            goldGlow: '#ffd166',
+                            cyan: '#00f0ff',
+                            neonGreen: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #080b12;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(245, 176, 65, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(0, 240, 255, 0.08) 0%, transparent 40%);
+            color: #e5e7eb;
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gold-glow:hover {
+            box-shadow: 0 0 20px rgba(245, 176, 65, 0.35);
+        }
+        .cyan-glow {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+        }
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #ffd166 0%, #f5b041 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #080b12; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f5b041; }
+    </style>
+    <!-- Dynamic CSS injected by AI Web Master -->
+    <style id="ai-dynamic-css"></style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- AI Dynamic Announcement Marquee (Ẩn mặc định, AI có thể bật) -->
+    <div id="ai-announcement-bar" class="hidden bg-gradient-to-r from-amber-600/90 via-orange-500/90 to-amber-600/90 text-gray-950 text-xs sm:text-sm font-bold py-1.5 px-4 text-center z-50">
+        <marquee id="ai-announcement-text" scrollamount="6"></marquee>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Header / Navigation -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-aov-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('shop')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-crown text-gray-950 text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="site-brand-title" class="font-gaming font-bold text-xl sm:text-2xl tracking-wide text-gradient-gold leading-none">
+                        LIÊN QUÂN GIFT
+                    </h1>
+                    <p id="site-brand-subtitle" class="text-[11px] text-cyan-400 font-medium tracking-wider uppercase">Kho ACC Miễn Phí</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links & Auth Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="nav-shop-btn" onclick="switchView('shop')" class="px-3 py-2 rounded-lg text-sm font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 transition">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i><span class="hidden sm:inline">Kho ACC</span>
+                </button>
+                
+                <!-- Nút Quản Trị - CHỈ HIỆN KHI ĐĂNG NHẬP emcu123.com@gmail.com -->
+                <button id="nav-admin-btn" onclick="switchView('admin')" class="hidden px-3 py-2 rounded-lg text-sm font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition cyan-glow">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i><span>Quản Trị</span>
+                </button>
+
+                <!-- User Info / Login Button -->
+                <div id="auth-area" class="flex items-center gap-2">
+                    <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 hover:from-amber-400 hover:to-orange-400 transition shadow-md">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Đăng Nhập
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- VIEW 1: KHO ACC (SHOP) -->
+        <section id="view-shop" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 border border-amber-500/20 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Hệ thống phát ACC tự động 24/7
+                        </span>
+                        <h2 id="hero-title" class="font-gaming text-3xl sm:text-4xl font-bold text-white tracking-wide">
+                            NHẬN <span class="text-gradient-gold">ACC LIÊN QUÂN</span> MIỄN PHÍ
+                        </h2>
+                        <p id="hero-description" class="text-gray-400 text-sm sm:text-base mt-1.5 max-w-2xl">
+                            Đăng nhập tài khoản để nhận ngay các tài khoản Liên Quân Mobile miễn phí từ kho. Mỗi tài khoản sau khi nhận sẽ hiển thị thông tin <code class="text-cyan-400 bg-cyan-950/60 px-1.5 py-0.5 rounded">tk|mk</code> và được đánh dấu riêng cho bạn.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <div class="bg-gray-900/90 border border-aov-border rounded-xl px-4 py-3 text-center min-w-[90px]">
+                            <div id="stat-available" class="font-gaming text-2xl font-bold text-emerald-400">0</div>
+                            <div class="text-[11px] text-gray-400 uppercase tracking-wider">Còn hàng</div>
+                        </div>
+                        <div class="bg-gray-900/90 border border-aov-border rounded-xl px-4 py-3 text-center min-w-[90px]">
+                            <div id="stat-claimed" class="font-gaming text-2xl font-bold text-amber-400">0</div>
+                            <div class="text-[11px] text-gray-400 uppercase tracking-wider">Đã nhận</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button onclick="setShopFilter('all')" id="filter-all" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-500 text-gray-950 transition">Tất cả</button>
+                    <button onclick="setShopFilter('available')" id="filter-available" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition">Còn hàng</button>
+                    <button onclick="setShopFilter('claimed')" id="filter-claimed" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition">Đã nhận</button>
+                </div>
+                <div class="text-xs text-gray-400">
+                    <i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> Dữ liệu đồng bộ thời gian thực
+                </div>
+            </div>
+
+            <!-- Accounts Grid -->
+            <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Populated by JS -->
+                <div class="col-span-full py-12 text-center text-gray-500">
+                    <i class="fa-solid fa-circle-notch fa-spin text-2xl text-amber-400 mb-2"></i>
+                    <p>Đang tải kho ACC...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: TRANG QUẢN TRỊ (ADMIN PANEL) - CHỈ DÀNH CHO emcu123.com@gmail.com -->
+        <section id="view-admin" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-lock-open"></i> Quyền Quản Trị Viên Tối Cao
+                    </div>
+                    <h2 class="font-gaming text-2xl sm:text-3xl font-bold text-white">BẢNG ĐIỀU KHIỂN QUẢN TRỊ</h2>
+                    <p class="text-gray-400 text-xs sm:text-sm mt-0.5">Đăng nhập với tư cách: <span class="text-amber-400 font-medium">emcu123.com@gmail.com</span></p>
+                </div>
+                <button onclick="switchView('shop')" class="self-start sm:self-center px-4 py-2 rounded-lg text-sm bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i>Về Kho ACC
+                </button>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="flex overflow-x-auto gap-2 pb-1">
+                <button onclick="switchAdminTab('ocr')" id="tab-btn-ocr" class="admin-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+                    <i class="fa-solid fa-camera-retro mr-2"></i>Thêm ACC bằng Ảnh (AI OCR)
+                </button>
+                <button onclick="switchAdminTab('manual')" id="tab-btn-manual" class="admin-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gray-800/80 text-gray-400 border border-gray-700 hover:text-white transition">
+                    <i class="fa-solid fa-keyboard mr-2"></i>Thêm Thủ Công
+                </button>
+                <button onclick="switchAdminTab('inventory')" id="tab-btn-inventory" class="admin-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gray-800/80 text-gray-400 border border-gray-700 hover:text-white transition">
+                    <i class="fa-solid fa-boxes-stacked mr-2"></i>Quản Lý Kho ACC
+                </button>
+                <button onclick="switchAdminTab('users')" id="tab-btn-users" class="admin-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gray-800/80 text-gray-400 border border-gray-700 hover:text-white transition">
+                    <i class="fa-solid fa-users mr-2"></i>Người Dùng Đã Đăng Nhập
+                </button>
+            </div>
+
+            <!-- TAB 1: OCR IMAGE UPLOAD -->
+            <div id="admin-tab-ocr" class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i> Quét Ảnh Tự Động (Gemini AI OCR)
+                    </h3>
+                    <p class="text-sm text-gray-400 mt-1">Tải lên ảnh chụp màn hình chứa danh sách tài khoản dạng <code class="text-amber-400">tk|mk</code>. Hệ thống AI sẽ tự động đọc và trích xuất toàn bộ để bạn kiểm tra trước khi đưa vào kho.</p>
+                </div>
+
+                <!-- Upload Dropzone -->
+                <label for="ocr-file-input" class="block border-2 border-dashed border-cyan-500/40 hover:border-cyan-400 rounded-2xl p-6 sm:p-8 text-center cursor-pointer bg-gray-900/50 hover:bg-gray-900/80 transition group">
+                    <input type="file" id="ocr-file-input" accept="image/*" class="hidden" onchange="handleOcrImageSelect(event)">
+                    <div id="ocr-upload-placeholder">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-cyan-500/10 flex items-center justify-center text-cyan-400 mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                        </div>
+                        <p class="text-sm sm:text-base font-medium text-white">Bấm để chọn ảnh hoặc kéo thả ảnh vào đây</p>
+                        <p class="text-xs text-gray-500 mt-1">Hỗ trợ PNG, JPG, JPEG, WEBP (Ảnh rõ nét cho độ chính xác cao nhất)</p>
+                    </div>
+                    <div id="ocr-preview-container" class="hidden flex flex-col items-center gap-3">
+                        <img id="ocr-preview-img" src="" alt="Preview" class="max-h-60 rounded-xl border border-gray-700 object-contain">
+                        <span class="text-xs text-cyan-400"><i class="fa-solid fa-rotate mr-1"></i>Bấm để đổi ảnh khác</span>
+                    </div>
+                </label>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="btn-scan-ocr" onclick="scanImageWithGemini()" disabled class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-500 text-gray-950 disabled:opacity-40 disabled:cursor-not-allowed hover:from-cyan-400 hover:to-blue-400 transition flex items-center gap-2">
+                        <i class="fa-solid fa-expand"></i> Quét Ảnh Ngay bằng AI
+                    </button>
+                    <div id="ocr-loading" class="hidden flex items-center gap-2 text-cyan-400 text-sm font-medium">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i> Đang phân tích ảnh và trích xuất tk|mk...
+                    </div>
+                </div>
+
+                <!-- Extracted Results Area -->
+                <div id="ocr-result-box" class="hidden space-y-3 pt-4 border-t border-gray-800">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-semibold text-emerald-400">
+                            <i class="fa-solid fa-check-double mr-1.5"></i>Danh sách ACC đã trích xuất (Bạn có thể chỉnh sửa lại):
+                        </label>
+                        <span id="ocr-count-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">0 ACC</span>
+                    </div>
+                    <textarea id="ocr-result-textarea" rows="6" placeholder="Mỗi dòng một tài khoản dạng tk|mk..." class="w-full rounded-xl bg-gray-950 border border-gray-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 p-3.5 text-sm font-mono text-gray-100 outline-none"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="addBulkAccountsFromTextarea('ocr-result-textarea')" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 hover:from-amber-400 hover:to-orange-400 transition shadow-lg">
+                            <i class="fa-solid fa-plus-circle mr-1.5"></i>Thêm vào Kho Ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MANUAL ADD -->
+            <div id="admin-tab-manual" class="hidden glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-paste text-amber-400"></i> Thêm ACC Thủ Công
+                    </h3>
+                    <p class="text-sm text-gray-400 mt-1">Dán trực tiếp danh sách tài khoản theo định dạng <code class="text-amber-400">taikhoan|matkhau</code> (mỗi dòng 1 tài khoản).</p>
+                </div>
+                <textarea id="manual-accounts-textarea" rows="8" placeholder="Ví dụ:&#10;lienquan01|matkhau123&#10;proplayer99|aov2026@&#10;nakroth_vip|123456789" class="w-full rounded-xl bg-gray-950 border border-gray-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 p-4 text-sm font-mono text-gray-100 outline-none"></textarea>
+                <div class="flex justify-end">
+                    <button onclick="addBulkAccountsFromTextarea('manual-accounts-textarea')" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 hover:from-amber-400 hover:to-orange-400 transition">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Lưu Hàng Loạt Vào Kho
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: INVENTORY MANAGEMENT -->
+            <div id="admin-tab-inventory" class="hidden glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-boxes-stacked text-amber-400"></i> Tất Cả ACC Trong Kho
+                    </h3>
+                    <span id="admin-inv-count" class="text-xs text-gray-400">0 tài khoản</span>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-gray-800">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-900/90 text-gray-400 text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3">Mã ACC</th>
+                                <th class="px-4 py-3">Tài khoản | Mật khẩu</th>
+                                <th class="px-4 py-3">Trạng thái</th>
+                                <th class="px-4 py-3">Người nhận</th>
+                                <th class="px-4 py-3 text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-inventory-tbody" class="divide-y divide-gray-800/80">
+                            <!-- JS populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 4: LOGGED IN USERS -->
+            <div id="admin-tab-users" class="hidden glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-users text-cyan-400"></i> Danh Sách Tài Khoản Đã Đăng Nhập
+                        </h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Tập hợp toàn bộ người dùng đã từng đăng nhập vào hệ thống.</p>
+                    </div>
+                    <span id="admin-users-count" class="text-xs px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 font-semibold">0 người dùng</span>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-gray-800">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-900/90 text-gray-400 text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3">Email Người Dùng</th>
+                                <th class="px-4 py-3">UID</th>
+                                <th class="px-4 py-3">Đăng nhập gần nhất</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-tbody" class="divide-y divide-gray-800/80">
+                            <!-- JS populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-aov-border py-5 text-center text-xs text-gray-500 mt-10">
+        <p>© 2026 Tặng ACC Liên Quân. Giao diện tối ưu cho thiết bị di động và máy tính.</p>
+    </footer>
+
+    <!-- AI WEB MASTER FLOATING BUTTON -->
+    <button id="ai-fab-btn" onclick="toggleAiChat()" class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 text-white shadow-2xl shadow-cyan-500/30 hover:scale-110 transition flex items-center justify-center border border-white/20">
+        <i class="fa-solid fa-robot text-2xl"></i>
+        <span id="ai-fab-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-400 text-gray-950 text-[10px] font-bold flex items-center justify-center border-2 border-gray-950">
+            <i class="fa-solid fa-bolt"></i>
+        </span>
+    </button>
+
+    <!-- AI WEB MASTER CHAT PANEL -->
+    <div id="ai-chat-panel" class="fixed bottom-24 right-4 sm:right-5 z-50 hidden flex-col w-[calc(100vw-2rem)] sm:w-[400px] h-[520px] max-h-[75vh] glass-panel rounded-2xl border border-cyan-500/40 shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="p-3.5 bg-gray-900/95 border-b border-gray-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="font-gaming font-bold text-base text-white leading-tight truncate">AI WEB MASTER</h3>
+                    <div id="ai-permission-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Chế độ trò chuyện thường
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <!-- Nút Reset cấu hình trang web (CHỈ HIỆN CHO SUPER ADMIN) -->
+                <button id="ai-reset-site-btn" onclick="resetSiteConfig()" title="Khôi phục giao diện mặc định" class="hidden px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 border border-rose-500/30 transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>Reset
+                </button>
+                <button onclick="toggleAiChat()" class="p-1.5 text-gray-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm bg-gray-950/50">
+            <!-- Initial greeting populated by JS -->
+        </div>
+
+        <!-- Input Area -->
+        <form onsubmit="handleAiChatSubmit(event)" class="p-3 bg-gray-900/95 border-t border-gray-800 flex items-center gap-2">
+            <input type="text" id="ai-chat-input" autocomplete="off" placeholder="Hỏi AI về Liên Quân..." class="flex-1 rounded-xl bg-gray-950 border border-gray-700 focus:border-cyan-400 px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none">
+            <button type="submit" id="ai-send-btn" class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-gray-950 hover:from-cyan-400 hover:to-blue-400 transition flex items-center justify-center font-bold">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- AUTH MODAL (Đăng nhập / Đăng ký) -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl w-full max-w-md border border-amber-500/30 p-6 relative animate-fade-in">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mb-2">
+                    <i class="fa-solid fa-user-shield text-2xl"></i>
+                </div>
+                <h3 id="auth-modal-title" class="font-gaming text-2xl font-bold text-white">ĐĂNG NHẬP</h3>
+                <p class="text-xs text-gray-400 mt-1">Đăng nhập để nhận ACC Liên Quân miễn phí</p>
+            </div>
+
+            <!-- Google Sign-In Button -->
+            <button type="button" onclick="handleGoogleSignIn()" id="google-signin-btn" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-white hover:bg-gray-100 text-gray-900 transition flex items-center justify-center gap-3 shadow-md active:scale-[0.99]">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Tiếp tục với Google</span>
+            </button>
+
+            <!-- Divider -->
+            <div class="relative my-4 flex items-center">
+                <div class="flex-grow border-t border-gray-700/80"></div>
+                <span class="shrink mx-3 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Hoặc</span>
+                <div class="flex-grow border-t border-gray-700/80"></div>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Email</label>
+                    <input type="email" id="auth-email" required placeholder="name@gmail.com" class="w-full rounded-xl bg-gray-950 border border-gray-700 focus:border-amber-400 px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Mật khẩu</label>
+                    <input type="password" id="auth-password" required minlength="6" placeholder="Ít nhất 6 ký tự" class="w-full rounded-xl bg-gray-950 border border-gray-700 focus:border-amber-400 px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 hover:from-amber-400 hover:to-orange-400 transition">
+                    Đăng Nhập
+                </button>
+            </form>
+
+            <div class="mt-4 text-center text-xs text-gray-400">
+                <span id="auth-toggle-text">Chưa có tài khoản?</span>
+                <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-cyan-400 font-semibold hover:underline ml-1">Đăng ký ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLAIM SUCCESS MODAL (Hiển thị TK|MK sau khi nhận) -->
+    <div id="claim-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl w-full max-w-md border border-emerald-500/40 p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-gift"></i>
+            </div>
+            <div>
+                <h3 class="font-gaming text-2xl font-bold text-white">NHẬN ACC THÀNH CÔNG!</h3>
+                <p id="claim-modal-code" class="text-xs text-emerald-400 font-semibold mt-0.5"></p>
+            </div>
+            <div class="bg-gray-950 border border-gray-700 rounded-xl p-4">
+                <p class="text-[11px] text-gray-400 uppercase mb-1">Tài khoản | Mật khẩu</p>
+                <div id="claim-modal-credentials" class="font-mono text-base sm:text-lg font-bold text-amber-400 break-all select-all"></div>
+            </div>
+        // Admin Email Constants (Hỗ trợ cả 2 email quản trị)
+        const ADMIN_EMAILS = ['emcu123.com@gmail.com', 'emcu123.@gmail.com'];
+
+        // Firebase Auth Google Sign-In Helper (Dynamic import ensures compatibility with existing SDK version)
+        window.handleGoogleSignIn = async function() {
+            const btn = document.getElementById('google-signin-btn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-gray-700"></i> <span>Đang kết nối Google...</span>`;
+
+            try {
+                const { GoogleAuthProvider, signInWithPopup } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+
+                // Save/update Google user info to Firestore
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid), {
+                    uid: user.uid,
+                    email: user.email || '',
+                    displayName: user.displayName || '',
+                    photoURL: user.photoURL || '',
+                    provider: 'google',
+                    lastLogin: new Date().toISOString()
+                }, { merge: true });
+
+                showToast(`Xin chào ${user.displayName || user.email}! Đăng nhập Google thành công.`, "success");
+                closeAuthModal();
+            } catch (err) {
+                console.error("Google Sign-In error:", err);
+                let msg = "Không thể đăng nhập bằng Google. Vui lòng thử lại.";
+                if (err.code === 'auth/popup-closed-by-user') {
+                    msg = "Bạn đã đóng cửa sổ đăng nhập Google.";
+                } else if (err.code === 'auth/popup-blocked') {
+                    msg = "Trình duyệt đã chặn cửa sổ bật lên (popup). Hãy cho phép popup và thử lại.";
+                } else if (err.code === 'auth/unauthorized-domain') {
+                    msg = "Tên miền hiện tại chưa được cấp phép trong Firebase Console (Authorized domains).";
+                }
+                showToast(msg, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        };
+
+        // Update Auth UI to display Google avatar & displayName on Navbar
+        const _origUpdateAuthUI = typeof updateAuthUI === 'function' ? updateAuthUI : null;
+        updateAuthUI = function() {
+            const authArea = document.getElementById('auth-area');
+            const adminBtn = document.getElementById('nav-admin-btn');
+            if (!authArea) return;
+
+            if (currentUser && !currentUser.isAnonymous) {
+                const avatarHtml = currentUser.photoURL
+                    ? `<img src="${escapeHtml(currentUser.photoURL)}" alt="Avatar" class="w-7 h-7 rounded-full border border-amber-400/60 object-cover" onerror="this.style.display='none'">`
+                    : `<div class="w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold"><i class="fa-solid fa-user"></i></div>`;
+                const label = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Người dùng');
+
+                authArea.innerHTML = `
+                    <div class="flex items-center gap-2 bg-gray-900/90 border border-gray-700/80 rounded-xl px-2.5 py-1.5">
+                        ${avatarHtml}
+                        <span class="hidden sm:inline text-xs font-semibold text-gray-100 max-w-[120px] truncate">${escapeHtml(label)}</span>
+                        <button onclick="logoutUser()" title="Đăng xuất" class="ml-1 text-gray-400 hover:text-rose-400 transition p-1">
+                            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                if (adminBtn) adminBtn.classList.toggle('hidden', !isAdmin());
+            } else {
+                authArea.innerHTML = `
+                    <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 hover:from-amber-400 hover:to-orange-400 transition shadow-md">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Đăng Nhập
+                    </button>
+                `;
+                if (adminBtn) adminBtn.classList.add('hidden');
+            }
+            if (_origUpdateAuthUI) {
+                // Keep original logic hook if needed without overriding our custom avatar UI
+            }
+        };
+
+        // Update AI Permission UI inside Chat Panel
+        function updateAiPermissionUI() {
+            const badge = document.getElementById('ai-permission-badge');
+            const resetBtn = document.getElementById('ai-reset-site-btn');
+            const fabBadge = document.getElementById('ai-fab-badge');
+            const input = document.getElementById('ai-chat-input');
+            const msgBox = document.getElementById('ai-chat-messages');
+
+            if (isAdmin()) {
+                badge.className = "inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50 mt-0.5";
+                badge.innerHTML = `<i class="fa-solid fa-crown text-[9px]"></i> QUYỀN CAN THIỆP HỆ THỐNG: ĐÃ MỞ`;
+                resetBtn.classList.remove('hidden');
+                fabBadge.classList.remove('hidden');
+                input.placeholder = "Ra lệnh sửa giao diện, đổi màu, bật thông báo...";
+                if (msgBox.children.length === 0) {
+                    appendAiMessage('ai', `Chào Chủ Nhân <b>${escapeHtml(currentUser.email)}</b>! 👑\n\nQuyền <b>CAN THIỆP HỆ THỐNG</b> đã được kích hoạt. Bạn có thể yêu cầu tôi:\n• Đổi màu nền, theme, font chữ\n• Đổi tiêu đề trang web hoặc mô tả\n• Thêm thanh thông báo chạy chữ (marquee)\n• Chèn CSS/JS tùy chỉnh (mọi thay đổi sẽ lưu vĩnh viễn cho tất cả người dùng).`);
+                }
+            } else {
+                badge.className = "inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mt-0.5";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Chế độ trò chuyện thường`;
+                resetBtn.classList.add('hidden');
+                fabBadge.classList.add('hidden');
+                input.placeholder = "Hỏi AI về tướng, lên đồ, cách nhận ACC...";
+                if (msgBox.children.length === 0) {
+                    appendAiMessage('ai', `Xin chào! Tôi là Trợ Lý AI Liên Quân. Tôi có thể tư vấn tướng, cách lên đồ, leo rank hoặc hướng dẫn bạn cách nhận ACC miễn phí trên shop nhé!`);
+                }
+            }
+        }
+
+        window.toggleAiChat = function() {
+            const panel = document.getElementById('ai-chat-panel');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
+                updateAiPermissionUI();
+            } else {
+                panel.classList.add('hidden');
+                panel.classList.remove('flex');
+            }
+        };
+
+        function appendAiMessage(role, text) {
+            const box = document.getElementById('ai-chat-messages');
+            const div = document.createElement('div');
+            const isUser = role === 'user';
+            div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+            div.innerHTML = `
+                <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                    isUser 
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 font-medium rounded-br-sm' 
+                    : 'bg-gray-800/90 text-gray-100 border border-gray-700/80 rounded-bl-sm'
+                }">${isUser ? escapeHtml(text) : text}</div>
+            `;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // Handle AI Chat Submit
+        window.handleAiChatSubmit = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-chat-input');
+            const sendBtn = document.getElementById('ai-send-btn');
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            input.value = '';
+            appendAiMessage('user', userText);
+            sendBtn.disabled = true;
+
+            const typingId = 'typing-' + Date.now();
+            const box = document.getElementById('ai-chat-messages');
+            const typingEl = document.createElement('div');
+            typingEl.id = typingId;
+            typingEl.className = 'flex justify-start';
+            typingEl.innerHTML = `<div class="bg-gray-800/90 text-cyan-400 border border-gray-700/80 rounded-2xl px-3.5 py-2 text-xs"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>AI đang suy nghĩ...</div>`;
+            box.appendChild(typingEl);
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const apiKey = ""; // Leave empty for runtime injection
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const adminMode = isAdmin();
+                let payload;
+
+                if (adminMode) {
+                    const systemPrompt = `Bạn là AI Web Master nắm giữ toàn bộ quyền quản trị trang web "Tặng ACC Liên Quân" (HTML + Tailwind CSS + JS).
+Người dùng hiện tại là CHỦ NHÂN / SUPER ADMIN (${currentUser.email}).
+Bạn CÓ QUYỀN can thiệp và trực tiếp sửa đổi giao diện/nội dung trang web.
+Cấu trúc hiện tại:
+- #site-brand-title (tên thương hiệu ở header)
+- #site-brand-subtitle (dòng phụ dưới tên thương hiệu)
+- #hero-title (tiêu đề lớn ở banner, hỗ trợ HTML)
+- #hero-description (mô tả dưới banner)
+- #ai-announcement-bar / #ai-announcement-text (thanh thông báo chạy chữ ở đỉnh trang)
+- Cấu hình hiện tại: ${JSON.stringify(siteConfig)}
+
+Nếu chủ nhân yêu cầu sửa đổi trang web (đổi màu, nền, tiêu đề, thông báo, CSS, hiệu ứng JS...), hãy trả về JSON đúng schema với "reply" là lời phản hồi thân thiện, và "changes" chứa các trường cần cập nhật (chỉ gửi trường nào cần sửa). Nếu chỉ hỏi đáp bình thường, để "changes" là null hoặc rỗng.`;
+
+                    payload = {
+                        contents: [{ parts: [{ text: userText }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    reply: { type: "STRING" },
+                                    changes: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            customCSS: { type: "STRING" },
+                                            customJS: { type: "STRING" },
+                                            brandTitle: { type: "STRING" },
+                                            brandSubtitle: { type: "STRING" },
+                                            heroTitle: { type: "STRING" },
+                                            heroDescription: { type: "STRING" },
+                                            announcement: { type: "STRING" }
+                                        }
+                                    }
+                                },
+                                required: ["reply"]
+                            }
+                        }
+                    };
+                } else {
+                    const systemPrompt = `Bạn là Trợ Lý AI hỗ trợ game Liên Quân Mobile trên trang web "Tặng ACC Liên Quân".
+QUY TẮC BẮT BUỘC:
+- Người dùng hiện tại KHÔNG PHẢI Admin.
+- Bạn CHỈ trò chuyện bình thường: tư vấn tướng, cách lên đồ, mẹo leo rank, và hướng dẫn cách đăng nhập để nhận ACC miễn phí.
+- Nếu người dùng yêu cầu sửa đổi giao diện, đổi màu, can thiệp code hoặc quyền quản trị, hãy TỪ CHỐI LỊCH SỬ và nói rõ chỉ tài khoản Chủ Nhân (emcu123.@gmail.com) mới có quyền này.`;
+
+                    payload = {
+                        contents: [{ parts: [{ text: userText }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    };
+                }
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+                document.getElementById(typingId)?.remove();
+
+                if (adminMode) {
+                    const parsed = JSON.parse(rawText);
+                    appendAiMessage('ai', escapeHtml(parsed.reply || 'Đã xử lý yêu cầu!'));
+
+                    if (parsed.changes && Object.keys(parsed.changes).length > 0) {
+                        const newConfig = { ...siteConfig, ...parsed.changes, updatedAt: new Date().toISOString() };
+                        await setDoc(getSiteConfigRef(), newConfig, { merge: true });
+                        showToast("AI đã cập nhật và lưu thay đổi lên toàn hệ thống!", "success");
+                    }
+                } else {
+                    appendAiMessage('ai', escapeHtml(rawText || 'Xin lỗi, tôi chưa thể trả lời lúc này.'));
+                }
+            } catch (err) {
+                console.error("AI Chat error:", err);
+                document.getElementById(typingId)?.remove();
+                appendAiMessage('ai', '⚠️ Đã xảy ra lỗi khi kết nối AI. Vui lòng thử lại sau.');
+            } finally {
+                sendBtn.disabled = false;
+            }
+        };
+
+        // Delete Account (Admin)
+        window.deleteAccount = async function(accId) {
+            if (!isAdmin()) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accId));
+                showToast("Đã xóa ACC khỏi kho.", "success");
+            } catch (err) {
+                console.error("Delete error:", err);
+                showToast("Không thể xóa ACC.", "error");
+            }
+        };
+
+        // Bulk Add Accounts from Textarea (Admin)
+        window.addBulkAccountsFromTextarea = async function(textareaId) {
+            if (!isAdmin()) return;
+            const textarea = document.getElementById(textareaId);
+            const rawLines = textarea.value.split('\n').map(l => l.trim()).filter(l => l.includes('|'));
+
+            if (rawLines.length === 0) {
+                showToast("Không tìm thấy dòng nào hợp lệ dạng tk|mk!", "warning");
+                return;
+            }
+
+            try {
+                let added = 0;
+                for (const line of rawLines) {
+                    const code = 'LQ-' + Math.floor(1000 + Math.random() * 9000);
+                    await addDoc(getAccountsCol(), {
+                        code,
+                        credentials: line,
+                        status: 'available',
+                        claimedBy: null,
+                        createdAt: new Date().toISOString()
+                    });
+                    added++;
+                }
+                textarea.value = '';
+                if (textareaId === 'ocr-result-textarea') {
+                    document.getElementById('ocr-result-box').classList.add('hidden');
+                }
+                showToast(`Đã thêm thành công ${added} ACC vào kho!`, "success");
+            } catch (err) {
+                console.error("Bulk add error:", err);
+                showToast("Lỗi khi lưu ACC lên kho.", "error");
+            }
+        };
+
+        // Handle OCR Image Selection
+        window.handleOcrImageSelect = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            selectedImageMimeType = file.type || 'image/png';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                selectedImageBase64 = dataUrl.split(',')[1];
+                document.getElementById('ocr-preview-img').src = dataUrl;
+                document.getElementById('ocr-upload-placeholder').classList.add('hidden');
+                document.getElementById('ocr-preview-container').classList.remove('hidden');
+                document.getElementById('btn-scan-ocr').disabled = false;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // Scan Image with Gemini API (OCR)
+        window.scanImageWithGemini = async function() {
+            if (!selectedImageBase64) {
+                showToast("Vui lòng chọn một hình ảnh trước!", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('btn-scan-ocr');
+            const loading = document.getElementById('ocr-loading');
+            btn.disabled = true;
+            loading.classList.remove('hidden');
+
+            try {
+                const apiKey = ""; // Leave empty for runtime injection
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: "Đọc hình ảnh này và trích xuất tất cả các cặp tài khoản và mật khẩu game Liên Quân có dạng taikhoan|matkhau (hoặc tương tự). CHỈ trả về danh sách các dòng dạng tk|mk, mỗi dòng 1 tài khoản, KHÔNG giải thích gì thêm." },
+                            {
+                                inlineData: {
+                                    mimeType: selectedImageMimeType,
+                                    data: selectedImageBase64
+                                }
+                            }
+                        ]
+                    }]
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const lines = text.split('\n').map(l => l.trim()).filter(l => l.includes('|'));
+
+                const resultBox = document.getElementById('ocr-result-box');
+                const textarea = document.getElementById('ocr-result-textarea');
+                const badge = document.getElementById('ocr-count-badge');
+
+                if (lines.length > 0) {
+                    textarea.value = lines.join('\n');
+                    badge.textContent = `${lines.length} ACC`;
+                    resultBox.classList.remove('hidden');
+                    showToast(`AI đã trích xuất thành công ${lines.length} ACC!`, "success");
+                } else {
+                    textarea.value = text.trim();
+                    badge.textContent = `Kiểm tra lại`;
+                    resultBox.classList.remove('hidden');
+                    showToast("AI đã đọc ảnh, vui lòng kiểm tra lại định dạng tk|mk.", "warning");
+                }
+            } catch (err) {
+                console.error("OCR error:", err);
+                showToast("Lỗi khi quét ảnh bằng AI. Vui lòng thử lại!", "error");
+            } finally {
+                btn.disabled = false;
+                loading.classList.add('hidden');
+            }
+        };
+
+        // Auth Form Submit
+        window.handleAuthSubmit = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Đang xử lý...";
+
+            try {
+                if (authMode === 'login') {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast("Đăng nhập thành công!", "success");
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    showToast("Đăng ký tài khoản thành công!", "success");
+                }
+                closeAuthModal();
+            } catch (err) {
+                console.error("Auth error:", err);
+                let msg = "Email hoặc mật khẩu không đúng.";
+                if (err.code === 'auth/email-already-in-use') msg = "Email này đã được đăng ký.";
+                if (err.code === 'auth/weak-password') msg = "Mật khẩu phải có ít nhất 6 ký tự.";
+                showToast(msg, "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = authMode === 'login' ? "Đăng Nhập" : "Đăng Ký";
+            }
+        };
+
+        window.logoutUser = async function() {
+            try {
+                await signOut(auth);
+                showToast("Đã đăng xuất.", "info");
+                window.switchView('shop');
+            } catch (err) {
+                console.error("Logout error:", err);
+            }
+        };
+
+        // UI View Switchers
+        window.switchView = function(view) {
+            if (view === 'admin' && !isAdmin()) {
+                showToast("Bạn không có quyền truy cập trang Quản Trị!", "error");
+                return;
+            }
+            document.getElementById('view-shop').classList.toggle('hidden', view !== 'shop');
+            document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
+        };
+
+        window.switchAdminTab = function(tab) {
+            ['ocr', 'manual', 'inventory', 'users'].forEach(t => {
+                document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    btn.className = "admin-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition";
+                } else {
+                    btn.className = "admin-tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gray-800/80 text-gray-400 border border-gray-700 hover:text-white transition";
+                }
+            });
+        };
+
+        window.setShopFilter = function(filter) {
+            shopFilter = filter;
+            ['all', 'available', 'claimed'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                btn.className = f === filter
+                    ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-500 text-gray-950 transition"
+                    : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition";
+            });
+            renderShop();
+        };
+
+        // Modals
+        window.openAuthModal = function(mode = 'login') {
+            authMode = mode;
+            document.getElementById('auth-modal-title').textContent = mode === 'login' ? 'ĐĂNG NHẬP' : 'ĐĂNG KÝ';
+            document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Đăng Nhập' : 'Đăng Ký';
+            document.getElementById('auth-toggle-text').textContent = mode === 'login' ? 'Chưa có tài khoản?' : 'Đã có tài khoản?';
+            document.getElementById('auth-toggle-btn').textContent = mode === 'login' ? 'Đăng ký ngay' : 'Đăng nhập';
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-modal').classList.add('flex');
+        };
+
+        window.closeAuthModal = function() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('flex');
+        };
+
+        window.toggleAuthMode = function() {
+            openAuthModal(authMode === 'login' ? 'register' : 'login');
+        };
+
+        window.showClaimModal = function(code, credentials) {
+            lastClaimedText = credentials;
+            document.getElementById('claim-modal-code').textContent = `Mã ACC: ${code}`;
+            document.getElementById('claim-modal-credentials').textContent = credentials;
+            document.getElementById('claim-modal').classList.remove('hidden');
+            document.getElementById('claim-modal').classList.add('flex');
+        };
+
+        window.closeClaimModal = function() {
+            document.getElementById('claim-modal').classList.add('hidden');
+            document.getElementById('claim-modal').classList.remove('flex');
+        };
+
+        window.copyClaimedCredentials = function() {
+            const temp = document.createElement('textarea');
+            temp.value = lastClaimedText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("Đã copy tk|mk vào bộ nhớ tạm!", "success");
+        };
+
+        // Toast Helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'border-emerald-500/50 bg-emerald-950/90 text-emerald-300',
+                error: 'border-rose-500/50 bg-rose-950/90 text-rose-300',
+                warning: 'border-amber-500/50 bg-amber-950/90 text-amber-300',
+                info: 'border-cyan-500/50 bg-cyan-950/90 text-cyan-300'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        // Start App
+        window.onload = initApp;
+    </script>
+</body>
+</html>
