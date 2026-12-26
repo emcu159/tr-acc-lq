@@ -1,0 +1,119 @@
+<!-- ===== OCR NẠP ACC TỪ ẢNH (ĐẶT NGAY ĐẦU BODY) ===== -->
+<div id="ocrAdminBox" style="display:none;margin:12px auto;max-width:860px;padding:14px;border:1.5px solid #ffd166;border-radius:14px;background:rgba(6,21,41,.94);color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+  <h4 style="margin:0 0 8px;color:#ffe699;">📷 Quét Ảnh Danh Sách ACC Tự Động</h4>
+  <input id="ocrFileInput" type="file" accept="image/*" capture="environment" style="margin-bottom:8px;width:100%;" />
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <button id="ocrScanBtn" type="button" style="padding:8px 12px;border-radius:10px;border:0;background:#ffd166;color:#061529;font-weight:800;cursor:pointer;">Đọc ảnh</button>
+    <button id="ocrImportBtn" type="button" style="padding:8px 12px;border-radius:10px;border:0;background:#22c55e;color:#061529;font-weight:800;cursor:pointer;">Nạp vào kho (stock)</button>
+  </div>
+  <div id="ocrStatus" style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">Chưa chọn ảnh.</div>
+  <textarea id="ocrParsedPreview" rows="6" style="width:100%;border-radius:10px;padding:10px;background:#0b2545;color:#f8fafc;border:1px solid rgba(255,209,102,.45);" placeholder="Kết quả tách TK|MK sẽ hiện ở đây để bạn kiểm tra trước khi nạp (mỗi dòng 1 ACC: tk|mk|ghi chu)..."></textarea>
+</div>
+
+<script type="module">
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getDatabase, ref, get, push, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const OCR_ADMIN_EMAIL = "emcu123.com@gmail.com";
+  const app = getApps().length ? getApp() : initializeApp({
+    apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
+    authDomain: "shop-acc-lq-free.firebaseapp.com",
+    databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "shop-acc-lq-free",
+    storageBucket: "shop-acc-lq-free.firebasestorage.app",
+    messagingSenderId: "845399137918",
+    appId: "1:845399137918:web:571944b08f77aa8c9fc22f",
+    measurementId: "G-2G2H7RTQXS"
+  });
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const box = document.getElementById("ocrAdminBox");
+  const fileInput = document.getElementById("ocrFileInput");
+  const scanBtn = document.getElementById("ocrScanBtn");
+  const importBtn = document.getElementById("ocrImportBtn");
+  const statusEl = document.getElementById("ocrStatus");
+  const previewEl = document.getElementById("ocrParsedPreview");
+
+  let tesseractPromise = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!tesseractPromise) {
+      tesseractPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = () => reject(new Error("Không tải được thư viện OCR"));
+        document.head.appendChild(s);
+      });
+    }
+    return tesseractPromise;
+  }
+
+  function parseAccountsFromText(rawText) {
+    const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const out = [];
+    for (const line of lines) {
+      const clean = line.replace(/^\d+[\.)\-:]\s*/, "");
+      const parts = clean.split(/\s*(?:\||:|\/|\t| - )\s*/).filter(Boolean);
+      let tk = "", mk = "", note = "OCR ảnh";
+      if (parts.length >= 2) {
+        [tk, mk] = parts;
+        if (parts[2]) note = parts.slice(2).join(" ");
+      } else {
+        const sp = clean.split(/\s+/);
+        if (sp.length >= 2) { tk = sp[0]; mk = sp[1]; }
+      }
+      tk = tk.replace(/^(tk|user|acc|tài khoản)[:=\s-]*/i, "").trim();
+      mk = mk.replace(/^(mk|pass|password|mật khẩu)[:=\s-]*/i, "").trim();
+      if (tk && mk) out.push(`${tk}|${mk}|${note}`);
+    }
+    return [...new Set(out)];
+  }
+
+  scanBtn.onclick = async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return alert("Hãy chọn hoặc chụp ảnh danh sách ACC trước.");
+    try {
+      statusEl.textContent = "Đang tải bộ nhận diện chữ & quét ảnh...";
+      const Tesseract = await loadTesseract();
+      const { data } = await Tesseract.recognize(file, "eng");
+      const parsed = parseAccountsFromText(data.text);
+      previewEl.value = parsed.join("\n");
+      statusEl.textContent = parsed.length
+        ? `Tách được ${parsed.length} ACC. Kiểm tra lại rồi bấm "Nạp vào kho (stock)".`
+        : "Không tách được cặp TK|MK rõ ràng. Thử ảnh nét hơn hoặc sửa tay ở ô dưới.";
+    } catch (e) {
+      statusEl.textContent = "Lỗi OCR: " + e.message;
+    }
+  };
+
+  importBtn.onclick = async () => {
+    const lines = previewEl.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return alert("Chưa có dữ liệu ACC để nạp.");
+
+    statusEl.textContent = "Đang kiểm tra trùng và nạp lên Firebase...";
+    const snap = await get(ref(db, "stock"));
+    const existing = new Set(
+      Object.values(snap.val() || {}).map(x => String(x.tk || "").trim().toLowerCase())
+    );
+
+    let added = 0, skipped = 0;
+    for (const line of lines) {
+      const [tk = "", mk = "", note = "OCR ảnh"] = line.split("|").map(s => s.trim());
+      if (!tk || !mk) { skipped++; continue; }
+      if (existing.has(tk.toLowerCase())) { skipped++; continue; }
+      await set(push(ref(db, "stock")), { tk, mk, note, createdAt: serverTimestamp() });
+      existing.add(tk.toLowerCase());
+      added++;
+    }
+    statusEl.textContent = `Hoàn tất: nạp ${added} ACC mới, bỏ qua ${skipped} dòng trùng/thiếu.`;
+    if (added > 0) previewEl.value = "";
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    const isAdmin = !!(user && (user.email || "").toLowerCase() === OCR_ADMIN_EMAIL);
+    box.style.display = isAdmin ? "block" : "none";
+  });
+</script>
