@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị VIP | @TR ACC LQ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
+  <div class="max-w-3xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-500/30 bg-slate-900 p-4">
+      <div>
+        <h1 class="text-xl font-bold text-cyan-400">BẢNG QUẢN TRỊ VIP</h1>
+        <p class="text-xs text-slate-400">Kết nối trực tiếp dự án: shop-acc-lq-free</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="admin-email" class="text-xs text-slate-300 hidden"></span>
+        <button id="btn-login" class="rounded-lg bg-cyan-500 px-3 py-2 text-xs font-bold text-slate-950">Đăng nhập Google VIP</button>
+        <button id="btn-logout" class="hidden rounded-lg bg-slate-700 px-3 py-2 text-xs font-semibold">Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- Trạng thái quyền -->
+    <div id="auth-warning" class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+      Vui lòng đăng nhập bằng tài khoản Admin (<b>emcu123.com@gmail.com</b>) để mở khóa các chức năng quản trị.
+    </div>
+
+    <!-- Nội dung quản trị (chỉ hiện khi đúng VIP) -->
+    <main id="admin-content" class="hidden space-y-5">
+      <!-- 1. Thông báo cho cả nhóm -->
+      <section class="rounded-2xl border border-white/10 bg-slate-900 p-4 space-y-3">
+        <h2 class="font-bold text-amber-300">1. Gửi thông báo cho cả nhóm</h2>
+        <input id="bc-title" placeholder="Tiêu đề (vd: Thông báo mới)" class="w-full rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm" />
+        <textarea id="bc-body" rows="3" placeholder="Nội dung gửi tới tất cả mọi người trên web..." class="w-full rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm"></textarea>
+        <div class="flex gap-2">
+          <button id="btn-send-bc" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950">Gửi thông báo</button>
+          <button id="btn-clear-bc" class="rounded-lg bg-slate-700 px-4 py-2 text-sm">Xóa thông báo đang ghim</button>
+        </div>
+      </section>
+
+      <!-- 2. Khóa / Mở khóa tài khoản -->
+      <section class="rounded-2xl border border-white/10 bg-slate-900 p-4 space-y-3">
+        <h2 class="font-bold text-rose-400">2. Khóa / Mở khóa tài khoản người dùng</h2>
+        <input id="ban-uid" placeholder="Nhập UID người dùng cần khóa/mở" class="w-full rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm" />
+        <input id="ban-reason" placeholder="Lý do khóa (tùy chọn)" class="w-full rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm" />
+        <div class="flex gap-2">
+          <button id="btn-ban" class="rounded-lg bg-rose-500 px-4 py-2 text-sm font-bold text-white">Khóa TK</button>
+          <button id="btn-unban" class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950">Mở khóa TK</button>
+        </div>
+      </section>
+
+      <!-- 3. Thêm ACC vào kho thủ công -->
+      <section class="rounded-2xl border border-white/10 bg-slate-900 p-4 space-y-3">
+        <h2 class="font-bold text-emerald-400">3. Thêm ACC vào kho thủ công</h2>
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="pool-shop" class="rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm">
+            <option value="zero">Shop Zero (pools/zero)</option>
+            <option value="white">Shop White (pools/white)</option>
+          </select>
+          <span class="text-xs text-slate-400">Mỗi dòng 1 acc theo dạng: <b>taikhoan|matkhau</b></span>
+        </div>
+        <textarea id="acc-bulk" rows="4" placeholder="user1|pass1&#10;user2|pass2" class="w-full rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm font-mono"></textarea>
+        <button id="btn-add-acc" class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950">Thêm vào kho</button>
+      </section>
+
+      <!-- 4. Đưa ảnh vào quản trị -->
+      <section class="rounded-2xl border border-white/10 bg-slate-900 p-4 space-y-3">
+        <h2 class="font-bold text-sky-400">4. Đưa ảnh vào quản trị (Banner / Minh họa)</h2>
+        <input id="img-title" placeholder="Tên/Ghi chú ảnh" class="w-full rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm" />
+        <input id="img-url" placeholder="Dán link ảnh (https://...) hoặc chọn file bên dưới" class="w-full rounded-lg bg-slate-800 border border-white/10 p-2.5 text-sm" />
+        <input id="img-file" type="file" accept="image/*" class="block w-full text-xs text-slate-300" />
+        <div class="flex gap-2">
+          <button id="btn-save-img" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-bold text-slate-950">Lưu ảnh lên hệ thống</button>
+        </div>
+        <div id="img-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // ⚠️ Dán firebaseConfig từ Project settings của shop-acc-lq-free vào đây
+    const firebaseConfig = {
+      apiKey: "DAN_API_KEY_CUA_BAN",
+      authDomain: "shop-acc-lq-free.firebaseapp.com",
+      databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "shop-acc-lq-free",
+      appId: "DAN_APP_ID_CUA_BAN"
+    };
+
+    const VIP_EMAILS = ["emcu123.com@gmail.com"];
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const btnLogin = document.getElementById("btn-login");
+    const btnLogout = document.getElementById("btn-logout");
+    const adminEmail = document.getElementById("admin-email");
+    const authWarning = document.getElementById("auth-warning");
+    const adminContent = document.getElementById("admin-content");
+
+    btnLogin.onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
+    btnLogout.onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      const isVip = !!(user && VIP_EMAILS.includes((user.email || "").toLowerCase()));
+      btnLogin.classList.toggle("hidden", !!user);
+      btnLogout.classList.toggle("hidden", !user);
+      adminEmail.classList.toggle("hidden", !user);
+      adminEmail.textContent = user ? user.email : "";
+      authWarning.classList.toggle("hidden", isVip);
+      adminContent.classList.toggle("hidden", !isVip);
+
+      if (user && !isVip) {
+        authWarning.textContent = `Tài khoản ${user.email} không có quyền quản trị.`;
+      }
+      if (isVip) loadImages();
+    });
+
+    // 1. Gửi thông báo
+    document.getElementById("btn-send-bc").onclick = async () => {
+      const title = document.getElementById("bc-title").value.trim() || "Thông báo";
+      const body = document.getElementById("bc-body").value.trim();
+      if (!body) return alert("Chưa nhập nội dung thông báo.");
+      await set(ref(db, "announcements/global"), { title, body, updatedAt: Date.now() });
+      alert("Đã gửi thông báo tới cả nhóm!");
+    };
+    document.getElementById("btn-clear-bc").onclick = async () => {
+      await remove(ref(db, "announcements/global"));
+      alert("Đã xóa thông báo đang ghim.");
+    };
+
+    // 2. Khóa / Mở khóa TK
+    document.getElementById("btn-ban").onclick = async () => {
+      const uid = document.getElementById("ban-uid").value.trim();
+      const reason = document.getElementById("ban-reason").value.trim() || "Vi phạm quy định";
+      if (!uid) return alert("Chưa nhập UID.");
+      await set(ref(db, `users/${uid}/banned`), { status: true, reason, at: Date.now() });
+      alert(`Đã KHÓA tài khoản: ${uid}`);
+    };
+    document.getElementById("btn-unban").onclick = async () => {
+      const uid = document.getElementById("ban-uid").value.trim();
+      if (!uid) return alert("Chưa nhập UID.");
+      await remove(ref(db, `users/${uid}/banned`));
+      alert(`Đã MỞ KHÓA tài khoản: ${uid}`);
+    };
+
+    // 3. Thêm ACC thủ công
+    document.getElementById("btn-add-acc").onclick = async () => {
+      const shop = document.getElementById("pool-shop").value;
+      const lines = document.getElementById("acc-bulk").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return alert("Chưa nhập ACC nào.");
+      let count = 0;
+      for (const line of lines) {
+        const [user, pass] = line.split("|").map(s => (s || "").trim());
+        if (!user || !pass) continue;
+        await push(ref(db, `pools/${shop}`), { user, pass, addedAt: Date.now() });
+        count++;
+      }
+      document.getElementById("acc-bulk").value = "";
+      alert(`Đã thêm ${count} ACC vào kho ${shop}!`);
+    };
+
+    // 4. Lưu ảnh
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btn-save-img").onclick = async () => {
+      const title = document.getElementById("img-title").value.trim() || "Ảnh quản trị";
+      let src = document.getElementById("img-url").value.trim();
+      const file = document.getElementById("img-file").files[0];
+      if (!src && file) {
+        if (file.size > 400 * 1024) return alert("Ảnh chọn trực tiếp nên nhỏ hơn 400KB (hoặc dùng link https://...).");
+        src = await readFileAsBase64(file);
+      }
+      if (!src) return alert("Chưa nhập link ảnh hoặc chọn file ảnh.");
+      await push(ref(db, "adminMedia"), { title, src, createdAt: Date.now() });
+      document.getElementById("img-title").value = "";
+      document.getElementById("img-url").value = "";
+      document.getElementById("img-file").value = "";
+      alert("Đã lưu ảnh thành công!");
+    };
+
+    function loadImages() {
+      onValue(ref(db, "adminMedia"), (snap) => {
+        const box = document.getElementById("img-list");
+        box.innerHTML = "";
+        const data = snap.val() || {};
+        Object.entries(data).reverse().forEach(([id, item]) => {
+          const card = document.createElement("div");
+          card.className = "rounded-lg border border-white/10 bg-slate-800 p-2 space-y-1";
+          card.innerHTML = `
+            <img src="${item.src}" class="w-full h-24 object-cover rounded" />
+            <div class="text-[11px] truncate text-slate-300">${item.title || ""}</div>
+            <button data-id="${id}" class="del-img text-[10px] text-rose-400">Xóa</button>
+          `;
+          box.appendChild(card);
+        });
+        box.querySelectorAll(".del-img").forEach(btn => {
+          btn.onclick = () => remove(ref(db, `adminMedia/${btn.dataset.id}`));
+        });
+      });
+    }
+  </script>
+</body>
+</html>
