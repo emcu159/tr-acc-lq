@@ -8,10 +8,10 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4">
   <div class="max-w-3xl mx-auto space-y-5">
-    <!-- Cảnh báo trình duyệt nhúng (Zalo, FB, Messenger...) -->
+    <!-- Cảnh báo trình duyệt nhúng -->
     <div id="webview-warning" class="hidden rounded-2xl border border-rose-500/50 bg-rose-500/15 p-4 space-y-2">
       <div class="font-bold text-rose-300">Đang mở bằng trình duyệt nhúng — Google dễ bị văng!</div>
-      <p class="text-xs text-rose-100">Hãy mở trang này bằng <b>Chrome</b> hoặc <b>Safari</b> để đăng nhập Google ổn định.</p>
+      <p class="text-xs text-rose-100">Hãy mở trang này bằng <b>Chrome</b> hoặc <b>Safari</b> để đăng nhập ổn định.</p>
       <button id="btn-copy-link" class="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-bold text-white">
         Sao chép link admin.html
       </button>
@@ -23,7 +23,7 @@
         <h1 class="text-xl font-bold text-cyan-400">BẢNG QUẢN TRỊ VIP</h1>
         <p class="text-xs text-slate-400">Dự án: shop-acc-lq-free (asia-southeast1)</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span id="admin-email" class="text-xs text-slate-300 hidden"></span>
         <button id="btn-login" class="rounded-lg bg-cyan-500 px-3 py-2 text-xs font-bold text-slate-950">
           Đăng nhập Google VIP
@@ -103,13 +103,15 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Thay đúng firebaseConfig từ Firebase Console -> Project settings -> Your apps
     const firebaseConfig = {
-      apiKey: "DAN_API_KEY_CUA_BAN",
+      apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
       authDomain: "shop-acc-lq-free.firebaseapp.com",
       databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "shop-acc-lq-free",
-      appId: "DAN_APP_ID_CUA_BAN"
+      storageBucket: "shop-acc-lq-free.firebasestorage.app",
+      messagingSenderId: "845399137918",
+      appId: "1:845399137918:web:571944b08f77aa8c9fc22f",
+      measurementId: "G-2G2H7RTQXS"
     };
 
     const VIP_EMAILS = ["emcu123.com@gmail.com"];
@@ -120,29 +122,17 @@
     const btnLogout = document.getElementById("btn-logout");
     const adminEmail = document.getElementById("admin-email");
 
-    // Phát hiện trình duyệt nhúng
-    const ua = navigator.userAgent || "";
-    const isWebView = /FBAN|FBAV|Instagram|Line|Zalo|MicroMessenger|wv/i.test(ua);
-    if (isWebView) {
+    if (/FBAN|FBAV|Instagram|Line|Zalo|MicroMessenger|wv/i.test(navigator.userAgent || "")) {
       document.getElementById("webview-warning").classList.remove("hidden");
     }
     document.getElementById("btn-copy-link").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(location.href);
-        alert("Đã sao chép link. Hãy dán vào Chrome hoặc Safari.");
-      } catch {
-        prompt("Copy link này:", location.href);
-      }
+      try { await navigator.clipboard.writeText(location.href); alert("Đã sao chép link."); }
+      catch { prompt("Copy link này:", location.href); }
     };
 
     function showError(msg) {
       authStatus.className = "rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200";
       authStatus.textContent = msg;
-    }
-
-    if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("DAN_")) {
-      showError("Chưa thay apiKey / appId thật trong firebaseConfig nên Firebase không thể đăng nhập.");
-      btnLogin.disabled = true;
     }
 
     const app = initializeApp(firebaseConfig);
@@ -153,10 +143,7 @@
 
     let mediaLoaded = false;
 
-    // Đảm bảo giữ phiên đăng nhập sau khi chuyển hướng Google
     await setPersistence(auth, browserLocalPersistence).catch(() => {});
-
-    // Hứng kết quả sau redirect (không tự signOut nếu lỗi)
     getRedirectResult(auth).catch((err) => {
       showError(`Lỗi quay lại từ Google (${err.code || "unknown"}): ${err.message}`);
     });
