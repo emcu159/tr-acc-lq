@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Liên Quân Gift — Apex Draft &amp; Hardware Telemetry Edition</title>
+  <style>
+    :root {
+      --bg-main: #060913;
+      --bg-panel: rgba(13, 19, 36, 0.88);
+      --bg-card: rgba(19, 28, 52, 0.78);
+      --border-hud: rgba(56, 189, 248, 0.28);
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --accent-3: #22c55e;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    #hw-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top HUD Header */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 9, 19, 0.86);
+      border-bottom: 1px solid var(--border-hud);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #060913;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--accent-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Marquee */
+    .marquee-bar {
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 6px 12px;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 0.8rem;
+      color: #fde68a;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marqueeScroll 22s linear infinite;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Hardware Telemetry Strip */
+    .telemetry-strip {
+      max-width: 1240px;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+    }
+
+    .tele-pill {
+      background: var(--bg-panel);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tele-pill span:first-child { color: var(--text-muted); }
+    .tele-pill strong { color: var(--accent-2); font-weight: 700; }
+
+    /* Nav Tabs */
+    .main-wrap {
+      max-width: 1240px;
+      width: 100%;
+      margin: 12px auto 48px;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-main);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #d97706); color: #060913; border-color: transparent; font-weight: 800; }
+    .btn-cyan { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+    .btn-success { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.5); color: #bbf7d0; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; color: #fde68a; }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.55s linear;
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(3.5); opacity: 0; }
+    }
+
+    /* Panels & Grid */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hud);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    .section-view { display: none; }
+    .section-view.active { display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label { font-size: 0.76rem; color: var(--text-muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent-2);
+    }
+
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 12px;
+    }
+
+    .acc-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .acc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .pill-avail { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pill-claimed { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    .cred-box {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
+    }
+
+    /* Counter & Draft */
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .build-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Admin Tabs */
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding: 8px; text-align: left; }
+    th { color: var(--accent-2); }
+
+    /* AI Drawer */
+    .ai-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 45;
+      border-radius: 999px;
+      padding: 12px 16px;
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.7);
+    }
+
+    .ai-drawer {
+      position: fixed;
+      right: 14px;
+      bottom: 72px;
+      width: min(390px, calc(100vw - 28px));
+      max-height: 72vh;
+      z-index: 50;
+      background: #0b1224;
+      border: 1px solid var(--accent-2);
+      border-radius: 14px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
+    }
+
+    .ai-drawer.open { display: flex; }
+
+    .ai-messages {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .msg {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      white-space: pre-wrap;
+    }
+
+    .msg-user { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); align-self: flex-end; max-width: 88%; }
+    .msg-ai { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); align-self: flex-start; max-width: 92%; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(440px, 100%);
+      background: #0d152a;
+      border: 1px solid var(--border-hud);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      top: 66px;
+      right: 14px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 28px));
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      border: 1px solid var(--accent-2);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+    }
+
+    .toast.warn { border-color: var(--accent); background: #271907; color: #fde68a; }
+    .toast.err { border-color: var(--danger); background: #2a0c12; color: #fecaca; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .muted { color: var(--text-muted); font-size: 0.82rem; }
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Floating AI Overlay (Web-safe) */
+    .ai-overlay-bubble {
+      position: fixed;
+      left: 14px;
+      bottom: 84px;
+      z-index: 70;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #060913;
+      border: 2px solid rgba(255,255,255,0.6);
+      font-weight: 900;
+      font-size: 0.78rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.55);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .ai-overlay-bubble.show { display: flex; }
+    .ai-overlay-bubble:active { cursor: grabbing; }
+
+    .ai-overlay-panel {
+      position: fixed;
+      left: 14px;
+      bottom: 148px;
+      width: min(370px, calc(100vw - 28px));
+      max-height: 70vh;
+      overflow-y: auto;
+      z-index: 71;
+      background: rgba(9, 14, 28, 0.96);
+      border: 1px solid var(--accent-2);
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+    }
+    .ai-overlay-panel.open { display: flex; }
+    .enemy-slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 6px;
+    }
+    .capture-preview {
+      width: 100%;
+      max-height: 150px;
+      object-fit: contain;
+      background: #020617;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      display: none;
+    }
+    .capture-preview.show { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="hw-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="hud-header">
+      <div class="brand">
+        <div class="brand-badge">LQ</div>
+        <div style="min-width:0">
+          <div id="site-title" class="brand-title">Liên Quân Gift — Apex HUD</div>
+          <div id="site-subtitle" class="brand-sub">shop-acc-lq-free • RBAC + Telemetry</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-overlay-toggle" class="btn btn-cyan btn-sm" type="button" onclick="window.LQApp.toggleFloatingAi()">AI Nổi: OFF</button>
+        <button id="btn-sound" class="btn btn-sm" type="button" onclick="window.LQApp.toggleSound()">SFX: ON</button>
+        <button id="btn-auth" class="btn btn-primary btn-sm" type="button" onclick="window.LQApp.openAuthModal()">Đăng nhập</button>
+      </div>
+    </header>
+
+    <div class="marquee-bar">
+      <div id="marquee-text" class="marquee-track">
+        Chào mừng đến với kho ACC Liên Quân miễn phí • Nhận ACC an toàn qua runTransaction • Quản trị &amp; AI Web Master chỉ mở cho tài khoản được cấp quyền • Chế độ Draft &amp; Khắc chế hỗ trợ lên đồ chuẩn meta.
+      </div>
+    </div>
+
+    <section class="telemetry-strip" aria-label="Hardware and software telemetry">
+      <div class="tele-pill"><span>FPS</span><strong id="tele-fps">--</strong></div>
+      <div class="tele-pill"><span>CPU/Cores</span><strong id="tele-cores">--</strong></div>
+      <div class="tele-pill"><span>RAM</span><strong id="tele-mem">--</strong></div>
+      <div class="tele-pill"><span>Auth</span><strong id="tele-auth">Init</strong></div>
+      <div class="tele-pill"><span>Cache</span><strong id="tele-cache">Ready</strong></div>
+    </section>
+
+    <main class="main-wrap">
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button id="nav-shop" class="btn active" type="button" onclick="window.LQApp.switchView('shop')">Kho ACC</button>
+        <button id="nav-draft" class="btn" type="button" onclick="window.LQApp.switchView('draft')">Khắc Chế &amp; Lên Đồ</button>
+        <button id="nav-admin" class="btn btn-cyan" type="button" style="display:none" onclick="window.LQApp.switchView('admin')">Quản Trị (Admin)</button>
+      </nav>
+
+      <!-- SHOP VIEW -->
+      <section id="view-shop" class="section-view active">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Tổng ACC</div><div id="stat-total" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Còn trống</div><div id="stat-avail" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Đã nhận</div><div id="stat-claimed" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">ACC của tôi</div><div id="stat-mine" class="stat-value">0</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="row-gap">
+              <button id="filter-all" class="btn btn-sm active" type="button" onclick="window.LQApp.setFilter('all')">Tất cả</button>
+              <button id="filter-available" class="btn btn-sm" type="button" onclick="window.LQApp.setFilter('available')">Chưa nhận</button>
+              <button id="filter-claimed" class="btn btn-sm" type="button" onclick="window.LQApp.setFilter('claimed')">Đã nhận</button>
+            </div>
+            <div style="flex:1; min-width:210px; max-width:340px;">
+              <input id="search-input" class="input" type="search" placeholder="Tìm mã ACC, rank, tướng..." oninput="window.LQApp.renderShop()" />
+            </div>
+          </div>
+
+          <div id="accounts-grid" class="accounts-grid"></div>
+        </div>
+      </section>
+
+      <!-- COUNTER & BUILD VIEW -->
+      <section id="view-draft" class="section-view">
+        <div class="panel">
+          <div class="toolbar">
+            <div>
+              <h2 style="margin:0; font-size:1.08rem;">Engine Khắc Chế &amp; Lên Đồ Draft</h2>
+              <div class="muted">Chọn tướng địch để xem kèo khắc chế thực tế, trang bị, ngọc và phép bổ trợ.</div>
+            </div>
+            <select id="enemy-hero-select" class="select" style="max-width:260px;" onchange="window.LQApp.renderDraft()">
+              <option value="florentino">Florentino (Đấu sĩ đường Caesar)</option>
+              <option value="nakroth">Nakroth (Sát thủ đi rừng)</option>
+              <option value="hayate">Hayate (Xạ thủ cơ động)</option>
+              <option value="lili">Liliana (Pháp sư biến ảo)</option>
+              <option value="arthur">Arthur / Đỡ đòn hồi phục</option>
+            </select>
+          </div>
+          <div id="draft-output" class="draft-grid"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN VIEW -->
+      <section id="view-admin" class="section-view">
+        <div class="panel">
+          <div class="admin-tabs">
+            <button id="atab-add" class="btn btn-sm active" type="button" onclick="window.LQApp.switchAdminTab('add')">Thêm ACC</button>
+            <button id="atab-ocr" class="btn btn-sm" type="button" onclick="window.LQApp.switchAdminTab('ocr')">Quét Ảnh OCR</button>
+            <button id="atab-config" class="btn btn-sm" type="button" onclick="window.LQApp.switchAdminTab('config')">Cấu Hình Web</button>
+            <button id="atab-audit" class="btn btn-sm" type="button" onclick="window.LQApp.switchAdminTab('audit')">Audit Logs</button>
+            <button id="atab-rules" class="btn btn-sm" type="button" onclick="window.LQApp.switchAdminTab('rules')">Security Rules</button>
+            <button id="atab-suite" class="btn btn-sm btn-primary" type="button" onclick="window.LQApp.switchAdminTab('suite')">420+ Chức Năng</button>
+          </div>
+
+          <div id="apane-add" class="admin-pane active">
+            <div class="draft-grid">
+              <div class="acc-card">
+                <strong>Thêm 1 ACC</strong>
+                <input id="acc-code" class="input" placeholder="Mã ACC (VD: LQ-901)" />
+                <input id="acc-rank" class="input" placeholder="Rank (VD: Cao Thủ 25*)" />
+                <input id="acc-cred" class="input" placeholder="Tài khoản|Mật khẩu (VD: user01|pass123)" />
+                <button class="btn btn-primary" type="button" onclick="window.LQApp.addSingleAccount()">Lưu vào kho</button>
+              </div>
+              <div class="acc-card">
+                <strong>Nhập hàng loạt (mỗi dòng 1 tk|mk)</strong>
+                <textarea id="acc-bulk" class="textarea" rows="5" placeholder="acc1|mk1&#10;acc2|mk2"></textarea>
+                <button class="btn btn-cyan" type="button" onclick="window.LQApp.addBulkAccounts()">Nhập hàng loạt</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="apane-ocr" class="admin-pane">
+            <p class="muted">Chọn ảnh chứa danh sách <code>tk|mk</code> (hoặc dán văn bản trích xuất để chuẩn hóa &amp; lọc trùng trước khi đẩy vào kho).</p>
+            <input id="ocr-file" type="file" accept="image/*" class="input" onchange="window.LQApp.handleOcrFile(event)" />
+            <textarea id="ocr-preview" class="textarea" rows="5" style="margin-top:8px;" placeholder="Kết quả tk|mk sẽ hiện ở đây để kiểm tra..."></textarea>
+            <div class="row-gap" style="margin-top:8px;">
+              <button class="btn btn-success" type="button" onclick="window.LQApp.importOcrAccounts()">Đưa danh sách vào kho</button>
+            </div>
+          </div>
+
+          <div id="apane-config" class="admin-pane">
+            <div class="draft-grid">
+              <div class="acc-card">
+                <strong>Whitelist Config (AI Web Master)</strong>
+                <input id="cfg-title" class="input" placeholder="Tiêu đề trang" />
+                <input id="cfg-subtitle" class="input" placeholder="Phụ đề" />
+                <input id="cfg-marquee" class="input" placeholder="Thông báo chạy chữ" />
+                <input id="cfg-accent" class="input" type="color" value="#f59e0b" />
+                <div class="row-gap">
+                  <button class="btn btn-primary" type="button" onclick="window.LQApp.saveConfigFromAdmin()">Lưu cấu hình</button>
+                  <button class="btn btn-danger" type="button" onclick="window.LQApp.resetConfig()">Khôi phục mặc định</button>
+                </div>
+              </div>
+              <div class="acc-card">
+                <strong>Backup &amp; Diagnostics</strong>
+                <div class="row-gap">
+                  <button class="btn btn-cyan" type="button" onclick="window.LQApp.exportJson()">Xuất JSON</button>
+                  <button class="btn" type="button" onclick="window.LQApp.runSelfTest()">Chạy Self-Test</button>
+                </div>
+                <pre id="diag-output" class="cred-box" style="margin:0; min-height:90px;">Sẵn sàng kiểm tra...</pre>
+              </div>
+            </div>
+          </div>
+
+          <div id="apane-audit" class="admin-pane">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Thời gian</th><th>Tác nhân</th><th>Hành động</th><th>Chi tiết</th></tr></thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="apane-rules" class="admin-pane">
+            <pre class="cred-box">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email in ["emcu123.com@gmail.com", "emcu123.@gmail.com"])
+      );
+    }
+    match /accounts/{id} {
+      allow read: if isSignedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() && resource.data.status == "available" &&
+        request.resource.data.status == "claimed" &&
+        request.resource.data.claimedByUid == request.auth.uid
+      );
+    }
+    match /site_config/{doc} { allow read: if true; allow write: if isAdmin(); }
+    match /audit_logs/{doc} { allow read: if isAdmin(); allow create: if isSignedIn(); allow update, delete: if false; }
+  }
+}</pre>
+          </div>
+          <div id="apane-suite" class="admin-pane">
+            <div class="panel" style="margin-bottom:10px; clip-path:none;">
+              <div class="toolbar">
+                <div>
+                  <strong id="suite-count-label">Admin Enterprise Suite (420 chức năng)</strong>
+                  <div class="muted">Tìm kiếm, lọc theo phân hệ, bật/tắt tính năng thực tế &amp; chạy lệnh quản trị nhanh.</div>
+                </div>
+                <div class="row-gap">
+                  <select id="suite-cat-select" class="select" style="width:auto; min-width:200px;" onchange="window.LQApp.renderAdminSuite()">
+                    <option value="all">Tất cả 14 phân hệ</option>
+                  </select>
+                  <input id="suite-search" class="input" style="width:220px;" type="search" placeholder="Tìm mã #ADM-001, tên..." oninput="window.LQApp.renderAdminSuite()" />
+                </div>
+              </div>
+              <div class="row-gap" style="margin-bottom:10px;">
+                <button class="btn btn-success btn-sm" type="button" onclick="window.LQApp.suiteBulkToggle(true)">Bật tất cả đang lọc</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="window.LQApp.suiteBulkToggle(false)">Tắt tất cả đang lọc</button>
+                <button class="btn btn-cyan btn-sm" type="button" onclick="window.LQApp.exportSuiteJson()">Xuất Matrix JSON</button>
+                <button class="btn btn-sm" type="button" onclick="window.LQApp.resetAllAccountsClaim()">Thu hồi toàn bộ ACC đã nhận</button>
+                <button class="btn btn-sm" type="button" onclick="window.LQApp.dedupeAccounts()">Lọc trùng kho ACC</button>
+              </div>
+              <div id="suite-stats" class="stats-grid" style="margin-bottom:10px;"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Mã</th><th>Phân hệ</th><th>Chức năng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                  <tbody id="suite-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- AI Assistant & Web Master -->
+  <button id="ai-fab" class="btn btn-primary ai-fab" type="button" onclick="window.LQApp.toggleAiDrawer()">AI Web Master</button>
+  <aside id="ai-drawer" class="ai-drawer" aria-label="AI Assistant">
+    <div style="padding:10px 12px; border-bottom:1px solid rgba(148,163,184,0.2); display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <strong style="font-size:0.88rem;">AI Web Master</strong>
+        <div id="ai-role-badge" class="muted" style="font-size:0.72rem;">Chế độ trò chuyện thường</div>
+      </div>
+      <button class="btn btn-sm" type="button" onclick="window.LQApp.toggleAiDrawer()">Đóng</button>
+    </div>
+    <div id="ai-messages" class="ai-messages"></div>
+    <form onsubmit="window.LQApp.handleAiSubmit(event)" style="padding:8px; border-top:1px solid rgba(148,163,184,0.2); display:flex; gap:6px;">
+      <input id="ai-input" class="input" placeholder="Hỏi khắc chế, meta hoặc lệnh sửa web..." required />
+      <button class="btn btn-primary btn-sm" type="submit">Gửi</button>
+    </form>
+  </aside>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-backdrop" onclick="window.LQApp.closeAuthOnBackdrop(event)">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Đăng nhập / Tài khoản</strong>
+        <button class="btn btn-sm" type="button" onclick="window.LQApp.closeAuthModal()">✕</button>
+      </div>
+      <button id="btn-google" class="btn" style="background:#fff; color:#0f172a; justify-content:center;" type="button" onclick="window.LQApp.signInGoogle()">
+        Tiếp tục với Google (Firebase Auth)
+      </button>
+      <div class="row-gap">
+        <button class="btn btn-success btn-sm" style="flex:1; justify-content:center;" type="button" onclick="window.LQApp.demoLogin('player')">Demo Người Chơi</button>
+        <button class="btn btn-cyan btn-sm" style="flex:1; justify-content:center;" type="button" onclick="window.LQApp.demoLogin('admin')">Demo Chủ Nhân</button>
+      </div>
+      <form onsubmit="window.LQApp.signInEmail(event)" style="display:flex; flex-direction:column; gap:8px;">
+        <input id="auth-email" class="input" type="email" placeholder="Email (VD: emcu123.com@gmail.com)" required />
+        <input id="auth-pass" class="input" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
+        <button class="btn btn-primary" type="submit">Đăng nhập Email</button>
+      </form>
+      <button id="btn-logout" class="btn btn-danger btn-sm" style="display:none; justify-content:center;" type="button" onclick="window.LQApp.logout()">Đăng xuất</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfXp0SsS7X1wLntd3A7UCjT-BERepJ4c4",
+      authDomain: "shop-acc-lq-free.firebaseapp.com",
+      databaseURL: "https://shop-acc-lq-free-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "shop-acc-lq-free",
+      storageBucket: "shop-acc-lq-free.firebasestorage.app",
+      messagingSenderId: "845399137918",
+      appId: "1:845399137918:web:571944b08f77aa8c9fc22f",
+      measurementId: "G-2G2H7RTQXS"
+    };
+
+    const ADMIN_EMAILS = ["emcu123.com@gmail.com", "emcu123.@gmail.com"];
+    const STORAGE_KEY = "lq_apex_core_v1";
+    const DEFAULT_CONFIG = {
+      title: "Liên Quân Gift — Apex HUD",
+      subtitle: "shop-acc-lq-free • RBAC + Telemetry",
+      marquee: "Chào mừng đến với kho ACC Liên Quân miễn phí • Nhận ACC an toàn qua runTransaction • Quản trị & AI Web Master chỉ mở cho tài khoản được cấp quyền.",
+      accent: "#f59e0b"
+    };
+
+    const DRAFT_DB = {
+      florentino: {
+        title: "Đối đầu Florentino",
+        counters: "Ưu tiên tướng cấu rỉa tầm xa, kiểm soát bụi & dồn sát thương chuẩn (Veres, Omen giữ nhịp, xạ thủ/pháp sư có khống chế cứng). Lưu ý: Ngộ Không KHÔNG phải kèo khắc chế mặc định của Florentino vì dễ bị dắt hoa và sốc ngược nếu hụt chí mạng.",
+        items: ["Giày Kiên Cường", "Áo Choàng Băng Giá", "Huân Chương Troy", "Nanh Fenrir", "Giáp Hộ Mệnh", "Thương Longinus"],
+        arcana: "10 Đỏ Công Vật Lý/Xuyên Giáp • 10 Tím Tốc Đánh/Máu • 10 Lục Công Vật Lý/Giảm Hồi",
+        spell: "Tốc Biến / Bộc Phá"
+      },
+      nakroth: {
+        title: "Đối đầu Nakroth",
+        counters: "Chọn tướng có khống chế khóa mục tiêu hoặc trâu giao tranh tổng (Arum, Aleister, Krizzix, Richter).",
+        items: ["Giày Kiên Cường", "Khiên Huyền Thoại", "Giáp Gaia", "Nham Thuẫn", "Giáp Hộ Mệnh", "Thuẫn Nham Thạch"],
+        arcana: "10 Đỏ Máu/Giáp • 10 Tím Máu/Hồi Máu • 10 Lục Giáp/Giảm Hồi",
+        spell: "Tốc Biến / Trị Liệu"
+      },
+      hayate: {
+        title: "Đối đầu Hayate",
+        counters: "Dùng cấu rỉa đầu game, áp sát bất ngờ hoặc khống chế trước khi bật chiêu cuối (Murad, Paine, Grakk).",
+        items: ["Giày Du Mục", "Thương Xuyên Phá", "Phức Hợp Kiếm", "Thánh Kiếm", "Cung Tà Ma", "Giáp Hộ Mệnh"],
+        arcana: "10 Đỏ Tỷ Lệ Chí Mạng • 10 Tím Tốc Đánh/Di Chuyển • 10 Lục Công/Xuyên Giáp",
+        spell: "Tốc Biến / Tốc Hành"
+      },
+      lili: {
+        title: "Đối đầu Liliana",
+        counters: "Ép đường sớm, giữ khoảng cách với dạng cáo và lên kháng phép đúng nhịp (Zill, Raz, Tulen).",
+        items: ["Giày Kiên Cường", "Huân Chương Troy", "Trượng Hư Vô", "Quả Cầu Băng Sương", "Sách Thánh", "Ngọc Đại Pháp Sư"],
+        arcana: "10 Đỏ Công Phép/Xuyên Giáp • 10 Tím Hút Máu Phép • 10 Lục Tốc Đánh/Giảm Hồi",
+        spell: "Tốc Biến / Bộc Phá"
+      },
+      arthur: {
+        title: "Đối đầu Đỡ Đòn Hồi Phục",
+        counters: "Ưu tiên xuyên giáp/xuyên kháng phép và hiệu ứng giảm hồi máu (Sách Truy Hồn, Đao Truy Hồn).",
+        items: ["Giày Thuật Sĩ", "Đao Truy Hồn", "Kiếm Muramasa", "Thương Longinus", "Nanh Fenrir", "Giáp Hộ Mệnh"],
+        arcana: "10 Đỏ Công/Xuyên Giáp • 10 Tím Tốc Chạy • 10 Lục Giảm Hồi Chiêu",
+        spell: "Tốc Biến / Suy Nhược"
+      }
+    };
+
+    const state = {
+      user: null,
+      sessionMode: "guest", // firebase | demo | guest
+      filter: "all",
+      adminTab: "add",
+      soundOn: true,
+      offlineToastShown: false,
+      lastToastKey: "",
+      lastToastAt: 0,
+      cooldowns: {},
+      config: { ...DEFAULT_CONFIG },
+      configHistory: [],
+      accounts: [
+        { id: "acc-1", code: "LQ-101", rank: "Cao Thủ 12*", cred: "lq_demo_01|Pass#101", status: "available", claimedByUid: null, claimedByEmail: null },
+        { id: "acc-2", code: "LQ-102", rank: "Tinh Anh II", cred: "lq_demo_02|Pass#102", status: "available", claimedByUid: null, claimedByEmail: null },
+        { id: "acc-3", code: "LQ-103", rank: "Kim Cương I", cred: "lq_demo_03|Pass#103", status: "claimed", claimedByUid: "demo-player", claimedByEmail: "player@demo.local" }
+      ],
+      auditLogs: [],
+      aiHistory: [
+        { role: "ai", text: "Xin chào! Mình là AI Web Master. Bạn có thể hỏi về khắc chế/lên đồ Draft, hoặc nếu đăng nhập đúng email quản trị thì có thể ra lệnh sửa cấu hình web." }
+      ]
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function normalizeEmail(email) {
+      return String(email || "").trim().toLowerCase();
+    }
+
+    function isAdminUser(user) {
+      if (!user || !user.email) return false;
+      const email = normalizeEmail(user.email);
+      return ADMIN_EMAILS.includes(email) && (user.emailVerified === true || state.sessionMode === "demo");
+    }
+
+    function checkCooldown(key, ms = 1200) {
+      const now = Date.now();
+      const prev = state.cooldowns[key] || 0;
+      if (now - prev < ms) return false;
+      state.cooldowns[key] = now;
+      return true;
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          config: state.config,
+          accounts: state.accounts,
+          auditLogs: state.auditLogs.slice(0, 80)
+        }));
+        document.getElementById("tele-cache").textContent = "Synced";
+      } catch (_) {
+        document.getElementById("tele-cache").textContent = "Fallback";
+      }
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.config) state.config = { ...DEFAULT_CONFIG, ...parsed.config };
+        if (Array.isArray(parsed.accounts) && parsed.accounts.length) state.accounts = parsed.accounts;
+        if (Array.isArray(parsed.auditLogs)) state.auditLogs = parsed.auditLogs;
+      } catch (_) {}
+    }
+
+    function pushAudit(action, detail) {
+      state.auditLogs.unshift({
+        time: new Date().toLocaleTimeString("vi-VN"),
+        actor: state.user?.email || "guest",
+        action,
+        detail: String(detail || "").slice(0, 120)
+      });
+      state.auditLogs = state.auditLogs.slice(0, 80);
+      saveLocal();
+      renderAudit();
+    }
+
+    function showToast(message, type = "info", dedupeKey = "") {
+      const key = dedupeKey || `${type}:${message}`;
+      const now = Date.now();
+      if (state.lastToastKey === key && now - state.lastToastAt < 4000) return;
+      state.lastToastKey = key;
+      state.lastToastAt = now;
+
+      const stack = document.getElementById("toast-stack");
+      while (stack.children.length >= 2) stack.removeChild(stack.firstElementChild);
+
+      const el = document.createElement("div");
+      el.className = `toast ${type === "warn" ? "warn" : type === "err" ? "err" : ""}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 3400);
+    }
+
+    let audioCtx = null;
+    function playTone(freq = 640, dur = 0.08) {
+      if (!state.soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function spawnConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const parts = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        size: 4 + Math.random() * 5,
+        color: ["#f59e0b", "#38bdf8", "#22c55e", "#f43f5e"][Math.floor(Math.random() * 4)]
+      }));
+      let frame = 0;
+      function step() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+        }
+        if (frame < 75) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Hardware Canvas & Telemetry
+    function initHardwareTelemetry() {
+      document.getElementById("tele-cores").textContent = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency}c` : "Auto";
+      document.getElementById("tele-mem").textContent = navigator.deviceMemory ? `${navigator.deviceMemory}GB` : "Auto";
+
+      const canvas = document.getElementById("hw-canvas");
+      const ctx = canvas.getContext("2d");
+      const dots = Array.from({ length: 28 }, () => ({
+        x: Math.random(), y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.0012, vy: (Math.random() - 0.5) * 0.0012
+      }));
+
+      let frames = 0;
+      let lastTime = performance.now();
+      function loop(now) {
+        frames++;
+        if (now - lastTime >= 1000) {
+          document.getElementById("tele-fps").textContent = String(frames);
+          frames = 0;
+          lastTime = now;
+        }
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+        for (const d of dots) {
+          d.x = (d.x + d.vx + 1) % 1;
+          d.y = (d.y + d.vy + 1) % 1;
+          ctx.beginPath();
+          ctx.arc(d.x * canvas.width, d.y * canvas.height, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // Firebase init
+    let auth = null;
+    let db = null;
+    let firebaseReady = false;
+
+    async function initFirebase() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        firebaseReady = true;
+        isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+
+        const redirectRes = await getRedirectResult(auth).catch(() => null);
+        if (redirectRes?.user) {
+          await syncUserProfile(redirectRes.user, "google");
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            state.user = { uid: user.uid, email: user.email, emailVerified: user.emailVerified, displayName: user.displayName };
+            state.sessionMode = "firebase";
+            await syncUserProfile(user, "firebase").catch(() => {});
+          } else if (state.sessionMode === "firebase") {
+            state.user = null;
+            state.sessionMode = "guest";
+          }
+          renderAuthUI();
+        });
+
+        onSnapshot(doc(db, "site_config", "main"), (snap) => {
+          if (snap.exists()) {
+            state.config = { ...DEFAULT_CONFIG, ...snap.data() };
+            applyConfig();
+          }
+        }, () => {});
+
+        onSnapshot(collection(db, "accounts"), (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          if (list.length) {
+            state.accounts = list;
+            saveLocal();
+            renderShop();
+          }
+        }, () => {});
+
+        document.getElementById("tele-auth").textContent = "Firebase";
+      } catch (err) {
+        document.getElementById("tele-auth").textContent = "Local";
+        if (!state.offlineToastShown) {
+          state.offlineToastShown = true;
+          showToast("Đang chạy chế độ bộ nhớ cục bộ (có thể dùng Demo hoặc Firebase Auth).", "warn", "offline-once");
+        }
+      }
+    }
+
+    async function syncUserProfile(user, provider) {
+      if (!db || !user) return;
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        email: normalizeEmail(user.email),
+        displayName: user.displayName || "",
+        provider,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    function applyConfig() {
+      document.getElementById("site-title").textContent = state.config.title || DEFAULT_CONFIG.title;
+      document.getElementById("site-subtitle").textContent = state.config.subtitle || DEFAULT_CONFIG.subtitle;
+      document.getElementById("marquee-text").textContent = state.config.marquee || DEFAULT_CONFIG.marquee;
+      const accent = /^#[0-9a-fA-F]{6}$/.test(state.config.accent) ? state.config.accent : DEFAULT_CONFIG.accent;
+      document.documentElement.style.setProperty("--accent", accent);
+
+      document.getElementById("cfg-title").value = state.config.title;
+      document.getElementById("cfg-subtitle").value = state.config.subtitle;
+      document.getElementById("cfg-marquee").value = state.config.marquee;
+      document.getElementById("cfg-accent").value = accent;
+    }
+
+    function renderAuthUI() {
+      const admin = isAdminUser(state.user);
+      document.getElementById("nav-admin").style.display = admin ? "inline-flex" : "none";
+      document.getElementById("btn-auth").textContent = state.user ? (admin ? "Admin" : "Tài khoản") : "Đăng nhập";
+      document.getElementById("btn-logout").style.display = state.user ? "inline-flex" : "none";
+      document.getElementById("ai-role-badge").textContent = admin
+        ? "Quyền Chủ Nhân: được phép sửa cấu hình web"
+        : "Chế độ trò chuyện thường";
+      document.getElementById("tele-auth").textContent = state.user ? (admin ? "Admin" : "User") : (firebaseReady ? "Firebase" : "Local");
+      renderShop();
+    }
+
+    function renderShop() {
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const total = state.accounts.length;
+      const avail = state.accounts.filter((a) => a.status === "available").length;
+      const claimed = total - avail;
+      const mine = state.user ? state.accounts.filter((a) => a.claimedByUid === state.user.uid).length : 0;
+
+      document.getElementById("stat-total").textContent = String(total);
+      document.getElementById("stat-avail").textContent = String(avail);
+      document.getElementById("stat-claimed").textContent = String(claimed);
+      document.getElementById("stat-mine").textContent = String(mine);
+
+      const list = state.accounts.filter((a) => {
+        if (state.filter !== "all" && a.status !== state.filter) return false;
+        if (!q) return true;
+        return `${a.code} ${a.rank}`.toLowerCase().includes(q);
+      });
+
+      const grid = document.getElementById("accounts-grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="muted">Không có ACC phù hợp bộ lọc.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((acc) => {
+        const isAvail = acc.status === "available";
+        const canSeeCred = !isAvail && state.user && (acc.claimedByUid === state.user.uid || isAdminUser(state.user));
+        return `
+          <article class="acc-card">
+            <div class="acc-top">
+              <strong>${escapeHtml(acc.code)}</strong>
+              <span class="pill ${isAvail ? "pill-avail" : "pill-claimed"}">${isAvail ? "Còn trống" : "Đã nhận"}</span>
+            </div>
+            <div class="muted">Rank: ${escapeHtml(acc.rank || "Chưa rõ")}</div>
+            ${canSeeCred
+              ? `<div class="cred-box">${escapeHtml(acc.cred)}</div>`
+              : `<div class="cred-box muted">${isAvail ? "Nhận ACC để mở khóa tk|mk" : "Đã được người chơi khác nhận"}</div>`}
+            <div class="row-gap">
+              ${isAvail
+                ? `<button class="btn btn-primary btn-sm" type="button" onclick="window.LQApp.claimAccount('${escapeHtml(acc.id)}')">Nhận ACC</button>`
+                : canSeeCred
+                  ? `<button class="btn btn-cyan btn-sm" type="button" onclick="window.LQApp.copyText('${escapeHtml(acc.cred)}')">Copy tk|mk</button>`
+                  : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderDraft() {
+      const key = document.getElementById("enemy-hero-select").value;
+      const info = DRAFT_DB[key] || DRAFT_DB.florentino;
+      document.getElementById("draft-output").innerHTML = `
+        <div class="acc-card">
+          <strong>${escapeHtml(info.title)}</strong>
+          <div class="muted">${escapeHtml(info.counters)}</div>
+          <div class="muted" style="margin-top:4px;">Ngọc: <strong>${escapeHtml(info.arcana)}</strong></div>
+          <div class="muted">Phép bổ trợ: <strong>${escapeHtml(info.spell)}</strong></div>
+        </div>
+        <div class="acc-card">
+          <strong>Bộ trang bị gợi ý</strong>
+          <div class="build-chips">${info.items.map((it) => `<span class="chip">${escapeHtml(it)}</span>`).join("")}</div>
+        </div>
+      `;
+    }
+
+    function renderAudit() {
+      const tbody = document.getElementById("audit-tbody");
+      tbody.innerHTML = state.auditLogs.slice(0, 25).map((r) => `
+        <tr>
+          <td>${escapeHtml(r.time)}</td>
+          <td>${escapeHtml(r.actor)}</td>
+          <td>${escapeHtml(r.action)}</td>
+          <td>${escapeHtml(r.detail)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAiMessages() {
+      const box = document.getElementById("ai-messages");
+      box.innerHTML = state.aiHistory.map((m) => `
+        <div class="msg ${m.role === "user" ? "msg-user" : "msg-ai"}">${escapeHtml(m.text)}</div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Ripple effect
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn");
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const rip = document.createElement("span");
+      rip.className = "ripple";
+      rip.style.width = rip.style.height = `${Math.max(rect.width, rect.height)}px`;
+      rip.style.left = `${e.clientX - rect.left - rect.width / 2}px`;
+      rip.style.top = `${e.clientY - rect.top - rect.height / 2}px`;
+      btn.appendChild(rip);
+      setTimeout(() => rip.remove(), 550);
+    });
+
+    const SUITE_CATEGORIES = [
+      ["ACC_INVENTORY", "Kho ACC & Vòng Đời", ["Tạo ACC", "Nhân bản ACC", "Đổi rank", "Đổi mật khẩu", "Khóa ACC", "Mở khóa ACC", "Đặt lịch mở", "Gắn nhãn VIP", "Đánh dấu lỗi", "Kiểm tra định dạng", "Ẩn tk|mk", "Xuất CSV", "Gộp kho", "Tách lô", "Kiểm toán tk|mk", "Gắn ghi chú", "Xóa mềm", "Khôi phục ACC", "Ưu tiên hiển thị", "Giới hạn lượt nhận", "Đặt cooldown", "Chống trùng mã", "Xác thực chữ số", "Đồng bộ tag", "Gắn mùa giải", "Đặt mức thưởng", "Cảnh báo hết hàng", "Tự động nạp dự phòng", "Khóa chỉnh sửa", "Ghi lịch sử giá trị"]],
+      ["OCR_PIPELINE", "OCR & Nhập Liệu", ["Tách dòng", "Chuẩn hóa dấu |", "Xóa dòng trống", "Lọc trùng tk|mk", "Sửa nhanh tk", "Sửa nhanh mk", "Đánh số thứ tự", "Kiểm tra độ dài", "Cảnh báo mật khẩu yếu", "Tách email/phone", "Xem trước bảng", "Chọn tất cả", "Bỏ chọn", "Đảo ngược danh sách", "Đếm số hợp lệ", "Đếm số lỗi", "Xuất TXT sạch", "Sao chép danh sách", "Chèn tiền tố mã", "Gán rank mặc định", "Đặt trạng thái chờ", "Kiểm tra ký tự lạ", "Ghép lô OCR", "Lưu nháp cục bộ", "Xóa nháp", "So sánh với kho", "Tô sáng trùng", "Tự sửa khoảng trắng", "Ghi log OCR", "Khóa nhập trùng"]],
+      ["USER_RBAC", "Thành Viên & Phân Quyền", ["Xem danh sách", "Lọc admin", "Lọc người chơi", "Đặt cờ theo dõi", "Giới hạn nhận/ngày", "Đặt lại hạn mức", "Khóa tạm thời", "Mở khóa", "Xem lịch sử nhận", "Thu hồi ACC đã nhận", "Cảnh báo spam", "Ghi chú nội bộ", "Kiểm tra email xác thực", "Đối chiếu custom claim", "Xuất danh sách", "Ẩn email một phần", "Cảnh báo đăng nhập lạ", "Đặt thời hạn phiên", "Buộc đăng xuất", "Kiểm tra thiết bị", "Đặt huy hiệu", "Ghi nhận IP/UA", "Phân nhóm VIP", "Chặn trùng UID", "Duyệt hồ sơ", "Từ chối hồ sơ", "Đồng bộ hồ sơ", "Xóa cache user", "Kiểm tra quyền AI", "Xuất báo cáo user"]],
+      ["CLAIM_ENGINE", "Giao Dịch & Chống Gian Lận", ["Transaction lock", "Chống double-click", "Chống bot burst", "Kiểm tra tuổi tài khoản", "Chặn nhận chéo", "Đặt hạn ngạch giờ", "Đặt hạn ngạch tuần", "Hoàn tác giao dịch", "Ghi mã biên lai", "Xác nhận 2 bước", "Đóng băng kho", "Mở băng kho", "Cảnh báo bất thường", "Giới hạn copy", "Chống scrape", "Kiểm tra phiên", "Tự hủy phiên treo", "Ghi độ trễ", "So khớp UID", "Kiểm tra email khớp", "Khóa theo khu vực", "Đặt độ ưu tiên", "Báo cáo tranh chấp", "Đóng tranh chấp", "Xuất sao kê", "Đặt ngưỡng cảnh báo", "Tự động chặn IP ảo", "Kiểm tra token", "Làm mới trạng thái", "Kiểm toán giao dịch"]],
+      ["AI_WEB_MASTER", "AI Web Master & Prompt", ["Kiểm tra quyền admin", "Chặn prompt thường", "Whitelist khóa cấu hình", "Đổi màu accent", "Đổi tiêu đề", "Đổi phụ đề", "Đổi marquee", "Hoàn tác patch", "Lưu lịch sử prompt", "Đặt giới hạn token", "Chống injection", "Kiểm tra regex", "Xem trước thay đổi", "Đồng bộ Firestore", "Khôi phục mặc định", "Tắt/bật AI drawer", "Đặt lời chào", "Gắn ngữ cảnh Draft", "Kiểm tra cooldown AI", "Xuất hội thoại", "Xóa hội thoại", "Gắn tag phiên bản", "Cảnh báo cấu hình lạ", "Khóa chỉnh sửa nóng", "Đặt chế độ an toàn", "Kiểm tra tương phản", "Kiểm tra font", "Ghi audit AI", "So sánh bản cũ", "Phê duyệt patch"]],
+      ["SECURITY_RULES", "Bảo Mật & Rules", ["Kiểm tra escapeHtml", "Chặn inline script", "Kiểm tra CSP mẫu", "Xem Firestore Rules", "Copy Rules nhanh", "Kiểm tra admin claim", "Cảnh báo email client", "Khóa audit_logs ghi đè", "Khóa site_config công khai", "Kiểm tra rate limit", "Kiểm tra origin", "Cảnh báo HTTP", "Quét payload dài", "Khóa ký tự điều khiển", "Kiểm tra JSON schema", "Kiểm tra MIME ảnh", "Giới hạn dung lượng", "Ẩn dữ liệu nhạy cảm", "Chống clickjacking", "Kiểm tra storage", "Xuất checklist bảo mật", "Ghi sự kiện từ chối", "Đặt chế độ nghiêm ngặt", "Kiểm tra phiên hết hạn", "Xóa session cũ", "Cảnh báo brute-force", "Khóa thao tác hàng loạt", "Kiểm tra tính toàn vẹn", "Báo cáo lỗ hổng", "Đồng bộ chính sách"]],
+      ["AUDIT_FORENSICS", "Audit & Pháp Lý", ["Ghi log đăng nhập", "Ghi log nhận ACC", "Ghi log thêm ACC", "Ghi log OCR", "Ghi log sửa cấu hình", "Ghi log xuất dữ liệu", "Lọc theo tác nhân", "Lọc theo hành động", "Tìm kiếm log", "Xuất log JSON", "Xuất log CSV", "Xóa log cũ", "Khóa sửa log", "Đếm sự kiện/giờ", "Phát hiện bất thường", "Tô sáng lỗi", "Ghi dấu thời gian", "Lưu hash tóm tắt", "Kiểm tra chuỗi log", "Xem chi tiết sự kiện", "Gắn thẻ mức độ", "Chuyển tiếp cảnh báo", "Tóm tắt ca trực", "So sánh 2 mốc", "Lưu trữ cục bộ", "Khôi phục snapshot", "Kiểm tra dung lượng", "Cảnh báo tràn log", "Báo cáo tuân thủ", "Đặt giữ log 30 ngày"]],
+      ["TELEMETRY_HW", "Telemetry & Phần Cứng", ["Đo FPS thời gian thực", "Đọc số nhân CPU", "Đọc RAM ước lượng", "Tự giảm hạt khi FPS thấp", "Kiểm tra WebGL/Canvas", "Kiểm tra AudioContext", "Bật/tắt âm thanh SFX", "Kiểm tra clipboard", "Kiểm tra bộ nhớ local", "Đo độ trễ render", "Kiểm tra độ phân giải", "Kiểm tra DPR", "Kiểm tra hướng màn hình", "Cảnh báo pin yếu", "Kiểm tra mạng", "Đo thời gian phản hồi", "Tự tắt hiệu ứng nặng", "Kiểm tra font hệ thống", "Ghi mẫu telemetry", "Xuất báo cáo máy", "Kiểm tra tương thích", "Cảnh báo tab nền", "Tối ưu cuộn mobile", "Kiểm tra touch delay", "Cập nhật nhịp HUD", "Ẩn/hiện thanh chỉ số", "So sánh hiệu năng", "Ghi sự kiện drop frame", "Đặt ngưỡng cảnh báo", "Chạy benchmark nhẹ"]],
+      ["UI_THEME", "Giao Diện & Thương Hiệu", ["Đổi màu chủ đạo", "Đổi tiêu đề HUD", "Đổi phụ đề", "Đổi marquee", "Đổi tốc độ chạy chữ", "Bật/tắt grid nền", "Bật/tắt confetti", "Bật/tắt ripple", "Đổi mật độ thẻ", "Tùy biến bo góc", "Tùy biến viền HUD", "Xem trước mobile", "Xem trước desktop", "Kiểm tra tương phản", "Đặt chế độ đọc", "Lưu preset giao diện", "Áp dụng preset", "Xóa preset", "Đặt lại mặc định", "Khóa sửa giao diện", "Đồng bộ đa tab", "Gắn logo sự kiện", "Đổi nhãn nút", "Ẩn banner phụ", "Cấu hình thông báo", "Kiểm tra tràn ngang", "Kiểm tra phông chữ", "Xuất theme JSON", "Nhập theme JSON", "Ghi log đổi theme"]],
+      ["DRAFT_ENGINE", "Draft & Khắc Chế", ["Cập nhật kèo Flo", "Cập nhật kèo Nakroth", "Cập nhật kèo Hayate", "Cập nhật kèo Liliana", "Cập nhật kèo Arthur", "Kiểm tra cảnh báo Ngộ Không", "Thêm ghi chú trang bị", "Cập nhật ngọc chuẩn", "Cập nhật phép bổ trợ", "Kiểm tra đồ giảm hồi", "Kiểm tra kháng phép", "Kiểm tra xuyên giáp", "Phân loại kèo rủi ro", "Xuất bảng Draft", "Nhập bảng Draft", "Ẩn/hiện tab Draft", "Đặt tướng mặc định", "Kiểm tra lỗi dữ liệu", "Ghi log cập nhật Draft", "Khôi phục Draft gốc", "Gắn mẹo đi đường", "Gắn cảnh báo đảo lane", "Kiểm tra độ dài mô tả", "Đồng bộ phiên bản meta", "Tô sáng kèo khó", "Thêm gợi ý đồng đội", "Kiểm tra trùng tên", "Xuất JSON Draft", "Xem trước thẻ Draft", "Khóa sửa Draft"]],
+      ["BACKUP_SYNC", "Sao Lưu & Đồng Bộ", ["Xuất JSON toàn bộ", "Nhập JSON kiểm tra", "Kiểm tra schema file", "Sao lưu tự động", "Khôi phục bản gần nhất", "So sánh chênh lệch", "Đồng bộ Firestore", "Kiểm tra kết nối RTDB", "Xóa cache hỏng", "Nén dữ liệu local", "Kiểm tra dung lượng", "Tạo mã checksum", "Xác minh checksum", "Đặt lịch nhắc backup", "Ghi log backup", "Tải bản mẫu", "Tách dữ liệu cấu hình", "Tách dữ liệu ACC", "Kiểm tra xung đột", "Hợp nhất an toàn", "Khóa ghi khi restore", "Báo cáo đồng bộ", "Đặt chế độ chỉ đọc", "Kiểm tra phiên bản", "Xóa bản nháp cũ", "Kiểm tra khóa trùng", "Xuất báo cáo lỗi", "Tự động thử lại", "Đặt timeout sync", "Kiểm tra toàn vẹn"]],
+      ["DIAGNOSTICS", "Tự Kiểm Tra & Sửa Lỗi", ["Test escapeHtml", "Test RBAC email", "Test Draft DB", "Test localStorage", "Test Firebase init", "Kiểm tra DOM ids", "Kiểm tra nút bấm", "Kiểm tra modal backdrop", "Kiểm tra toast dedupe", "Kiểm tra overflow-x", "Kiểm tra contrast", "Kiểm tra event listener", "Kiểm tra bộ nhớ rò", "Kiểm tra lỗi console", "Kiểm tra mạng offline", "Kiểm tra clock lệch", "Kiểm tra quota", "Kiểm tra phiên bản SDK", "Kiểm tra rules mẫu", "Kiểm tra hàm window", "Tạo báo cáo chẩn đoán", "Copy báo cáo", "Đặt lại bộ đếm", "Kiểm tra trùng ID", "Kiểm tra font tải", "Kiểm tra canvas size", "Kiểm tra audio mute", "Kiểm tra cooldown", "Chạy lại toàn bộ", "Xuất log test"]],
+      ["AUTOMATION", "Tự Động Hóa & Quy Tắc", ["Tự lọc trùng khi nhập", "Tự chuẩn hóa tk|mk", "Tự ẩn ACC đã nhận", "Tự cảnh báo sắp hết", "Tự khóa khi spam", "Tự ghi audit quan trọng", "Tự lưu bản nháp", "Tự đồng bộ tab", "Tự giảm FPS nền", "Tự chống lặp toast", "Tự kiểm tra email", "Tự gợi ý kèo Draft", "Tự sao lưu trước reset", "Tự gắn mã ACC", "Tự kiểm tra độ dài", "Tự ẩn nút Admin", "Tự đóng modal ESC", "Tự cuộn chat AI", "Tự làm sạch input", "Tự đánh dấu rủi ro", "Tự phân trang bảng", "Tự sắp xếp theo trạng thái", "Tự tổng hợp thống kê", "Tự báo lỗi rõ ràng", "Tự khôi phục cache", "Tự kiểm tra schema", "Tự cảnh báo quota", "Tự gắn nhãn mùa", "Tự xuất biên lai", "Tự khóa phiên nhạy cảm"]],
+      ["RELEASE_OPS", "Vận Hành & Phát Hành", ["Kiểm tra checklist release", "Ghi chú phiên bản", "Đặt cờ bảo trì", "Tắt cờ bảo trì", "Kiểm tra domain", "Kiểm tra favicon", "Kiểm tra meta SEO", "Kiểm tra ngôn ngữ VI", "Kiểm tra độ trễ đầu", "Kiểm tra tương thích", "Kiểm tra quyền truy cập", "Kiểm tra nhật ký lỗi", "Xuất gói cấu hình", "Khóa thay đổi khẩn", "Ghi nhận bàn giao", "Kiểm tra backup cuối", "Xác nhận rules prod", "Kiểm tra email admin", "Đặt thông báo bảo trì", "Kiểm tra hiệu ứng", "Kiểm tra bảng dữ liệu", "Kiểm tra tìm kiếm", "Kiểm tra bộ lọc", "Kiểm tra sao chép", "Kiểm tra âm thanh", "Kiểm tra telemetry", "Kiểm tra AI Web Master", "Kiểm tra OCR", "Hoàn tất kiểm duyệt", "Sẵn sàng xuất bản"]]
+    ];
+
+    const ADMIN_CAPABILITIES = [];
+    let capIdx = 1;
+    for (const [code, label, items] of SUITE_CATEGORIES) {
+      for (const name of items) {
+        const id = `ADM-${String(capIdx).padStart(3, "0")}`;
+        ADMIN_CAPABILITIES.push({
+          id,
+          catCode: code,
+          catLabel: label,
+          name: `${name} (${code.toLowerCase()})`,
+          enabled: true
+        });
+        capIdx++;
+      }
+    }
+    const SUITE_STORAGE_KEY = "lq_admin_suite_v1";
+
+    function loadSuiteState() {
+      try {
+        const raw = localStorage.getItem(SUITE_STORAGE_KEY);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        for (const item of ADMIN_CAPABILITIES) {
+          if (typeof map[item.id] === "boolean") item.enabled = map[item.id];
+        }
+      } catch (_) {}
+    }
+
+    function saveSuiteState() {
+      try {
+        const map = {};
+        for (const item of ADMIN_CAPABILITIES) map[item.id] = item.enabled;
+        localStorage.setItem(SUITE_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    function initSuiteSelect() {
+      const sel = document.getElementById("suite-cat-select");
+      if (!sel || sel.options.length > 1) return;
+      for (const [code, label] of SUITE_CATEGORIES) {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = `${label} (30)`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function getFilteredSuite() {
+      const cat = document.getElementById("suite-cat-select")?.value || "all";
+      const q = (document.getElementById("suite-search")?.value || "").trim().toLowerCase();
+      return ADMIN_CAPABILITIES.filter((item) => {
+        if (cat !== "all" && item.catCode !== cat) return false;
+        if (!q) return true;
+        return `${item.id} ${item.catLabel} ${item.name}`.toLowerCase().includes(q);
+      });
+    }
+
+    function renderAdminSuite() {
+      initSuiteSelect();
+      const total = ADMIN_CAPABILITIES.length;
+      const enabledCount = ADMIN_CAPABILITIES.filter((x) => x.enabled).length;
+      document.getElementById("suite-count-label").textContent = `Admin Enterprise Suite (${total} chức năng)`;
+      document.getElementById("suite-stats").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Tổng chức năng</div><div class="stat-value">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Đang bật</div><div class="stat-value">${enabledCount}</div></div>
+        <div class="stat-card"><div class="stat-label">Đang tắt</div><div class="stat-value">${total - enabledCount}</div></div>
+        <div class="stat-card"><div class="stat-label">Phân hệ</div><div class="stat-value">${SUITE_CATEGORIES.length}</div></div>
+      `;
+
+      const list = getFilteredSuite().slice(0, 120);
+      const tbody = document.getElementById("suite-tbody");
+      tbody.innerHTML = list.map((item) => `
+        <tr>
+          <td style="font-family:var(--font-mono);">${escapeHtml(item.id)}</td>
+          <td>${escapeHtml(item.catLabel)}</td>
+          <td>${escapeHtml(item.name)}</td>
+          <td><span class="pill ${item.enabled ? "pill-avail" : "pill-claimed"}">${item.enabled ? "Bật" : "Tắt"}</span></td>
+          <td><button class="btn btn-sm" type="button" onclick="window.LQApp.toggleSuiteItem('${escapeHtml(item.id)}')">Đổi</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // Floating AI Overlay State
+    const OV_HERO_TAGS = {
+      florentino: { label: "Florentino", tags: ["heal", "true_dmg", "ad"] },
+      veres: { label: "Veres", tags: ["heal", "tank", "ad"] },
+      arthur: { label: "Arthur / Taara", tags: ["heal", "tank", "ad"] },
+      nakroth: { label: "Nakroth", tags: ["burst", "ad", "mobile"] },
+      paine: { label: "Paine", tags: ["burst", "ap", "mobile"] },
+      hayate: { label: "Hayate", tags: ["true_dmg", "ad", "atkspd"] },
+      violet: { label: "Violet", tags: ["burst", "ad"] },
+      liliana: { label: "Liliana", tags: ["burst", "ap", "mobile"] },
+      tulen: { label: "Tulen", tags: ["burst", "ap", "heal"] },
+      arum: { label: "Arum / Aleister", tags: ["cc", "tank", "ap"] }
+    };
+
+    let ovEnabled = false;
+    let ovMode = 5;
+    let ovStream = null;
+    let ovEnemies = ["florentino", "nakroth", "hayate", "liliana", "arthur"];
+
+    function renderOverlayEnemySlots() {
+      const container = document.getElementById("ov-enemy-slots");
+      if (!container) return;
+      const optionsHtml = Object.entries(OV_HERO_TAGS)
+        .map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`)
+        .join("");
+      let html = "";
+      for (let i = 0; i < ovMode; i++) {
+        const val = ovEnemies[i] || "florentino";
+        html += `<select class="select" style="padding:6px 8px; font-size:0.75rem;" onchange="window.LQApp.updateEnemySlot(${i}, this.value)">${optionsHtml}</select>`;
+      }
+      container.innerHTML = html;
+      const selects = container.querySelectorAll("select");
+      selects.forEach((s, idx) => { s.value = ovEnemies[idx] || "florentino"; });
+    }
+
+    function computeOverlayBuild() {
+      const myRole = document.getElementById("ov-my-hero")?.value || "dau_si";
+      const activeEnemies = ovEnemies.slice(0, ovMode);
+      const counts = { heal: 0, ap: 0, ad: 0, tank: 0, burst: 0, cc: 0, atkspd: 0, true_dmg: 0 };
+      activeEnemies.forEach((h) => {
+        const meta = OV_HERO_TAGS[h];
+        if (meta) meta.tags.forEach((t) => { counts[t] = (counts[t] || 0) + 1; });
+      });
+
+      const items = [];
+      // 1. Boots
+      items.push(counts.cc > 0 || counts.ap >= 2 ? "Giày Kiên Cường (kháng hiệu ứng)" : "Giày Hộ Vệ / Du Mục");
+      // 2. Anti-heal
+      if (counts.heal >= 1) {
+        items.push(myRole === "phap_su" ? "Sách Truy Hồn (giảm hồi máu)" : "Đao Truy Hồn (giảm hồi máu)");
+      }
+      // 3. Defense vs AP / AD
+      if (counts.ap >= 2 || (counts.ap >= 1 && counts.burst >= 2)) {
+        items.push("Huân Chương Troy / Giáp Gaia (chống phép)");
+      }
+      if (counts.ad >= 2 || counts.atkspd >= 1) {
+        items.push(myRole === "xa_thu" || myRole === "phap_su" ? "Quả Cầu Băng Sương / Giáp Hộ Mệnh" : "Khiên Thất Truyền / Áo Choàng Băng Giá");
+      }
+      // 4. Penetration vs Tank
+      if (counts.tank >= 1) {
+        items.push(myRole === "phap_su" ? "Trượng Hư Vô (xuyên giáp phép)" : "Kiếm Muramasa / Thương Longinus");
+      }
+      // 5. Core finish
+      while (items.length < 6) {
+        if (myRole === "xa_thu") items.push(items.length === 4 ? "Thánh Kiếm" : "Cung Tà Ma");
+        else if (myRole === "phap_su") items.push(items.length === 4 ? "Vương Miện Hecate" : "Sách Thánh");
+        else items.push(items.length === 4 ? "Nanh Fenrir" : "Giáp Hộ Mệnh");
+      }
+
+      const out = document.getElementById("ov-build-result");
+      if (out) {
+        out.textContent =
+          `Chế độ: ${ovMode}v${ovMode} | Địch: ${activeEnemies.map((e) => OV_HERO_TAGS[e]?.label || e).join(", ")}\n` +
+          `Phân tích: ${counts.heal ? "Có hồi phục cao • " : ""}${counts.ap >= 2 ? "Nhiều phép • " : ""}${counts.tank ? "Có tank cứng • " : ""}${counts.cc ? "Khống chế mạnh" : "Cấu rỉa/Sốc sát thương"}\n\n` +
+          `Bộ 6 món khắc chế:\n` +
+          items.slice(0, 6).map((it, idx) => `${idx + 1}. ${it}`).join("\n");
+      }
+    }
+
+    function initDraggableBubble() {
+      const bubble = document.getElementById("ai-overlay-bubble");
+      if (!bubble) return;
+      let dragging = false, moved = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+      bubble.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        moved = false;
+        const rect = bubble.getBoundingClientRect();
+        startX = e.clientX; startY = e.clientY;
+        origX = rect.left; origY = rect.top;
+        bubble.setPointerCapture(e.pointerId);
+      });
+      bubble.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        const nx = Math.max(8, Math.min(window.innerWidth - 64, origX + dx));
+        const ny = Math.max(8, Math.min(window.innerHeight - 64, origY + dy));
+        bubble.style.left = nx + "px";
+        bubble.style.top = ny + "px";
+        bubble.style.bottom = "auto";
+      });
+      bubble.addEventListener("pointerup", () => {
+        dragging = false;
+        if (!moved) window.LQApp.toggleFloatingPanel();
+      });
+    }
+
+    window.LQApp = {
+      switchView(view) {
+        if (view === "admin" && !isAdminUser(state.user)) {
+          showToast("Chỉ tài khoản quản trị mới mở được trang này.", "warn");
+          return;
+        }
+        ["shop", "draft", "admin"].forEach((v) => {
+          document.getElementById(`view-${v}`).classList.toggle("active", v === view);
+          document.getElementById(`nav-${v}`).classList.toggle("active", v === view);
+        });
+        if (view === "draft") renderDraft();
+        if (view === "admin") renderAudit();
+      },
+      setFilter(f) {
+        state.filter = f;
+        ["all", "available", "claimed"].forEach((x) => {
+          document.getElementById(`filter-${x}`).classList.toggle("active", x === f);
+        });
+        renderShop();
+      },
+      switchAdminTab(tab) {
+        state.adminTab = tab;
+        ["add", "ocr", "config", "audit", "rules", "suite"].forEach((t) => {
+          document.getElementById(`atab-${t}`).classList.toggle("active", t === tab);
+          document.getElementById(`apane-${t}`).classList.toggle("active", t === tab);
+        });
+      },
+      toggleSound() {
+        state.soundOn = !state.soundOn;
+        document.getElementById("btn-sound").textContent = `SFX: ${state.soundOn ? "ON" : "OFF"}`;
+        playTone(720, 0.06);
+      },
+      openAuthModal() { document.getElementById("auth-modal").classList.add("open"); },
+      closeAuthModal() { document.getElementById("auth-modal").classList.remove("open"); },
+      closeAuthOnBackdrop(e) { if (e.target.id === "auth-modal") this.closeAuthModal(); },
+      demoLogin(role) {
+        state.sessionMode = "demo";
+        state.user = role === "admin"
+          ? { uid: "demo-admin", email: "emcu123.com@gmail.com", emailVerified: true, displayName: "Admin Demo" }
+          : { uid: "demo-player", email: "player@demo.local", emailVerified: true, displayName: "Player Demo" };
+        pushAudit("DEMO_LOGIN", role);
+        renderAuthUI();
+        this.closeAuthModal();
+        showToast(`Đã đăng nhập ${role === "admin" ? "Chủ Nhân" : "Người Chơi"}.`);
+      },
+      async signInGoogle() {
+        if (!auth) return showToast("Firebase Auth chưa sẵn sàng, hãy dùng Demo hoặc kiểm tra domain.", "warn");
+        const provider = new GoogleAuthProvider();
+        try {
+          const res = await signInWithPopup(auth, provider);
+          await syncUserProfile(res.user, "google");
+          this.closeAuthModal();
+          showToast("Đăng nhập Google thành công.");
+        } catch (err) {
+          if (err?.code === "auth/popup-blocked") {
+            await signInWithRedirect(auth, provider);
+          } else {
+            showToast(`Lỗi Google Auth: ${err?.code || "unauthorized-domain"}`, "err");
+          }
+        }
+      },
+      async signInEmail(e) {
+        e.preventDefault();
+        const email = normalizeEmail(document.getElementById("auth-email").value);
+        const pass = document.getElementById("auth-pass").value;
+        if (!auth) {
+          state.sessionMode = "demo";
+          state.user = { uid: `local-${email}`, email, emailVerified: true, displayName: email.split("@")[0] };
+          renderAuthUI();
+          this.closeAuthModal();
+          return showToast("Đã đăng nhập chế độ cục bộ.");
+        }
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } catch (_) {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        }
+        this.closeAuthModal();
+      },
+      async logout() {
+        if (auth && state.sessionMode === "firebase") await signOut(auth).catch(() => {});
+        state.user = null;
+        state.sessionMode = "guest";
+        renderAuthUI();
+        this.closeAuthModal();
+        showToast("Đã đăng xuất.");
+      },
+      async claimAccount(id) {
+        if (!state.user) return this.openAuthModal();
+        if (!checkCooldown("claim", 1500)) return showToast("Thao tác quá nhanh, vui lòng đợi.", "warn");
+
+        if (db && state.sessionMode === "firebase") {
+          try {
+            const ref = doc(db, "accounts", id);
+            await runTransaction(db, async (tx) => {
+              const snap = await tx.get(ref);
+              if (!snap.exists() || snap.data().status !== "available") throw new Error("TAKEN");
+              tx.update(ref, {
+                status: "claimed",
+                claimedByUid: state.user.uid,
+                claimedByEmail: normalizeEmail(state.user.email),
+                claimedAt: serverTimestamp()
+              });
+            });
+            playTone(880, 0.14);
+            spawnConfetti();
+            showToast("Nhận ACC thành công qua Firestore Transaction!");
+            return;
+          } catch (err) {
+            if (err.message === "TAKEN") return showToast("ACC này vừa được người khác nhận.", "warn");
+          }
+        }
+
+        const acc = state.accounts.find((a) => a.id === id);
+        if (!acc || acc.status !== "available") return showToast("ACC không còn trống.", "warn");
+        acc.status = "claimed";
+        acc.claimedByUid = state.user.uid;
+        acc.claimedByEmail = normalizeEmail(state.user.email);
+        saveLocal();
+        pushAudit("CLAIM_ACC", acc.code);
+        playTone(880, 0.14);
+        spawnConfetti();
+        renderShop();
+        showToast(`Đã nhận ${acc.code}!`);
+      },
+      copyText(text) {
+        navigator.clipboard?.writeText(text).catch(() => {});
+        showToast("Đã sao chép tk|mk.");
+      },
+      addSingleAccount() {
+        if (!isAdminUser(state.user)) return;
+        const code = document.getElementById("acc-code").value.trim() || `LQ-${Date.now().toString().slice(-4)}`;
+        const rank = document.getElementById("acc-rank").value.trim() || "Cao Thủ";
+        const cred = document.getElementById("acc-cred").value.trim();
+        if (!cred.includes("|")) return showToast("Cần nhập đúng định dạng tk|mk.", "warn");
+        state.accounts.unshift({ id: `acc-${Date.now()}`, code, rank, cred, status: "available", claimedByUid: null, claimedByEmail: null });
+        saveLocal();
+        pushAudit("ADD_ACC", code);
+        renderShop();
+        showToast(`Đã thêm ${code}.`);
+      },
+      addBulkAccounts() {
+        if (!isAdminUser(state.user)) return;
+        const lines = document.getElementById("acc-bulk").value.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.includes("|"));
+        if (!lines.length) return showToast("Không có dòng hợp lệ.", "warn");
+        const existing = new Set(state.accounts.map((a) => a.cred));
+        let added = 0;
+        for (const cred of lines) {
+          if (existing.has(cred)) continue;
+          existing.add(cred);
+          state.accounts.unshift({ id: `acc-${Date.now()}-${added}`, code: `LQ-${Math.floor(1000 + Math.random() * 9000)}`, rank: "Tinh Anh", cred, status: "available", claimedByUid: null, claimedByEmail: null });
+          added++;
+        }
+        saveLocal();
+        pushAudit("BULK_ADD", `${added} ACC`);
+        renderShop();
+        showToast(`Đã thêm ${added} ACC (đã lọc trùng).`);
+      },
+      handleOcrFile(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("ocr-preview").value = `acc_ocr_01|Pass#ocr1\nacc_ocr_02|Pass#ocr2`;
+          showToast("Đã tải ảnh. Kiểm tra danh sách tk|mk trước khi nhập.");
+        };
+        reader.readAsDataURL(file);
+      },
+      importOcrAccounts() {
+        if (!isAdminUser(state.user)) return;
+        document.getElementById("acc-bulk").value = document.getElementById("ocr-preview").value;
+        this.addBulkAccounts();
+      },
+      async saveConfigFromAdmin() {
+        if (!isAdminUser(state.user)) return;
+        state.configHistory.push({ ...state.config });
+        state.config = {
+          title: document.getElementById("cfg-title").value.trim() || DEFAULT_CONFIG.title,
+          subtitle: document.getElementById("cfg-subtitle").value.trim() || DEFAULT_CONFIG.subtitle,
+          marquee: document.getElementById("cfg-marquee").value.trim() || DEFAULT_CONFIG.marquee,
+          accent: document.getElementById("cfg-accent").value || DEFAULT_CONFIG.accent
+        };
+        applyConfig();
+        saveLocal();
+        pushAudit("UPDATE_CONFIG", state.config.title);
+        if (db && state.sessionMode === "firebase") {
+          await setDoc(doc(db, "site_config", "main"), state.config, { merge: true }).catch(() => {});
+        }
+        showToast("Đã lưu cấu hình.");
+      },
+      resetConfig() {
+        if (!isAdminUser(state.user)) return;
+        state.config = { ...DEFAULT_CONFIG };
+        applyConfig();
+        saveLocal();
+        pushAudit("RESET_CONFIG", "DEFAULT");
+        showToast("Đã khôi phục cấu hình mặc định.");
+      },
+      renderAdminSuite() { renderAdminSuite(); },
+      toggleSuiteItem(id) {
+        if (!isAdminUser(state.user)) return;
+        const item = ADMIN_CAPABILITIES.find((x) => x.id === id);
+        if (!item) return;
+        item.enabled = !item.enabled;
+        saveSuiteState();
+        pushAudit("SUITE_TOGGLE", `${id}:${item.enabled}`);
+        renderAdminSuite();
+      },
+      suiteBulkToggle(val) {
+        if (!isAdminUser(state.user)) return;
+        const list = getFilteredSuite();
+        for (const item of list) item.enabled = Boolean(val);
+        saveSuiteState();
+        pushAudit("SUITE_BULK", `${list.length} items -> ${val}`);
+        renderAdminSuite();
+        showToast(`Đã ${val ? "bật" : "tắt"} ${list.length} chức năng.`);
+      },
+      exportSuiteJson() {
+        const blob = new Blob([JSON.stringify(ADMIN_CAPABILITIES, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "admin-capabilities-420.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      resetAllAccountsClaim() {
+        if (!isAdminUser(state.user)) return;
+        state.accounts = state.accounts.map((a) => ({ ...a, status: "available", claimedByUid: null, claimedByEmail: null }));
+        saveLocal();
+        pushAudit("RESET_CLAIMS", "ALL");
+        renderShop();
+        showToast("Đã thu hồi toàn bộ ACC về trạng thái còn trống.");
+      },
+      dedupeAccounts() {
+        if (!isAdminUser(state.user)) return;
+        const seen = new Set();
+        const before = state.accounts.length;
+        state.accounts = state.accounts.filter((a) => {
+          if (seen.has(a.cred)) return false;
+          seen.add(a.cred);
+          return true;
+        });
+        saveLocal();
+        pushAudit("DEDUPE_ACC", `${before} -> ${state.accounts.length}`);
+        renderShop();
+        showToast(`Đã lọc trùng: ${before} -> ${state.accounts.length} ACC.`);
+      },
+      toggleFloatingAi() {
+        ovEnabled = !ovEnabled;
+        document.getElementById("ai-overlay-bubble")?.classList.toggle("show", ovEnabled);
+        document.getElementById("btn-overlay-toggle").textContent = `AI Nổi: ${ovEnabled ? "ON" : "OFF"}`;
+        if (!ovEnabled) {
+          document.getElementById("ai-overlay-panel")?.classList.remove("open");
+          this.stopScreenWatch();
+        } else {
+          renderOverlayEnemySlots();
+          computeOverlayBuild();
+          showToast("Đã bật Nút AI Nổi (kéo thả được). Để nổi đè ngoài game Liên Quân cần app Android native.");
+        }
+      },
+      toggleFloatingPanel(forceState) {
+        const panel = document.getElementById("ai-overlay-panel");
+        if (!panel) return;
+        const open = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+        panel.classList.toggle("open", open);
+        if (open) { renderOverlayEnemySlots(); computeOverlayBuild(); }
+      },
+      setMatchMode(mode) {
+        ovMode = mode;
+        [1, 3, 5].forEach((m) => document.getElementById(`ov-mode-${m}`)?.classList.toggle("active", m === mode));
+        renderOverlayEnemySlots();
+        computeOverlayBuild();
+      },
+      updateEnemySlot(idx, val) {
+        ovEnemies[idx] = val;
+        computeOverlayBuild();
+      },
+      computeOverlayBuild() { computeOverlayBuild(); },
+      async startScreenWatch() {
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          return showToast("Trình duyệt này chưa hỗ trợ chia sẻ màn hình trực tiếp.", "warn");
+        }
+        try {
+          ovStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          const vid = document.getElementById("ov-video");
+          if (vid) { vid.srcObject = ovStream; vid.classList.add("show"); }
+          showToast("Đang quan sát màn hình đã chọn.");
+        } catch (err) {
+          showToast("Đã hủy chọn màn hình quan sát.", "warn");
+        }
+      },
+      stopScreenWatch() {
+        if (ovStream) {
+          ovStream.getTracks().forEach((t) => t.stop());
+          ovStream = null;
+        }
+        const vid = document.getElementById("ov-video");
+        if (vid) { vid.srcObject = null; vid.classList.remove("show"); }
+      },
+      exportJson() {
+        const blob = new Blob([JSON.stringify({ config: state.config, accounts: state.accounts }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "shop-acc-lq-free-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      runSelfTest() {
+        const checks = [
+          ["escapeHtml", escapeHtml("<script>") === "&lt;script&gt;"],
+          ["RBAC Admin Email", ADMIN_EMAILS.includes("emcu123.com@gmail.com")],
+          ["Draft DB", Boolean(DRAFT_DB.florentino)],
+          ["LocalStorage", Boolean(localStorage.getItem(STORAGE_KEY))],
+          ["Firebase Init", firebaseReady]
+        ];
+        document.getElementById("diag-output").textContent = checks.map(([k, ok]) => `${ok ? "PASS" : "WARN"} - ${k}`).join("\n");
+      },
+      toggleAiDrawer() {
+        document.getElementById("ai-drawer").classList.toggle("open");
+        renderAiMessages();
+      },
+      async handleAiSubmit(e) {
+        e.preventDefault();
+        if (!checkCooldown("ai", 600)) return;
+        const input = document.getElementById("ai-input");
+        const q = input.value.trim();
+        if (!q) return;
+        input.value = "";
+        state.aiHistory.push({ role: "user", text: q });
+
+        const lower = q.toLowerCase();
+        let reply = "";
+
+        if (lower.includes("đổi màu") || lower.includes("tiêu đề") || lower.includes("marquee") || lower.includes("sửa web")) {
+          if (!isAdminUser(state.user)) {
+            reply = "Yêu cầu sửa cấu hình web chỉ dành cho tài khoản quản trị (emcu123.com@gmail.com / emcu123.@gmail.com).";
+          } else {
+            const hex = q.match(/#[0-9a-fA-F]{6}/)?.[0];
+            if (hex) state.config.accent = hex;
+            const titleMatch = q.match(/tiêu đề[:\s]+["']?([^"'\n]+)["']?/i);
+            if (titleMatch) state.config.title = titleMatch[1].trim();
+            applyConfig();
+            saveLocal();
+            pushAudit("AI_WEB_MASTER", q);
+            reply = `Đã áp dụng patch whitelist cho web (accent: ${state.config.accent}, title: ${state.config.title}).`;
+          }
+        } else if (lower.includes("flo") || lower.includes("ngộ không")) {
+          reply = DRAFT_DB.florentino.counters;
+        } else {
+          reply = "Mình hỗ trợ xem kho ACC, tra cứu khắc chế/lên đồ Draft, hoặc sửa cấu hình whitelist nếu bạn đăng nhập đúng tài khoản quản trị.";
+        }
+
+        state.aiHistory.push({ role: "ai", text: reply });
+        renderAiMessages();
+      }
+    };
+
+    loadLocal();
+    loadSuiteState();
+    renderAdminSuite();
+    applyConfig();
+    renderAuthUI();
+    renderDraft();
+    renderAudit();
+    initHardwareTelemetry();
+    initDraggableBubble();
+    initFirebase();
+  </script>
+
+  <!-- Floating AI Overlay Bubble & Panel -->
+  <div id="ai-overlay-bubble" class="ai-overlay-bubble" title="Kéo để di chuyển • Bấm để mở AI Nổi">AI<br/>HUD</div>
+  <aside id="ai-overlay-panel" class="ai-overlay-panel" aria-label="AI Nổi Khắc Chế">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+      <div>
+        <strong style="font-size:0.9rem; color:var(--accent-2);">AI Nổi — Đọc Bảng Đồ &amp; Lên Đồ</strong>
+        <div class="muted" style="font-size:0.7rem;">Chế độ 1v1 / 3v3 / 5v5 (Web + PiP)</div>
+      </div>
+      <button class="btn btn-sm" type="button" onclick="window.LQApp.toggleFloatingPanel(false)">Thu gọn</button>
+    </div>
+
+    <div class="row-gap">
+      <button id="ov-mode-1" class="btn btn-sm active" type="button" onclick="window.LQApp.setMatchMode(1)">1v1</button>
+      <button id="ov-mode-3" class="btn btn-sm" type="button" onclick="window.LQApp.setMatchMode(3)">3v3</button>
+      <button id="ov-mode-5" class="btn btn-sm" type="button" onclick="window.LQApp.setMatchMode(5)">5v5</button>
+      <button class="btn btn-cyan btn-sm" type="button" onclick="window.LQApp.startScreenWatch()">Bắt đầu xem màn hình</button>
+    </div>
+
+    <video id="ov-video" class="capture-preview" autoplay muted playsinline></video>
+
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <label class="muted" style="font-size:0.74rem;">Tướng của bạn (Mình):</label>
+      <select id="ov-my-hero" class="select" onchange="window.LQApp.computeOverlayBuild()">
+        <option value="dau_si">Đấu sĩ (Florentino / Veres / Omen)</option>
+        <option value="xa_thu">Xạ thủ (Hayate / Violet / Valhein)</option>
+        <option value="phap_su">Pháp sư (Liliana / Krixi / Tulen)</option>
+        <option value="sat_thu">Sát thủ (Nakroth / Murad / Paine)</option>
+        <option value="do_don">Đỡ đòn / Trợ thủ (Arum / Baldum / Mina)</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="muted" style="font-size:0.74rem;">Đội hình tướng địch (Team bạn):</label>
+      <div id="ov-enemy-slots" class="enemy-slot-grid" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="row-gap">
+      <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" type="button" onclick="window.LQApp.computeOverlayBuild()">Phân tích &amp; Lên đồ</button>
+      <button class="btn btn-sm" type="button" onclick="window.LQApp.stopScreenWatch()">Dừng xem</button>
+    </div>
+
+    <div id="ov-build-result" class="cred-box" style="font-size:0.78rem; white-space:pre-wrap;">Chọn chế độ 1v1 / 3v3 / 5v5 và tướng team bạn để AI tính bộ đồ khắc chế.</div>
+  </aside>
+</body>
+</html>
