@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soi Build 2 Team - AI Advisor (Liên Quân Mobile)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              dark: '#0b0e14',
+              panel: '#121824',
+              card: '#1a2234',
+              border: '#2a354d',
+              gold: '#f59e0b',
+              goldHover: '#d97706',
+              accent: '#3b82f6'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      background-image: radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.08), transparent 35%),
+                        radial-gradient(circle at 85% 90%, rgba(59, 130, 246, 0.08), transparent 35%);
+      color: #f1f5f9;
+    }
+    .drop-active {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.08) !important;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0e14; }
+    ::-webkit-scrollbar-thumb { background: #2a354d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-brand-border/80 bg-brand-dark/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <i class="fa-solid fa-eye text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+            Soi Build 2 Team <span class="text-amber-400">- AI Advisor</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">Phân tích bảng trang bị & gợi ý lên đồ chuẩn theo từng tướng</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex bg-brand-card p-1 rounded-xl border border-brand-border">
+        <button id="tabAiBtn" onclick="switchMode('ai')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Soi Ảnh AI</span>
+        </button>
+        <button id="tabManualBtn" onclick="switchMode('manual')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Nhập Tay</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Toast Notification Banner (No alert()) -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl border shadow-2xl text-sm flex items-center gap-2.5 transition-all"></div>
+
+    <!-- Your Hero Bar (Always prominent so user can confirm/override hero before building) -->
+    <section class="bg-brand-panel border border-brand-border rounded-2xl p-4 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+            <i class="fa-solid fa-crown text-lg"></i>
+          </div>
+          <div>
+            <label for="myHeroInput" class="block text-[11px] uppercase tracking-wider font-bold text-amber-400">
+              Tướng của bạn (Bắt buộc xác định trước khi ra build)
+            </label>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              <input id="myHeroInput" type="text" placeholder="VD: Ngộ Không, Nakroth, Florentino..." value="Ngộ Không"
+                class="bg-brand-card border border-amber-500/50 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 rounded-lg px-3 py-1.5 text-sm font-semibold text-white outline-none w-52 sm:w-64" />
+              <select id="heroQuickSelect" onchange="applyQuickHero(this.value)"
+                class="bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-200 outline-none focus:border-amber-400">
+                <option value="">Chọn nhanh...</option>
+                <option value="Ngộ Không">Ngộ Không (Sát thủ/Rừng)</option>
+                <option value="Nakroth">Nakroth (Sát thủ/Rừng)</option>
+                <option value="Florentino">Florentino (Đấu sĩ)</option>
+                <option value="Natalya">Natalya (Pháp sư)</option>
+                <option value="Valhein">Valhein (Xạ thủ)</option>
+                <option value="Arthur">Arthur (Đấu sĩ/Tank)</option>
+                <option value="Liliana">Liliana (Pháp sư)</option>
+                <option value="Murad">Murad (Sát thủ)</option>
+                <option value="Elsu">Elsu (Xạ thủ)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="heroDetectBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
+          <i class="fa-solid fa-circle-info text-amber-400"></i>
+          <span>AI sẽ tự nhận diện từ ảnh, bạn có thể sửa lại bất cứ lúc nào.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI IMAGE MODE -->
+    <div id="aiModeSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Upload & Preview -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-brand-panel border border-brand-border rounded-2xl p-4 shadow-xl">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-image text-amber-400"></i>
+            Tải ảnh bảng thống kê / trang bị 2 team
+          </h2>
+
+          <!-- Dropzone -->
+          <div id="dropZone"
+            class="relative border-2 border-dashed border-brand-border hover:border-amber-500/60 rounded-2xl p-5 text-center transition cursor-pointer bg-brand-card/50">
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <div id="uploadPlaceholder" class="space-y-2.5 py-4">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-amber-400">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-white">Kéo thả ảnh vào đây hoặc nhấn để chọn</p>
+                <p class="text-xs text-slate-400 mt-1">Hỗ trợ chụp màn hình trực tiếp (PNG, JPG, WebP)</p>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 pt-2">
+                <button type="button" onclick="event.stopPropagation(); document.getElementById('fileInput').click();"
+                  class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-folder-open"></i> Chọn Ảnh
+                </button>
+                <button type="button" onclick="event.stopPropagation(); triggerCamera();"
+                  class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-camera"></i> Chụp Ảnh
+                </button>
+              </div>
+            </div>
+
+            <!-- Image Preview -->
+            <div id="previewContainer" class="hidden space-y-3">
+              <div class="relative rounded-xl overflow-hidden border border-brand-border bg-black">
+                <img id="imagePreview" src="" alt="Preview bảng đồ 2 team" class="w-full max-h-72 object-contain mx-auto" />
+                <button type="button" onclick="event.stopPropagation(); clearImage();"
+                  class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-red-600 text-white flex items-center justify-center transition border border-white/20"
+                  title="Xóa ảnh">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <p id="fileNameLabel" class="text-xs text-slate-400 truncate"></p>
+            </div>
+          </div>
+
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+          <!-- Optional note -->
+          <div class="mt-3">
+            <label for="userNote" class="block text-xs text-slate-400 mb-1">Ghi chú thêm (tùy chọn):</label>
+            <input id="userNote" type="text" placeholder="VD: Mình đang đi rừng, thọt 1k vàng, Nata bên kia rất xanh..."
+              class="w-full bg-brand-card border border-brand-border focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none" />
+          </div>
+
+          <!-- Analyze Button -->
+          <button id="analyzeBtn" onclick="analyzeImageWithGemini()"
+            class="mt-4 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-microchip"></i>
+            <span>Phân Tích Ảnh & Đề Xuất Build</span>
+          </button>
+
+          <!-- Loading Indicator -->
+          <div id="loadingBox" class="hidden mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3">
+            <i class="fa-solid fa-spinner fa-spin text-amber-400 text-xl"></i>
+            <div class="text-xs sm:text-sm">
+              <p class="font-bold text-amber-300">AI đang đọc bảng tướng & trang bị...</p>
+              <p class="text-slate-400 text-[11px] mt-0.5">Đang đối chiếu kèo tướng của bạn với đội hình địch.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: AI Result Display -->
+      <div class="lg:col-span-7">
+        <div id="aiResultEmpty" class="h-full min-h-[320px] bg-brand-panel border border-brand-border border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center">
+          <div class="w-16 h-16 rounded-2xl bg-brand-card border border-brand-border flex items-center justify-center text-slate-500 mb-3">
+            <i class="fa-solid fa-shield-halved text-3xl"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-200">Chưa có dữ liệu phân tích</h3>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-md mt-1.5">
+            Tải ảnh bảng trang bị 2 team và bấm <strong class="text-amber-400">Phân Tích Ảnh</strong>, hoặc chuyển sang tab <strong class="text-white">Nhập Tay</strong> nếu bạn đang cần tra build nhanh trong trận.
+          </p>
+        </div>
+
+        <div id="aiResultContent" class="hidden space-y-4">
+          <!-- Verdict Card -->
+          <div id="aiVerdictCard" class="rounded-2xl p-4 sm:p-5 border shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs uppercase tracking-wider font-bold opacity-90">Đánh giá chiến thuật</span>
+              <span id="aiDetectedHeroChip" class="px-2.5 py-1 rounded-full text-xs font-bold bg-black/30 border border-white/15">
+                Tướng: --
+              </span>
+            </div>
+            <h2 id="aiVerdictTitle" class="text-xl sm:text-2xl font-extrabold">--</h2>
+            <p id="aiVerdictSummary" class="text-xs sm:text-sm mt-1.5 opacity-95 leading-relaxed">--</p>
+          </div>
+
+          <!-- Next Items Order -->
+          <div class="bg-brand-panel border border-brand-border rounded-2xl p-4 sm:p-5 shadow-xl">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-list-ol text-amber-400"></i>
+              Thứ tự lên món đề xuất tiếp theo
+            </h3>
+            <div id="aiBuildList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Two Teams Snapshot -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-brand-panel border border-blue-500/30 rounded-2xl p-4">
+              <h3 class="text-xs uppercase tracking-wider font-bold text-blue-400 flex items-center gap-2 mb-2.5">
+                <i class="fa-solid fa-users"></i> Team Mình
+              </h3>
+              <div id="aiAllyList" class="space-y-2 text-xs"></div>
+            </div>
+            <div class="bg-brand-panel border border-red-500/30 rounded-2xl p-4">
+              <h3 class="text-xs uppercase tracking-wider font-bold text-red-400 flex items-center gap-2 mb-2.5">
+                <i class="fa-solid fa-skull-crossbones"></i> Team Địch
+              </h3>
+              <div id="aiEnemyList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Combat Tips -->
+          <div class="bg-brand-panel border border-brand-border rounded-2xl p-4">
+            <h3 class="text-xs uppercase tracking-wider font-bold text-amber-400 flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-lightbulb"></i> Lưu ý giao tranh
+            </h3>
+            <p id="aiCombatTips" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANUAL INPUT MODE (Fallback / Quick In-Game Advisor) -->
+    <div id="manualModeSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-brand-panel border border-brand-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-skull text-red-400"></i>
+              Chọn mối đe dọa từ Team Địch
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Tick nhanh các yếu tố bạn thấy trong bảng trang bị:</p>
+            <div id="enemyThreatsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"></div>
+          </div>
+
+          <div class="pt-3 border-t border-brand-border">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-flag text-blue-400"></i>
+              Tình trạng Team Mình
+            </h2>
+            <div id="allyStatusGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div id="manualVerdictCard" class="rounded-2xl p-4 sm:p-5 border shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs uppercase tracking-wider font-bold opacity-90">Phán quyết tức thì</span>
+            <span id="manualHeroBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-black/30 border border-white/15">Tướng: Ngộ Không</span>
+          </div>
+          <h2 id="manualVerdictTitle" class="text-xl sm:text-2xl font-extrabold">--</h2>
+          <ul id="manualReasonsList" class="mt-2 space-y-1 text-xs sm:text-sm opacity-95 list-disc list-inside"></ul>
+        </div>
+
+        <div class="bg-brand-panel border border-brand-border rounded-2xl p-4 sm:p-5 shadow-xl">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-layer-group text-amber-400"></i>
+            Thứ tự lên đồ chuẩn cho <span id="manualOrderHeroName" class="text-amber-400">Ngộ Không</span>
+          </h3>
+          <div id="manualBuildOrder" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-brand-border/60 py-4 text-center text-[11px] text-slate-500">
+    Soi Build 2 Team - AI Advisor • Dành cho cộng đồng Liên Quân Mobile • Hỗ trợ tối ưu cho Mobile & PC
+  </footer>
+
+  <script>
+    // ============================================================
+    // 1. STATE & CONSTANTS
+    // ============================================================
+    let currentImageBase64 = null;
+    let currentImageMime = 'image/png';
+    const manualState = {
+      enemy: new Set(['ap_burst']),
+      ally: new Set()
+    };
+
+    const ENEMY_THREATS = [
+      { id: 'ap_burst', label: 'Phép sốc dame', desc: 'Nata, Liliana, Veera...', icon: 'fa-wand-sparkles', def: 2, atk: 0 },
+      { id: 'heal', label: 'Hồi máu mạnh', desc: 'Flo, Helen, Điêu Thuyền...', icon: 'fa-heart-pulse', def: 1, atk: 0 },
+      { id: 'armor', label: 'Dày giáp / Tank', desc: 'Nhiều đấu sĩ/giáp vật lý', icon: 'fa-shield', def: 0, atk: 1 },
+      { id: 'cc', label: 'Nhiều khống chế', desc: 'Choáng, hất tung liên tục', icon: 'fa-bolt', def: 2, atk: 0 },
+      { id: 'ad_fed', label: 'Xạ thủ xanh', desc: 'Chủ lực địch hơn đồ', icon: 'fa-crosshairs', def: 1, atk: 0 }
+    ];
+
+    const ALLY_STATUS = [
+      { id: 'behind', label: 'Đang thọt vàng', desc: 'Chậm cấp / thua thế', icon: 'fa-arrow-trend-down', def: 2, atk: 0 },
+      { id: 'frontline', label: 'Có Tank mở giao tranh', desc: 'Yên tâm lao vào sau', icon: 'fa-user-shield', def: 0, atk: 2 }
+    ];
+
+    // Hero role map for manual fallback advisor
+    const HERO_PROFILES = {
+      'Ngộ Không': { role: 'assassin_crit', core: ['Kiếm Truy Hồn', 'Thánh Kiếm', 'Song Đao Bão Táp'], pen: 'Kiếm Muramasa', antiHeal: 'Đao Truy Hồn', mr: 'Huân Chương Troy', finish: 'Nanh Fenrir' },
+      'Nakroth': { role: 'assassin_ad', core: ['Kiếm Truy Hồn', 'Thương Longinus', 'Phức Hợp Kiếm'], pen: 'Kiếm Muramasa', antiHeal: 'Đao Truy Hồn', mr: 'Huân Chương Troy', finish: 'Nanh Fenrir' },
+      'Florentino': { role: 'fighter', core: ['Thương Longinus', 'Phức Hợp Kiếm', 'Áo Choàng Băng Giá'], pen: 'Kiếm Muramasa', antiHeal: 'Đao Truy Hồn', mr: 'Huân Chương Troy', finish: 'Giáp Hộ Mệnh' },
+      'Natalya': { role: 'mage', core: ['Trượng Bùng Nổ', 'Sách Truy Hồn', 'Vương Miện Hecate'], pen: 'Trượng Hỗn Mang', antiHeal: 'Sách Truy Hồn', mr: 'Quả Cầu Băng Sương', finish: 'Sách Thánh' },
+      'Liliana': { role: 'mage', core: ['Trượng Bùng Nổ', 'Vương Miện Hecate', 'Gươm Tận Thế'], pen: 'Trượng Hỗn Mang', antiHeal: 'Sách Truy Hồn', mr: 'Quả Cầu Băng Sương', finish: 'Sách Thánh' },
+      'Valhein': { role: 'marksman', core: ['Thánh Kiếm', 'Vuốt Hung Tàn', 'Diệt Thần Cung'], pen: 'Diệt Thần Cung', antiHeal: 'Đao Truy Hồn', mr: 'Huân Chương Troy', finish: 'Giáp Hộ Mệnh' },
+      'Elsu': { role: 'marksman', core: ['Thương Xuyên Phá', 'Kiếm Muramasa', 'Kiếm Fafnir'], pen: 'Kiếm Muramasa', antiHeal: 'Đao Truy Hồn', mr: 'Liềm Đoạt Mệnh', finish: 'Nanh Fenrir' },
+      'Arthur': { role: 'tank', core: ['Áo Choàng Thần Ra', 'Khiên Huyền Thoại', 'Giáp Gaia'], pen: 'Thương Longinus', antiHeal: 'Đao Truy Hồn', mr: 'Huân Chương Troy', finish: 'Giáp Thống Khổ' },
+      'Murad': { role: 'assassin_ad', core: ['Kiếm Truy Hồn', 'Thương Xuyên Phá', 'Kiếm Muramasa'], pen: 'Kiếm Muramasa', antiHeal: 'Đao Truy Hồn', mr: 'Liềm Đoạt Mệnh', finish: 'Nanh Fenrir' }
+    };
+
+    // ============================================================
+    // 2. UI HELPERS & MODE SWITCHING
+    // ============================================================
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const styles = {
+        info: 'bg-slate-800 border-slate-600 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500/60 text-red-200',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200'
+      };
+      const icons = {
+        info: 'fa-circle-info text-blue-400',
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-red-400',
+        warn: 'fa-triangle-exclamation text-amber-400'
+      };
+      box.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl border shadow-2xl text-sm flex items-center gap-2.5 ${styles[type] || styles.info}`;
+      box.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    function switchMode(mode) {
+      const aiSec = document.getElementById('aiModeSection');
+      const manSec = document.getElementById('manualModeSection');
+      const tabAi = document.getElementById('tabAiBtn');
+      const tabMan = document.getElementById('tabManualBtn');
+
+      if (mode === 'ai') {
+        aiSec.classList.remove('hidden');
+        manSec.classList.add('hidden');
+        tabAi.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+        tabMan.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white';
+      } else {
+        aiSec.classList.add('hidden');
+        manSec.classList.remove('hidden');
+        tabMan.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+        tabAi.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white';
+        evaluateManualBuild();
+      }
+    }
+
+    function applyQuickHero(heroName) {
+      if (!heroName) return;
+      document.getElementById('myHeroInput').value = heroName;
+      evaluateManualBuild();
+    }
+
+    document.getElementById('myHeroInput').addEventListener('input', () => {
+      evaluateManualBuild();
+    });
+
+    // ============================================================
+    // 3. IMAGE UPLOAD / DRAG & DROP / CAMERA
+    // ============================================================
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const cameraInput = document.getElementById('cameraInput');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-active'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-active');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+    });
+    cameraInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+    });
+
+    function triggerCamera() {
+      cameraInput.click();
+    }
+
+    function handleImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Vui lòng chọn đúng file hình ảnh (PNG, JPG, WebP).', 'error');
+        return;
+      }
+      currentImageMime = file.type;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        currentImageBase64 = dataUrl.split(',')[1];
+        document.getElementById('imagePreview').src = dataUrl;
+        document.getElementById('fileNameLabel').textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
+        document.getElementById('previewContainer').classList.remove('hidden');
+        showToast('Đã tải ảnh thành công! Nhấn "Phân Tích Ảnh" để AI soi đồ.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      currentImageBase64 = null;
+      fileInput.value = '';
+      cameraInput.value = '';
+      document.getElementById('imagePreview').src = '';
+      document.getElementById('previewContainer').classList.add('hidden');
+      document.getElementById('uploadPlaceholder').classList.remove('hidden');
+    }
+
+    // ============================================================
+    // 4. GEMINI API INTEGRATION (IMAGE UNDERSTANDING + STRUCTURED JSON)
+    // ============================================================
+    async function fetchWithBackoff(url, options, maxRetries = 4) {
+      let delay = 1000;
+      for (let i = 0; i < maxRetries; i++) {
+        const response = await fetch(url, options);
+        if (response.ok) return response;
+        if (i < maxRetries - 1 && (response.status === 429 || response.status >= 500)) {
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        } else {
+          return response;
+        }
+      }
+    }
+
+    async function analyzeImageWithGemini() {
+      if (!currentImageBase64) {
+        showToast('Bạn chưa tải ảnh bảng trang bị 2 team lên!', 'warn');
+        return;
+      }
+
+      const heroOverride = document.getElementById('myHeroInput').value.trim();
+      const userNote = document.getElementById('userNote').value.trim();
+      const btn = document.getElementById('analyzeBtn');
+      const loading = document.getElementById('loadingBox');
+
+      btn.disabled = true;
+      loading.classList.remove('hidden');
+
+      const systemPrompt = `Bạn là một chuyên gia phân tích chiến thuật game Liên Quân Mobile (Arena of Valor).
+Nhiệm vụ của bạn khi nhận ảnh chụp màn hình bảng thống kê/trang bị của 2 team:
+1. Xác định rõ người chơi đang cầm tướng gì (thường có viền sáng/màu vàng trên bảng thống kê). Nếu người dùng có ghi rõ tướng ở prompt, hãy ưu tiên theo người dùng.
+2. Đọc tên tướng và các trang bị chính nhìn thấy được của Team Mình và Team Địch.
+3. Đánh giá tình thế trận đấu: nên ưu tiên lên "CÔNG", "THỦ", hay "CÔNG-THỦ ĐAN XEN".
+4. Đề xuất thứ tự các món trang bị tiếp theo phù hợp ĐÚNG với vị tướng người chơi đang cầm để khắc chế đội hình địch, kèm lý do ngắn gọn từng món.
+Trả về kết quả JSON tiếng Việt chính xác theo schema.`;
+
+      const userQuery = `Hãy phân tích ảnh bảng trang bị 2 team Liên Quân Mobile này.
+Tướng người dùng khai báo (nếu AI thấy khác trên ảnh thì ghi chú rõ): "${heroOverride || 'Chưa rõ, hãy tự nhận diện từ ảnh'}".
+Ghi chú thêm của người dùng: "${userNote || 'Không có'}".`;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: userQuery },
+              {
+                inlineData: {
+                  mimeType: currentImageMime,
+                  data: currentImageBase64
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              detectedHero: { type: "STRING" },
+              verdict: { type: "STRING", enum: ["CÔNG", "THỦ", "CÔNG-THỦ ĐAN XEN"] },
+              verdictSummary: { type: "STRING" },
+              allyTeam: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    hero: { type: "STRING" },
+                    items: { type: "STRING" }
+                  }
+                }
+              },
+              enemyTeam: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    hero: { type: "STRING" },
+                    items: { type: "STRING" }
+                  }
+                }
+              },
+              recommendedBuild: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    itemName: { type: "STRING" },
+                    priority: { type: "STRING" },
+                    reason: { type: "STRING" }
+                  }
+                }
+              },
+              combatTips: { type: "STRING" }
+            },
+            required: ["detectedHero", "verdict", "verdictSummary", "recommendedBuild", "combatTips"]
+          }
+        }
+      };
+
+      try {
+        const response = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Phản hồi AI trống');
+
+        const data = JSON.parse(text);
+        renderAiResult(data);
+        showToast('Phân tích hoàn tất!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Không thể phân tích ảnh lúc này. Bạn có thể dùng tab Nhập Tay để lấy build ngay!', 'error');
+      } finally {
+        btn.disabled = false;
+        loading.classList.add('hidden');
+      }
+    }
+
+    function renderAiResult(data) {
+      document.getElementById('aiResultEmpty').classList.add('hidden');
+      document.getElementById('aiResultContent').classList.remove('hidden');
+
+      if (data.detectedHero) {
+        document.getElementById('myHeroInput').value = data.detectedHero;
+        document.getElementById('aiDetectedHeroChip').textContent = `Tướng: ${data.detectedHero}`;
+      }
+
+      const vCard = document.getElementById('aiVerdictCard');
+      const vTitle = document.getElementById('aiVerdictTitle');
+      const v = (data.verdict || '').toUpperCase();
+
+      if (v.includes('THỦ') && !v.includes('CÔNG')) {
+        vCard.className = 'rounded-2xl p-4 sm:p-5 border shadow-xl bg-red-950/60 border-red-500/50 text-red-100';
+        vTitle.textContent = 'KHUYẾN NGHỊ: NÊN LÊN THỦ TRƯỚC';
+      } else if (v === 'CÔNG') {
+        vCard.className = 'rounded-2xl p-4 sm:p-5 border shadow-xl bg-emerald-950/60 border-emerald-500/50 text-emerald-100';
+        vTitle.textContent = 'KHUYẾN NGHỊ: NÊN LÊN CÔNG SỚM';
+      } else {
+        vCard.className = 'rounded-2xl p-4 sm:p-5 border shadow-xl bg-amber-950/60 border-amber-500/50 text-amber-100';
+        vTitle.textContent = 'KHUYẾN NGHỊ: CÔNG - THỦ ĐAN XEN';
+      }
+      document.getElementById('aiVerdictSummary').textContent = data.verdictSummary || '';
+
+      // Render Build List
+      const buildEl = document.getElementById('aiBuildList');
+      buildEl.innerHTML = (data.recommendedBuild || []).map((item, idx) => `
+        <div class="flex items-start gap-3 p-3 rounded-xl bg-brand-card border border-brand-border">
+          <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+            ${idx + 1}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-white">${item.itemName || ''}</span>
+              ${item.priority ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-amber-300">${item.priority}</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">${item.reason || ''}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Ally & Enemy lists
+      const allyEl = document.getElementById('aiAllyList');
+      allyEl.innerHTML = (data.allyTeam && data.allyTeam.length)
+        ? data.allyTeam.map(p => `<div class="p-2 rounded-lg bg-brand-card/70 border border-brand-border"><strong class="text-blue-300">${p.hero}:</strong> <span class="text-slate-300">${p.items || 'Đang cập nhật'}</span></div>`).join('')
+        : '<p class="text-slate-500 italic">Không đọc rõ toàn bộ team mình trong ảnh.</p>';
+
+      const enemyEl = document.getElementById('aiEnemyList');
+      enemyEl.innerHTML = (data.enemyTeam && data.enemyTeam.length)
+        ? data.enemyTeam.map(p => `<div class="p-2 rounded-lg bg-brand-card/70 border border-brand-border"><strong class="text-red-300">${p.hero}:</strong> <span class="text-slate-300">${p.items || 'Đang cập nhật'}</span></div>`).join('')
+        : '<p class="text-slate-500 italic">Không đọc rõ toàn bộ team địch trong ảnh.</p>';
+
+      document.getElementById('aiCombatTips').textContent = data.combatTips || '';
+    }
+
+    // ============================================================
+    // 5. MANUAL QUICK ADVISOR LOGIC
+    // ============================================================
+    function initManualUI() {
+      const eGrid = document.getElementById('enemyThreatsGrid');
+      eGrid.innerHTML = '';
+      ENEMY_THREATS.forEach(t => {
+        const active = manualState.enemy.has(t.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-2.5 rounded-xl border transition flex items-start gap-2.5 ${active ? 'bg-amber-500/20 border-amber-500 text-white' : 'bg-brand-card border-brand-border text-slate-300 hover:border-slate-500'}`;
+        btn.innerHTML = `
+          <i class="fa-solid ${t.icon} mt-0.5 text-sm ${active ? 'text-amber-400' : 'text-slate-400'}"></i>
+          <div>
+            <div class="text-xs font-bold leading-tight">${t.label}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${t.desc}</div>
+          </div>
+        `;
+        btn.onclick = () => {
+          manualState.enemy.has(t.id) ? manualState.enemy.delete(t.id) : manualState.enemy.add(t.id);
+          initManualUI();
+          evaluateManualBuild();
+        };
+        eGrid.appendChild(btn);
+      });
+
+      const aGrid = document.getElementById('allyStatusGrid');
+      aGrid.innerHTML = '';
+      ALLY_STATUS.forEach(s => {
+        const active = manualState.ally.has(s.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-2.5 rounded-xl border transition flex items-start gap-2.5 ${active ? 'bg-blue-500/20 border-blue-400 text-white' : 'bg-brand-card border-brand-border text-slate-300 hover:border-slate-500'}`;
+        btn.innerHTML = `
+          <i class="fa-solid ${s.icon} mt-0.5 text-sm ${active ? 'text-blue-300' : 'text-slate-400'}"></i>
+          <div>
+            <div class="text-xs font-bold leading-tight">${s.label}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${s.desc}</div>
+          </div>
+        `;
+        btn.onclick = () => {
+          manualState.ally.has(s.id) ? manualState.ally.delete(s.id) : manualState.ally.add(s.id);
+          initManualUI();
+          evaluateManualBuild();
+        };
+        aGrid.appendChild(btn);
+      });
+    }
+
+    function evaluateManualBuild() {
+      const heroName = document.getElementById('myHeroInput').value.trim() || 'Ngộ Không';
+      document.getElementById('manualHeroBadge').textContent = `Tướng: ${heroName}`;
+      document.getElementById('manualOrderHeroName').textContent = heroName;
+
+      const profile = HERO_PROFILES[heroName] || HERO_PROFILES['Ngộ Không'];
+      let defScore = 0, atkScore = 0;
+      const reasons = [];
+
+      const hasAp = manualState.enemy.has('ap_burst');
+      const hasHeal = manualState.enemy.has('heal');
+      const hasArmor = manualState.enemy.has('armor');
+      const hasCc = manualState.enemy.has('cc');
+      const hasAdFed = manualState.enemy.has('ad_fed');
+
+      if (hasAp) { defScore += 2; reasons.push('Địch nhiều phép sốc dame → ưu tiên kháng phép / giáp ảo sớm.'); }
+      if (hasHeal) { defScore += 1; reasons.push('Địch hồi máu mạnh → bắt buộc lên đồ giảm hồi máu.'); }
+      if (hasArmor) { atkScore += 1; reasons.push('Địch dày giáp → cần đẩy xuyên giáp lên sớm hơn.'); }
+      if (hasCc) { defScore += 2; reasons.push('Địch nhiều khống chế → Giày Kiên Cường là ưu tiên số 1.'); }
+      if (hasAdFed) { defScore += 1; reasons.push('Xạ thủ địch xanh → chọn góc vòng sau, không lao thẳng mặt.'); }
+      if (manualState.ally.has('behind')) { defScore += 2; reasons.push('Đang thọt vàng → tránh lên full công quá sớm, cần sống sót để farm.'); }
+      if (manualState.ally.has('frontline')) { atkScore += 2; reasons.push('Team có Tank mở giao tranh → tự tin tối ưu sát thương dứt điểm.'); }
+
+      const vCard = document.getElementById('manualVerdictCard');
+      const vTitle = document.getElementById('manualVerdictTitle');
+      if (defScore - atkScore >= 2) {
+        vCard.className = 'rounded-2xl p-4 sm:p-5 border shadow-xl bg-red-950/60 border-red-500/50 text-red-100';
+        vTitle.textContent = 'NÊN LÊN THỦ TRƯỚC (An toàn rồi mới sốc dame)';
+      } else if (atkScore - defScore >= 2) {
+        vCard.className = 'rounded-2xl p-4 sm:p-5 border shadow-xl bg-emerald-950/60 border-emerald-500/50 text-emerald-100';
+        vTitle.textContent = 'NÊN LÊN CÔNG SỚM (Ép giao tranh & bắt lẻ)';
+      } else {
+        vCard.className = 'rounded-2xl p-4 sm:p-5 border shadow-xl bg-amber-950/60 border-amber-500/50 text-amber-100';
+        vTitle.textContent = 'CÔNG - THỦ ĐAN XEN (Cân bằng giao tranh)';
+      }
+
+      const reasonsList = document.getElementById('manualReasonsList');
+      reasonsList.innerHTML = reasons.length
+        ? reasons.map(r => `<li>${r}</li>`).join('')
+        : '<li>Chưa chọn mối đe dọa nào — đang hiển thị build chuẩn mặc định.</li>';
+
+      // Construct tailored item order
+      const steps = [];
+      const boots = (hasCc || hasAp || defScore >= 2)
+        ? { name: 'Giày Kiên Cường', tag: 'Bắt buộc', reason: 'Tăng 35% kháng hiệu ứng & giáp phép để tránh bị sốc chết đứng.' }
+        : { name: 'Giày (Kiên Cường / Hermes / Phù Thủy)', tag: 'Linh hoạt', reason: 'Tối ưu tốc chạy đảo gank theo chất tướng.' };
+
+      steps.push({ name: profile.core[0], tag: 'Khởi đầu', reason: `Trang bị trấn phái đầu game giúp ${heroName} tối ưu farm và sát thương.` });
+      steps.push(boots);
+      steps.push({ name: profile.core[1], tag: 'Cốt lõi', reason: 'Tạo ngưỡng sức mạnh giữa trận để gây áp lực lên chủ lực địch.' });
+
+      if (hasHeal) {
+        steps.push({ name: profile.antiHeal, tag: 'Khắc chế hồi máu', reason: 'Giảm mạnh khả năng hồi phục của tướng địch (như Flo, Helen...).' });
+      }
+      if (hasArmor) {
+        steps.push({ name: profile.pen, tag: 'Xuyên giáp', reason: 'Bào mòn giáp của đấu sĩ/tank bên địch.' });
+      }
+      if (hasAp && defScore >= 2) {
+        steps.push({ name: profile.mr, tag: 'Chống sốc phép', reason: 'Tránh bị pháp sư địch dồn 1 combo bốc hơi.' });
+      }
+      steps.push({ name: profile.finish, tag: 'Kết liễu / Cuối trận', reason: 'Hoàn thiện sát thương cuối game hoặc đổi nhanh sang Giáp Hộ Mệnh.' });
+
+      document.getElementById('manualBuildOrder').innerHTML = steps.map((s, idx) => `
+        <div class="flex items-start gap-3 p-3 rounded-xl bg-brand-card border border-brand-border">
+          <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-white">${s.name}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-amber-300">${s.tag}</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">${s.reason}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Initialize
+    initManualUI();
+    evaluateManualBuild();
+  </script>
+</body>
+</html>
